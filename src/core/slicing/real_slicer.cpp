@@ -11,6 +11,7 @@
 #include "../toolpath/smart_width_distribution.hpp"
 #include "../geometry/mesh_plane_intersection.hpp"
 #include "../infill/advanced_infill_patterns.hpp"
+#include "../supports/support_generator.hpp"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -451,13 +452,67 @@ std::vector<geometry::LineSegment2D> RealSlicer::generate_gyroid_infill(const Sl
 
 // Phase 5: Support Generation
 void RealSlicer::generate_supports(std::vector<SliceLayer>& layers, const SlicingParameters& params) {
-    // TODO: Implement intelligent support generation
-    // - Detect overhangs using shadow casting
-    // - Generate support pillars from bed to overhang
-    // - Optimize support density and placement
-    // - Add support interfaces for easy removal
+    if (!params.supports_enabled) {
+        return;
+    }
     
-    std::cout << "    🏗️ Support generation completed" << std::endl;
+    // Use advanced support structure generator
+    supports::SupportGenerator support_generator;
+    supports::SupportParameters support_params;
+    
+    // Configure support parameters
+    support_params.support_type = supports::SupportType::TREE; // Default to tree supports
+    support_params.overhang_angle = params.support_overhang_angle;
+    support_params.support_density = params.support_density;
+    support_params.support_z_distance = 0.2;        // mm gap
+    support_params.support_xy_distance = 0.7;       // mm horizontal gap
+    support_params.tree_tip_diameter = 0.8;         // mm
+    support_params.tree_trunk_diameter = 3.0;       // mm
+    support_params.enable_interface = true;         // Enable interface layers
+    support_params.interface_layers = 3;            // Interface layer count
+    support_params.optimize_support_paths = true;   // Optimize toolpaths
+    
+    // Map string pattern to enum
+    if (params.support_pattern == "tree") {
+        support_params.support_type = supports::SupportType::TREE;
+    } else if (params.support_pattern == "grid") {
+        support_params.support_type = supports::SupportType::GRID;
+    } else if (params.support_pattern == "organic") {
+        support_params.support_type = supports::SupportType::ORGANIC;
+        support_params.enable_organic_branching = true;
+    }
+    
+    // Generate supports for the layer stack
+    auto support_result = support_generator.generate_supports_for_layers(layers, support_params);
+    
+    if (support_result.generation_successful) {
+        // Add support structures to layers (simplified integration)
+        for (const auto& structure : support_result.support_structures) {
+            // Find appropriate layer for each support element
+            for (const auto& element : structure.elements) {
+                // Find layer closest to element height
+                double target_z = (element.start_point.z + element.end_point.z) * 0.5;
+                
+                auto closest_layer = std::min_element(layers.begin(), layers.end(),
+                    [target_z](const SliceLayer& a, const SliceLayer& b) {
+                        return std::abs(a.z_height - target_z) < std::abs(b.z_height - target_z);
+                    });
+                
+                if (closest_layer != layers.end()) {
+                    // Add support line to layer
+                    geometry::Point2D start_2d(element.start_point.x, element.start_point.y);
+                    geometry::Point2D end_2d(element.end_point.x, element.end_point.y);
+                    closest_layer->support_lines.push_back(geometry::LineSegment2D(start_2d, end_2d));
+                }
+            }
+        }
+        
+        std::cout << "    🏗️ Generated " << support_result.supports_generated 
+                  << " support structures (" << support_result.total_support_volume 
+                  << " mm³)" << std::endl;
+    } else {
+        std::cout << "    ⚠️ Support generation failed: " << support_result.error_message << std::endl;
+    }
 }
 
 // Phase 6: Path Optimization
