@@ -43,6 +43,20 @@ struct Point3D {
         if (len == 0) return Point3D(0, 0, 0);
         return Point3D(x/len, y/len, z/len);
     }
+    
+    // Cross product
+    Point3D cross(const Point3D& other) const {
+        return Point3D(
+            y * other.z - z * other.y,
+            z * other.x - x * other.z,
+            x * other.y - y * other.x
+        );
+    }
+    
+    // Dot product
+    double dot(const Point3D& other) const {
+        return x * other.x + y * other.y + z * other.z;
+    }
 };
 
 // 2D point for layer processing
@@ -67,14 +81,67 @@ struct Point2D {
     }
 };
 
+// 3x3 Matrix for transformations
+struct Matrix3x3 {
+    std::array<std::array<double, 3>, 3> m;
+    
+    Matrix3x3() {
+        // Identity matrix
+        for (int i = 0; i < 3; ++i) {
+            for (int j = 0; j < 3; ++j) {
+                m[i][j] = (i == j) ? 1.0 : 0.0;
+            }
+        }
+    }
+    
+    static Matrix3x3 identity() {
+        return Matrix3x3();
+    }
+    
+    static Matrix3x3 rotation_x(double angle) {
+        Matrix3x3 result;
+        double c = std::cos(angle);
+        double s = std::sin(angle);
+        result.m[1][1] = c; result.m[1][2] = -s;
+        result.m[2][1] = s; result.m[2][2] = c;
+        return result;
+    }
+    
+    static Matrix3x3 rotation_y(double angle) {
+        Matrix3x3 result;
+        double c = std::cos(angle);
+        double s = std::sin(angle);
+        result.m[0][0] = c;  result.m[0][2] = s;
+        result.m[2][0] = -s; result.m[2][2] = c;
+        return result;
+    }
+    
+    static Matrix3x3 rotation_z(double angle) {
+        Matrix3x3 result;
+        double c = std::cos(angle);
+        double s = std::sin(angle);
+        result.m[0][0] = c; result.m[0][1] = -s;
+        result.m[1][0] = s; result.m[1][1] = c;
+        return result;
+    }
+    
+    static Matrix3x3 rotation_around_axis(const Point3D& axis, double angle) {
+        // Simplified for now - proper Rodrigues' formula would go here
+        return rotation_z(angle);
+    }
+};
+
 // Triangle representation
 struct Triangle {
     std::array<Point3D, 3> vertices;
     Point3D normal;
     
+    // Alternative constructor interface for compatibility  
+    Point3D v1, v2, v3;
+    
     Triangle() = default;
     Triangle(const Point3D& v0, const Point3D& v1, const Point3D& v2) 
-        : vertices{v0, v1, v2} {
+        : vertices{v0, v1, v2}, v1(v0), v2(v1), v3(v2) {
         calculate_normal();
     }
     
@@ -87,6 +154,21 @@ struct Triangle {
         normal.y = edge1.z * edge2.x - edge1.x * edge2.z;
         normal.z = edge1.x * edge2.y - edge1.y * edge2.x;
         normal = normal.normalized();
+    }
+    
+    Point3D get_normal() const {
+        return normal;
+    }
+    
+    double area() const {
+        Point3D edge1 = vertices[1] - vertices[0];
+        Point3D edge2 = vertices[2] - vertices[0];
+        // |a × b| / 2
+        Point3D cross;
+        cross.x = edge1.y * edge2.z - edge1.z * edge2.y;
+        cross.y = edge1.z * edge2.x - edge1.x * edge2.z;
+        cross.z = edge1.x * edge2.y - edge1.y * edge2.x;
+        return cross.length() * 0.5;
     }
     
     Point3D centroid() const {
@@ -129,6 +211,27 @@ public:
     void translate(const Point3D& offset);
     void scale(double factor);
     void rotate_z(double angle_radians);
+    void apply_transformation(const Matrix3x3& transform);
+    
+    // Additional methods needed by mako_slicer
+    double get_surface_area() const;
+    std::vector<Point3D> vertices; // For compatibility
+};
+
+// 2D Line segment for slicing operations
+struct LineSegment2D {
+    Point2D start, end;
+    
+    LineSegment2D() = default;
+    LineSegment2D(const Point2D& s, const Point2D& e) : start(s), end(e) {}
+    
+    double length() const {
+        return start.distance_to(end);
+    }
+    
+    Point2D midpoint() const {
+        return Point2D((start.x + end.x) * 0.5, (start.y + end.y) * 0.5);
+    }
 };
 
 // Polygon for 2D operations

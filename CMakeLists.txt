@@ -11,10 +11,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Build configuration options
-option(MAKO_ENABLE_AI "Enable AI/ML components" ON)
+option(MAKO_ENABLE_AI "Enable AI/ML components" OFF)
 option(MAKO_ENABLE_TESTS "Build tests" ON)
 option(MAKO_ENABLE_TOOLS "Build development tools" ON)
 option(MAKO_USE_SYSTEM_LIBS "Use system libraries instead of bundled" OFF)
+option(MAKO_MINIMAL_BUILD "Build without heavy dependencies for initial testing" ON)
 
 # Set default build type
 if(NOT CMAKE_BUILD_TYPE)
@@ -61,35 +62,44 @@ endif()
 # INDUSTRIAL-STRENGTH GEOMETRY LIBRARIES
 # =============================================================================
 
-# CGAL - Computational Geometry Algorithms Library (used by AutoCAD, SolidWorks)
-find_package(CGAL REQUIRED COMPONENTS Core)
-if(CGAL_FOUND)
-    message(STATUS "Found CGAL version: ${CGAL_VERSION}")
-    add_definitions(-DMAKO_HAS_CGAL)
-else()
-    message(FATAL_ERROR "CGAL is required for production-grade geometry processing")
-endif()
+if(NOT MAKO_MINIMAL_BUILD)
+    # CGAL - Computational Geometry Algorithms Library (used by AutoCAD, SolidWorks)
+    find_package(CGAL REQUIRED COMPONENTS Core)
+    if(CGAL_FOUND)
+        message(STATUS "Found CGAL version: ${CGAL_VERSION}")
+        add_definitions(-DMAKO_HAS_CGAL)
+    else()
+        message(FATAL_ERROR "CGAL is required for production-grade geometry processing")
+    endif()
 
-# OpenCASCADE - CAD kernel for STEP/IGES support (used by FreeCAD, Blender)
-find_package(OpenCASCADE REQUIRED)
-if(OpenCASCADE_FOUND)
-    message(STATUS "Found OpenCASCADE version: ${OpenCASCADE_VERSION}")
-    add_definitions(-DMAKO_HAS_OPENCASCADE)
+    # OpenCASCADE - CAD kernel for STEP/IGES support (used by FreeCAD, Blender)
+    find_package(OpenCASCADE REQUIRED)
+    if(OpenCASCADE_FOUND)
+        message(STATUS "Found OpenCASCADE version: ${OpenCASCADE_VERSION}")
+        add_definitions(-DMAKO_HAS_OPENCASCADE)
+    else()
+        message(FATAL_ERROR "OpenCASCADE is required for STEP/CAD file support")
+    endif()
 else()
-    message(FATAL_ERROR "OpenCASCADE is required for STEP/CAD file support")
+    message(STATUS "Minimal build mode - skipping CGAL and OpenCASCADE")
+    message(STATUS "Using fallback geometric algorithms")
 endif()
 
 # =============================================================================
 # FILE FORMAT AND PROCESSING LIBRARIES  
 # =============================================================================
 
-# Assimp - Multi-format 3D model loading (STL, OBJ, 3MF, etc.)
-find_package(assimp REQUIRED)
-if(assimp_FOUND)
-    message(STATUS "Found Assimp version: ${assimp_VERSION}")
-    add_definitions(-DMAKO_HAS_ASSIMP)
+if(NOT MAKO_MINIMAL_BUILD)
+    # Assimp - Multi-format 3D model loading (STL, OBJ, 3MF, etc.)
+    find_package(assimp REQUIRED)
+    if(assimp_FOUND)
+        message(STATUS "Found Assimp version: ${assimp_VERSION}")
+        add_definitions(-DMAKO_HAS_ASSIMP)
+    else()
+        message(FATAL_ERROR "Assimp is required for multi-format file support")
+    endif()
 else()
-    message(FATAL_ERROR "Assimp is required for multi-format file support")
+    message(STATUS "Minimal build mode - using basic STL file reader only")
 endif()
 
 # lib3mf - 3D Manufacturing Format support
@@ -106,13 +116,17 @@ endif()
 # PERFORMANCE AND OPTIMIZATION LIBRARIES
 # =============================================================================
 
-# Intel TBB - Threading Building Blocks for parallel processing
-find_package(TBB REQUIRED)
-if(TBB_FOUND)
-    message(STATUS "Found Intel TBB version: ${TBB_VERSION}")
-    add_definitions(-DMAKO_HAS_TBB)
+if(NOT MAKO_MINIMAL_BUILD)
+    # Intel TBB - Threading Building Blocks for parallel processing
+    find_package(TBB REQUIRED)
+    if(TBB_FOUND)
+        message(STATUS "Found Intel TBB version: ${TBB_VERSION}")
+        add_definitions(-DMAKO_HAS_TBB)
+    else()
+        message(FATAL_ERROR "Intel TBB is required for multi-threaded performance")
+    endif()
 else()
-    message(FATAL_ERROR "Intel TBB is required for multi-threaded performance")
+    message(STATUS "Minimal build mode - using standard threading")
 endif()
 
 # Intel Embree - High-performance ray tracing (optional but recommended)
@@ -124,13 +138,17 @@ else()
     message(WARNING "Intel Embree not found - ray-tracing optimizations disabled")
 endif()
 
-# Eigen3 - Linear algebra library for mathematical computations
-find_package(Eigen3 REQUIRED)
-if(Eigen3_FOUND)
-    message(STATUS "Found Eigen3 version: ${Eigen3_VERSION}")
-    add_definitions(-DMAKO_HAS_EIGEN3)
+if(NOT MAKO_MINIMAL_BUILD)
+    # Eigen3 - Linear algebra library for mathematical computations
+    find_package(Eigen3 REQUIRED)
+    if(Eigen3_FOUND)
+        message(STATUS "Found Eigen3 version: ${Eigen3_VERSION}")
+        add_definitions(-DMAKO_HAS_EIGEN3)
+    else()
+        message(FATAL_ERROR "Eigen3 is required for mathematical computations")
+    endif()
 else()
-    message(FATAL_ERROR "Eigen3 is required for mathematical computations")
+    message(STATUS "Minimal build mode - using basic math libraries")
 endif()
 
 # =============================================================================
@@ -166,6 +184,13 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # Add subdirectories for each component
 add_subdirectory(src/core/config)  # Only config, skip geometry due to MSVC issues
+
+# Add minimal core library for basic functionality
+add_library(mako_core
+    src/core/mako_slicer.cpp
+    src/core/io/file_reader.cpp
+    src/core/geometry/geometry_types.cpp
+)
 # add_subdirectory(src/algorithms)  # Depends on geometry
 add_subdirectory(src/utils)
 
@@ -184,6 +209,9 @@ endif()
 
 # Main executable (actual CLI slicer with parameter validation)
 add_executable(mako-slicer src/main.cpp)
+
+# Simple working demo (standalone, no complex dependencies)
+add_executable(simple-slicer-demo simple_test.cpp)
 
 # GUI Demo executable (console-based demonstration)
 add_executable(mako-gui-demo src/mako_gui_simple.cpp)
@@ -240,24 +268,32 @@ target_link_libraries(mako-working-gui comctl32)
 
 target_link_libraries(mako-slicer
     # Core Mako libraries
+    mako_core
     mako_config
     mako_utils
     
     # System libraries
     Threads::Threads
-    
-    # Production geometry libraries
-    CGAL::CGAL
-    CGAL::CGAL_Core
-    ${OpenCASCADE_LIBRARIES}
-    
-    # File format libraries
-    assimp::assimp
-    
-    # Performance libraries
-    TBB::TBB
-    Eigen3::Eigen
 )
+
+# Add production libraries conditionally
+if(NOT MAKO_MINIMAL_BUILD)
+    target_link_libraries(mako-slicer
+        # Production geometry libraries
+        CGAL::CGAL
+        CGAL::CGAL_Core
+        ${OpenCASCADE_LIBRARIES}
+        
+        # File format libraries
+        assimp::assimp
+        
+        # Performance libraries
+        TBB::TBB
+        Eigen3::Eigen
+    )
+else()
+    message(STATUS "Minimal build - linking basic libraries only")
+endif()
 
 # Add lib3mf if available
 if(LIB3MF_FOUND)

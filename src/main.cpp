@@ -1,7 +1,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include "core/geometry/geometry_types.hpp"
+#include "core/mako_slicer.hpp"
 #include "utils/logging.hpp"
 
 using namespace mako;
@@ -20,7 +20,7 @@ void print_usage() {
     std::cout << "\nSupported formats: STL, 3MF, OBJ\n";
 }
 
-struct SliceParameters {
+struct CommandLineParameters {
     std::string input_file;
     std::string output_file;
     std::string printer_profile;
@@ -30,7 +30,7 @@ struct SliceParameters {
     bool validate_only = false;
 };
 
-bool parse_arguments(int argc, char* argv[], SliceParameters& params) {
+bool parse_arguments(int argc, char* argv[], CommandLineParameters& params) {
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
         
@@ -113,54 +113,111 @@ bool parse_arguments(int argc, char* argv[], SliceParameters& params) {
     return true;
 }
 
+// Optional progress callback for real-time updates
+void show_progress(const std::string& stage, double progress, const std::string& message) {
+    int percentage = static_cast<int>(progress * 100);
+    std::cout << "[" << percentage << "%] " << stage << ": " << message << std::endl;
+}
+
 int main(int argc, char* argv[]) {
-    SliceParameters params;
+    CommandLineParameters cmd_params;
     
-    if (!parse_arguments(argc, argv, params)) {
+    if (!parse_arguments(argc, argv, cmd_params)) {
         return 1;
     }
     
-    // Initialize logging
-    utils::Logger& logger = utils::Logger::instance();
-    logger.set_level(params.verbose ? utils::LogLevel::DEBUG : utils::LogLevel::INFO);
+    // Create MakoSlicer instance
+    MakoSlicer slicer;
     
-    logger.info("Mako Slicer starting...");
-    logger.info("Input file: " + params.input_file);
-    logger.info("Output file: " + params.output_file);
-    logger.info("Layer height: " + std::to_string(params.layer_height) + "mm");
+    // Configure slicer based on command line options
+    slicer.set_verbose(cmd_params.verbose);
+    slicer.enable_ai_optimization(cmd_params.ai_optimize);
     
-    if (params.ai_optimize) {
-        logger.info("AI optimization enabled");
+    // Show version info in verbose mode
+    if (cmd_params.verbose) {
+        std::cout << slicer.get_version_info() << std::endl;
     }
     
-    if (!params.printer_profile.empty()) {
-        logger.info("Using printer profile: " + params.printer_profile);
-    }
-    
-    if (params.validate_only) {
-        logger.info("Validation mode - checking parameters only");
+    // Validation-only mode
+    if (cmd_params.validate_only) {
+        std::cout << "🔍 Validating file: " << cmd_params.input_file << std::endl;
         
-        // Basic parameter validation
-        if (params.layer_height < 0.05 || params.layer_height > 1.0) {
-            logger.error("Invalid layer height: " + std::to_string(params.layer_height));
+        auto result = slicer.validate_file(cmd_params.input_file);
+        
+        if (result.success) {
+            std::cout << "✅ File validation successful!" << std::endl;
+            std::cout << "   Format: " << format_to_string(result.input_format) << std::endl;
+            std::cout << "   Triangles: " << result.triangle_count << std::endl;
+            if (!result.model_name.empty()) {
+                std::cout << "   Model: " << result.model_name << std::endl;
+            }
+            return 0;
+        } else {
+            std::cout << "❌ Validation failed: " << result.error_message << std::endl;
             return 1;
         }
-        
-        // Check if input file exists (simulate)
-        logger.info("Parameters validated successfully");
-        return 0;
     }
     
-    // TODO: Implement actual slicing pipeline
-    logger.info("Slicing pipeline not yet implemented");
-    logger.info("This is a foundational build - core components ready");
+    // Full slicing mode
+    std::cout << "🚀 Starting MakoSlicer..." << std::endl;
     
-    // Test basic geometry types
-    geometry::Point3D p1(1.0, 2.0, 3.0);
-    geometry::Point3D p2(4.0, 5.0, 6.0);
-    double dist = p1.distance_to(p2);
-    logger.debug("Test geometry distance calculation: " + std::to_string(dist));
+    // Convert command line parameters to slicing parameters
+    SlicingParameters slice_params;
+    slice_params.layer_height = cmd_params.layer_height;
+    slice_params.output_file = cmd_params.output_file;
+    slice_params.ai_optimize = cmd_params.ai_optimize;
+    slice_params.verbose_output = cmd_params.verbose;
+    slice_params.printer_profile = cmd_params.printer_profile;
     
-    logger.info("Mako Slicer completed successfully");
-    return 0;
+    // Set default output file if not specified
+    if (slice_params.output_file.empty()) {
+        std::string input_without_ext = cmd_params.input_file;
+        size_t dot_pos = input_without_ext.find_last_of('.');
+        if (dot_pos != std::string::npos) {
+            input_without_ext = input_without_ext.substr(0, dot_pos);
+        }
+        slice_params.output_file = input_without_ext + ".gcode";
+    }
+    
+    // Show progress callback in non-verbose mode
+    ProgressCallback progress_cb = nullptr;
+    if (!cmd_params.verbose) {
+        progress_cb = show_progress;
+    }
+    
+    // Perform slicing
+    auto result = slicer.slice_file(cmd_params.input_file, slice_params, progress_cb);
+    
+    // Report results
+    if (result.success) {
+        std::cout << "✅ Slicing completed successfully!" << std::endl;
+        std::cout << std::endl;
+        std::cout << "📊 Results:" << std::endl;
+        std::cout << "   Input format: " << format_to_string(result.input_format) << std::endl;
+        std::cout << "   Triangles processed: " << result.triangle_count << std::endl;
+        std::cout << "   Layers generated: " << result.layer_count << std::endl;
+        std::cout << "   Total height: " << std::to_string(result.total_height) << "mm" << std::endl;
+        std::cout << "   Estimated print time: " << std::to_string(result.estimated_print_time) << " minutes" << std::endl;
+        std::cout << "   Filament used: " << std::to_string(result.filament_used) << " meters" << std::endl;
+        std::cout << "   Output file: " << result.gcode_file << std::endl;
+        std::cout << "   G-code lines: " << result.gcode_lines << std::endl;
+        
+        if (!result.model_name.empty()) {
+            std::cout << "   Model name: " << result.model_name << std::endl;
+        }
+        
+        std::cout << std::endl;
+        std::cout << "🎯 Quality:" << std::endl;
+        std::cout << "   Manifold mesh: " << (result.mesh_is_manifold ? "Yes" : "No") << std::endl;
+        std::cout << "   Watertight: " << (result.mesh_is_watertight ? "Yes" : "No") << std::endl;
+        
+        if (result.mesh_issues_fixed > 0) {
+            std::cout << "   Issues fixed: " << result.mesh_issues_fixed << std::endl;
+        }
+        
+        return 0;
+    } else {
+        std::cout << "❌ Slicing failed: " << result.error_message << std::endl;
+        return 1;
+    }
 }

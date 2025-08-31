@@ -100,7 +100,7 @@ public:
     // Convenience function to read any supported file
     static FileReadResult read_file(const std::string& filepath);
     
-private:
+    // Utility functions (made public for access)
     static std::string get_file_extension(const std::string& filepath);
     static std::string to_lowercase(const std::string& str);
 };

@@ -14,6 +14,9 @@
 # EXTERNAL cache entries
 ########################
 
+//The directory containing a CMake configuration file for CGAL.
+CGAL_DIR:PATH=CGAL_DIR-NOTFOUND
+
 //Path to a program.
 CMAKE_AR:FILEPATH=C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/lib.exe
 
@@ -221,8 +224,14 @@ MAKO_ENABLE_TESTS:BOOL=ON
 //Build development tools
 MAKO_ENABLE_TOOLS:BOOL=ON
 
+//Build without heavy dependencies for initial testing
+MAKO_MINIMAL_BUILD:BOOL=ON
+
 //Use system libraries instead of bundled
 MAKO_USE_SYSTEM_LIBS:BOOL=OFF
+
+//Use vcpkg for package management
+MAKO_USE_VCPKG:BOOL=ON
 
 //Value Computed by CMake
 MakoSlicer_BINARY_DIR:STATIC=C:/Users/Ofer.OFERL-LAPTOP/Desktop/New folder/Ofer/Mako/build
@@ -233,8 +242,23 @@ MakoSlicer_IS_TOP_LEVEL:STATIC=ON
 //Value Computed by CMake
 MakoSlicer_SOURCE_DIR:STATIC=C:/Users/Ofer.OFERL-LAPTOP/Desktop/New folder/Ofer/Mako
 
+//The directory containing a CMake configuration file for OpenCV.
+OpenCV_DIR:PATH=OpenCV_DIR-NOTFOUND
+
+//Arguments to supply to pkg-config
+PKG_CONFIG_ARGN:STRING=
+
+//pkg-config executable
+PKG_CONFIG_EXECUTABLE:FILEPATH=PKG_CONFIG_EXECUTABLE-NOTFOUND
+
 //The directory containing a CMake configuration file for Qt6.
 Qt6_DIR:PATH=Qt6_DIR-NOTFOUND
+
+//The directory containing a CMake configuration file for embree.
+embree_DIR:PATH=embree_DIR-NOTFOUND
+
+//The directory containing a CMake configuration file for onnxruntime.
+onnxruntime_DIR:PATH=onnxruntime_DIR-NOTFOUND
 
 
 ########################
@@ -381,4 +405,8 @@ CPACK_SOURCE_7Z-ADVANCED:INTERNAL=1
 CPACK_SOURCE_ZIP-ADVANCED:INTERNAL=1
 //Details about finding Threads
 FIND_PACKAGE_MESSAGE_DETAILS_Threads:INTERNAL=[TRUE][v()]
+//ADVANCED property for variable: PKG_CONFIG_ARGN
+PKG_CONFIG_ARGN-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: PKG_CONFIG_EXECUTABLE
+PKG_CONFIG_EXECUTABLE-ADVANCED:INTERNAL=1
 

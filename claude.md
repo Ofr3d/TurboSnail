@@ -240,3 +240,4 @@ cpp
 - Ray-cast analysis to detect infill-to-wall transitions
 - Apply 1.5x width multiplier for first 2-3mm of critical paths
 - Mat
+- to memorize  Maintainability and clarity are CRITICAL for production code
