@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cmake:*)",
+      "Read(C:\\Users\\Ofer.OFERL-LAPTOP\\Desktop\\New folder\\Ofer/**)",
+      "Bash(grep:*)",
+      "Bash(g++:*)",
+      "Bash(cl:*)",
+      "Bash(dir:*)",
+      "Bash(rd:*)",
+      "Bash(md build)",
+      "Bash(\".\\build\\Release\\mako-slicer.exe\")",
+      "Bash(mkdir:*)",
+      "Bash(git init:*)",
+      "Bash(git remote add:*)",
+      "Bash(git add:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

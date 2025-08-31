@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\algorithms\orientation\feature_extractor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\algorithms\orientation\multi_objective.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\algorithms\orientation\ml_predictor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\algorithms\orientation\printer_aware.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\algorithms\orientation\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{CE927524-6A35-3699-860E-F9A878A228C2}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
