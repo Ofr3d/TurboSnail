@@ -3,6 +3,7 @@
 # Add subdirectories
 add_subdirectory(genetic_optimizer)
 add_subdirectory(models)
+add_subdirectory(learning)
 
 # Main AI library (interface only)
 add_library(mako_ai INTERFACE)
@@ -12,6 +13,7 @@ target_link_libraries(mako_ai
     INTERFACE
         mako_genetic_optimizer
         mako_ai_models
+        mako_rl
 )
 
 target_include_directories(mako_ai

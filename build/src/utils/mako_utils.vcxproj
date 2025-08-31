@@ -296,6 +296,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClCompile Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils\performance_timer.cpp" />
     <ClCompile Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils\logging.cpp" />
     <ClCompile Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils\memory_pool.cpp" />
+    <ClCompile Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils\benchmark_suite.cpp" />
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>

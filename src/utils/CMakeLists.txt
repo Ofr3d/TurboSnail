@@ -5,6 +5,7 @@ add_library(mako_utils STATIC
     performance_timer.cpp
     logging.cpp
     memory_pool.cpp
+    benchmark_suite.cpp
 )
 
 target_include_directories(mako_utils
