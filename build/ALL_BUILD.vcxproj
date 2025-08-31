@@ -182,9 +182,21 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
       <Project>{91F9880B-4B3F-38BE-A1C8-F55D2E89B8A5}</Project>
       <Name>benchmark_runner</Name>
     </ProjectReference>
+    <ProjectReference Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\build\mako-gui-demo.vcxproj">
+      <Project>{8743FDE3-37BE-3D34-8993-42DAF22450EE}</Project>
+      <Name>mako-gui-demo</Name>
+    </ProjectReference>
+    <ProjectReference Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\build\mako-native-gui.vcxproj">
+      <Project>{187DD85E-65A9-3E63-9CD8-F1F9D20F810A}</Project>
+      <Name>mako-native-gui</Name>
+    </ProjectReference>
     <ProjectReference Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\build\mako-slicer.vcxproj">
       <Project>{83DE8D9D-B4A0-3DB3-A53F-31D1BE6754DC}</Project>
       <Name>mako-slicer</Name>
+    </ProjectReference>
+    <ProjectReference Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\build\mako-working-gui.vcxproj">
+      <Project>{E3D66343-8FE9-32E9-8EDF-1D9B8A01592D}</Project>
+      <Name>mako-working-gui</Name>
     </ProjectReference>
     <ProjectReference Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\build\src\core\config\mako_config.vcxproj">
       <Project>{998C7D67-11F3-3D39-ABF8-367F1E72890B}</Project>

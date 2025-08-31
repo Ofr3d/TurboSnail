@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MakoSlicer Professional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation Bar -->
+        <nav class="top-nav">
+            <div class="nav-left">
+                <div class="logo">
+                    <span class="logo-icon">🚀</span>
+                    <span class="logo-text">MakoSlicer Professional</span>
+                </div>
+            </div>
+            <div class="nav-center">
+                <div class="file-info">
+                    <span class="filename">model.stl</span>
+                    <span class="file-status">Ready to slice</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <button class="theme-toggle" id="themeToggle">🌙</button>
+                <button class="settings-btn">⚙️</button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Left Panel - Project & Analysis -->
+            <div class="panel left-panel">
+                <div class="panel-header">
+                    <h2>Project</h2>
+                    <div class="panel-actions">
+                        <button class="collapse-btn">−</button>
+                    </div>
+                </div>
+                
+                <div class="panel-content">
+                    <div class="project-section">
+                        <div class="file-card">
+                            <div class="file-icon">📄</div>
+                            <div class="file-details">
+                                <h3>model.stl</h3>
+                                <p class="file-stats">2.1M triangles • 45.7 cm³</p>
+                                <p class="file-dims">85 × 45 × 12 mm</p>
+                            </div>
+                            <div class="status-indicator success">✓</div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-section">
+                        <h3>Analysis</h3>
+                        <div class="analysis-grid">
+                            <div class="analysis-item warning">
+                                <span class="analysis-icon">🔺</span>
+                                <span class="analysis-text">3 overhangs</span>
+                            </div>
+                            <div class="analysis-item info">
+                                <span class="analysis-icon">🌉</span>
+                                <span class="analysis-text">1 bridge</span>
+                            </div>
+                            <div class="analysis-item success">
+                                <span class="analysis-icon">🏗️</span>
+                                <span class="analysis-text">Auto supports</span>
+                            </div>
+                        </div>
+                        
+                        <div class="print-estimates">
+                            <div class="estimate-item">
+                                <span class="estimate-icon">⏱️</span>
+                                <span class="estimate-label">Print Time</span>
+                                <span class="estimate-value">4h 23m</span>
+                            </div>
+                            <div class="estimate-item">
+                                <span class="estimate-icon">💰</span>
+                                <span class="estimate-label">Material</span>
+                                <span class="estimate-value">24.5g</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="printer-section">
+                        <h3>Printer</h3>
+                        <div class="printer-card">
+                            <div class="printer-icon">🖨️</div>
+                            <div class="printer-details">
+                                <h4>Prusa i3 MK3S</h4>
+                                <p class="printer-status">
+                                    <span class="status-dot connected"></span>
+                                    Connected & Ready
+                                </p>
+                                <div class="printer-temps">
+                                    <span>🌡️ 25°C</span>
+                                    <span>📡 WiFi Strong</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Panel - 3D Viewport -->
+            <div class="panel center-panel">
+                <div class="panel-header">
+                    <h2>3D Viewport</h2>
+                    <div class="viewport-controls">
+                        <button class="view-btn active" data-view="solid">Solid</button>
+                        <button class="view-btn" data-view="wireframe">Wireframe</button>
+                        <button class="view-btn" data-view="layers">Layers</button>
+                    </div>
+                </div>
+                
+                <div class="viewport-container">
+                    <div class="viewport" id="viewport">
+                        <div class="model-placeholder">
+                            <div class="model-icon">🎯</div>
+                            <h3>3D Model Preview</h3>
+                            <p>Interactive visualization with layer preview</p>
+                            
+                            <div class="layer-legend">
+                                <div class="legend-item">
+                                    <span class="color-dot perimeter"></span>
+                                    <span>Perimeters (3)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="color-dot infill"></span>
+                                    <span>Infill (15%)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="color-dot support"></span>
+                                    <span>Supports (8)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="color-dot bridge"></span>
+                                    <span>Bridges (1)</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="viewport-overlay">
+                            <div class="layer-controls">
+                                <button class="layer-btn" id="prevLayer">◀</button>
+                                <div class="layer-info">
+                                    <span class="layer-current">145</span>
+                                    <span class="layer-separator">/</span>
+                                    <span class="layer-total">320</span>
+                                </div>
+                                <button class="layer-btn" id="nextLayer">▶</button>
+                            </div>
+                            <div class="progress-info">
+                                <span>45% • 4h 23m remaining</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="viewport-bottom">
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 45%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Parameters -->
+            <div class="panel right-panel">
+                <div class="panel-header">
+                    <h2>Parameters</h2>
+                    <div class="panel-actions">
+                        <button class="search-btn">🔍</button>
+                        <button class="collapse-btn">−</button>
+                    </div>
+                </div>
+                
+                <div class="panel-content">
+                    <div class="parameter-tabs">
+                        <button class="tab active" data-tab="quality">Quality</button>
+                        <button class="tab" data-tab="speed">Speed</button>
+                        <button class="tab" data-tab="material">Material</button>
+                        <button class="tab" data-tab="support">Support</button>
+                    </div>
+                    
+                    <div class="parameter-content">
+                        <div class="parameter-group active" data-group="quality">
+                            <div class="param-item">
+                                <label>Layer Height</label>
+                                <div class="param-control">
+                                    <input type="range" min="0.1" max="0.4" step="0.05" value="0.2" class="slider">
+                                    <span class="param-value">0.20 mm</span>
+                                </div>
+                            </div>
+                            <div class="param-item">
+                                <label>Line Width</label>
+                                <div class="param-control">
+                                    <input type="range" min="0.3" max="0.6" step="0.05" value="0.45" class="slider">
+                                    <span class="param-value">0.45 mm</span>
+                                </div>
+                            </div>
+                            <div class="param-item">
+                                <label>Wall Loops</label>
+                                <div class="param-control">
+                                    <input type="range" min="1" max="5" step="1" value="3" class="slider">
+                                    <span class="param-value">3</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="parameter-group" data-group="speed">
+                            <div class="param-item">
+                                <label>Print Speed</label>
+                                <div class="param-control">
+                                    <input type="range" min="20" max="100" step="5" value="50" class="slider">
+                                    <span class="param-value">50 mm/s</span>
+                                </div>
+                            </div>
+                            <div class="param-item">
+                                <label>Travel Speed</label>
+                                <div class="param-control">
+                                    <input type="range" min="100" max="200" step="10" value="150" class="slider">
+                                    <span class="param-value">150 mm/s</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="material-info">
+                            <div class="material-card">
+                                <div class="material-color" style="background: #1E88E5;"></div>
+                                <div class="material-details">
+                                    <h4>PLA Generic</h4>
+                                    <p>Blue • 1.75mm</p>
+                                    <p>💧 45% RH • 210°C</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="action-bar">
+            <div class="action-group">
+                <button class="action-btn primary" id="loadModel">
+                    <span class="btn-icon">📁</span>
+                    <span class="btn-text">Load Model</span>
+                </button>
+                <button class="action-btn secondary" id="aiSlice">
+                    <span class="btn-icon">🚀</span>
+                    <span class="btn-text">AI Slice</span>
+                </button>
+            </div>
+            
+            <div class="status-info">
+                <span class="status-text">Ready for slicing</span>
+                <span class="status-dot ready"></span>
+            </div>
+            
+            <div class="action-group">
+                <button class="action-btn outline">Export G-code</button>
+                <button class="action-btn outline">Send to Printer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

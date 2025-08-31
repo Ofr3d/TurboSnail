@@ -233,6 +233,9 @@ MakoSlicer_IS_TOP_LEVEL:STATIC=ON
 //Value Computed by CMake
 MakoSlicer_SOURCE_DIR:STATIC=C:/Users/Ofer.OFERL-LAPTOP/Desktop/New folder/Ofer/Mako
 
+//The directory containing a CMake configuration file for Qt6.
+Qt6_DIR:PATH=Qt6_DIR-NOTFOUND
+
 
 ########################
 # INTERNAL cache entries

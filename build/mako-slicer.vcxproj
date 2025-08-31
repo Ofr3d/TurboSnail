@@ -340,7 +340,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\mako_minimal.cpp" />
+    <ClCompile Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\main.cpp" />
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>

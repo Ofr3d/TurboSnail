@@ -14,6 +14,7 @@ void print_usage() {
     std::cout << "  -p, --profile <file>    Printer profile\n";
     std::cout << "  --ai-optimize          Enable AI optimization\n";
     std::cout << "  -l, --layer-height <h> Layer height in mm\n";
+    std::cout << "  --validate-only        Validate parameters without slicing\n";
     std::cout << "  -v, --verbose          Verbose output\n";
     std::cout << "  -h, --help             Show this help\n";
     std::cout << "\nSupported formats: STL, 3MF, OBJ\n";
@@ -26,6 +27,7 @@ struct SliceParameters {
     double layer_height = 0.2;
     bool ai_optimize = false;
     bool verbose = false;
+    bool validate_only = false;
 };
 
 bool parse_arguments(int argc, char* argv[], SliceParameters& params) {
@@ -41,6 +43,9 @@ bool parse_arguments(int argc, char* argv[], SliceParameters& params) {
         }
         else if (arg == "--ai-optimize") {
             params.ai_optimize = true;
+        }
+        else if (arg == "--validate-only") {
+            params.validate_only = true;
         }
         else if (arg == "-o" || arg == "--output") {
             if (i + 1 < argc) {
@@ -130,6 +135,20 @@ int main(int argc, char* argv[]) {
     
     if (!params.printer_profile.empty()) {
         logger.info("Using printer profile: " + params.printer_profile);
+    }
+    
+    if (params.validate_only) {
+        logger.info("Validation mode - checking parameters only");
+        
+        // Basic parameter validation
+        if (params.layer_height < 0.05 || params.layer_height > 1.0) {
+            logger.error("Invalid layer height: " + std::to_string(params.layer_height));
+            return 1;
+        }
+        
+        // Check if input file exists (simulate)
+        logger.info("Parameters validated successfully");
+        return 0;
     }
     
     // TODO: Implement actual slicing pipeline

@@ -1,0 +1,58 @@
+solid ComplexOverhang
+facet normal 0.0 0.0 1.0
+outer loop
+vertex 5.0 5.0 20.0
+vertex 25.0 5.0 20.0
+vertex 25.0 25.0 20.0
+endloop
+endfacet
+facet normal 0.0 0.0 1.0
+outer loop
+vertex 5.0 5.0 20.0
+vertex 25.0 25.0 20.0
+vertex 5.0 25.0 20.0
+endloop
+endfacet
+facet normal 0.0 0.0 -1.0
+outer loop
+vertex 0.0 0.0 0.0
+vertex 30.0 30.0 0.0
+vertex 30.0 0.0 0.0
+endloop
+endfacet
+facet normal 0.0 0.0 -1.0
+outer loop
+vertex 0.0 0.0 0.0
+vertex 0.0 30.0 0.0
+vertex 30.0 30.0 0.0
+endloop
+endfacet
+facet normal 0.707 0.0 0.707
+outer loop
+vertex 0.0 0.0 0.0
+vertex 5.0 5.0 20.0
+vertex 0.0 30.0 0.0
+endloop
+endfacet
+facet normal 0.707 0.0 0.707
+outer loop
+vertex 0.0 30.0 0.0
+vertex 5.0 5.0 20.0
+vertex 5.0 25.0 20.0
+endloop
+endfacet
+facet normal -0.707 0.0 0.707
+outer loop
+vertex 30.0 0.0 0.0
+vertex 25.0 25.0 20.0
+vertex 25.0 5.0 20.0
+endloop
+endfacet
+facet normal -0.707 0.0 0.707
+outer loop
+vertex 30.0 0.0 0.0
+vertex 30.0 30.0 0.0
+vertex 25.0 25.0 20.0
+endloop
+endfacet
+endsolid ComplexOverhang

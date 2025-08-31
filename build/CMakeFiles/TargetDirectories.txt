@@ -1,4 +1,7 @@
 C:/Users/Ofer.OFERL-LAPTOP/Desktop/New folder/Ofer/Mako/build/CMakeFiles/mako-slicer.dir
+C:/Users/Ofer.OFERL-LAPTOP/Desktop/New folder/Ofer/Mako/build/CMakeFiles/mako-gui-demo.dir
+C:/Users/Ofer.OFERL-LAPTOP/Desktop/New folder/Ofer/Mako/build/CMakeFiles/mako-native-gui.dir
+C:/Users/Ofer.OFERL-LAPTOP/Desktop/New folder/Ofer/Mako/build/CMakeFiles/mako-working-gui.dir
 C:/Users/Ofer.OFERL-LAPTOP/Desktop/New folder/Ofer/Mako/build/CMakeFiles/PACKAGE.dir
 C:/Users/Ofer.OFERL-LAPTOP/Desktop/New folder/Ofer/Mako/build/CMakeFiles/RUN_TESTS.dir
 C:/Users/Ofer.OFERL-LAPTOP/Desktop/New folder/Ofer/Mako/build/CMakeFiles/INSTALL.dir
