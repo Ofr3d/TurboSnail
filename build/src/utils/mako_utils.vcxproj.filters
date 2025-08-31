@@ -13,9 +13,6 @@
     <ClCompile Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils\memory_pool.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils\benchmark_suite.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <CustomBuild Include="C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils\CMakeLists.txt" />

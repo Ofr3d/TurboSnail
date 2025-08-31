@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../core/mako_pipeline.hpp"
+#include "../core/geometry/geometry_types.hpp"
 #include "performance_timer.hpp"
 #include "logging.hpp"
 #include <vector>

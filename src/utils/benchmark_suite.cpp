@@ -1,5 +1,4 @@
 #include "benchmark_suite.hpp"
-#include "../core/mako_pipeline.hpp"
 #include "math_utils.hpp"
 #include <algorithm>
 #include <numeric>

@@ -2,14 +2,6 @@
 
 #include "geometry/geometry_types.hpp"
 #include "config/print_config.hpp"
-#include "slicing/slicer.hpp"
-#include "../algorithms/width_distribution/adaptive_width.hpp"
-#include "../algorithms/toolpath/tsinghua_pathfinder.hpp"
-#include "../algorithms/critical_zones/zone_detector.hpp"
-#include "../algorithms/orientation/orientation_optimizer.hpp"
-#include "../ai/genetic_optimizer/genetic_optimizer.hpp"
-#include "../ai/models/path_predictor.hpp"
-#include "../ai/learning/reinforcement_optimizer.hpp"
 #include "../utils/performance_timer.hpp"
 #include "../utils/logging.hpp"
 #include <memory>
@@ -44,7 +36,6 @@ struct SlicingResult {
     double material_savings = 0.0;           // % vs baseline
     
     // Risk assessments
-    std::vector<algorithms::CriticalZone> critical_zones;
     double overall_failure_risk = 0.0;      // 0-1
     
     // AI optimization details
@@ -212,17 +203,16 @@ private:
     
     MakoSlicingConfig config_;
     
-    // Core system components
-    std::unique_ptr<slicing::Slicer> slicer_;
-    std::unique_ptr<algorithms::AdaptiveWidthOptimizer> width_optimizer_;
-    std::unique_ptr<algorithms::TsinghuaPathfinder> pathfinder_;
-    std::unique_ptr<algorithms::CriticalZoneDetector> zone_detector_;
-    std::unique_ptr<algorithms::OrientationOptimizer> orientation_optimizer_;
+    // Core system components (simplified for basic build)
+    bool width_optimization_enabled_ = true;
+    bool pathfinding_enabled_ = true;
+    bool critical_zone_detection_enabled_ = true;
+    bool orientation_optimization_enabled_ = true;
     
-    // AI systems
-    std::unique_ptr<ai::GeneticOptimizer> genetic_optimizer_;
-    std::unique_ptr<ai::neural::PathPredictor> neural_predictor_;
-    std::unique_ptr<ai::learning::ReinforcementOptimizer> rl_optimizer_;
+    // AI systems (simplified for basic build)
+    bool genetic_optimization_enabled_ = false;
+    bool neural_prediction_enabled_ = false;
+    bool rl_optimization_enabled_ = false;
     
     // Internal pipeline methods
     SlicingResult execute_pipeline(
@@ -241,18 +231,16 @@ private:
         const std::vector<geometry::Layer>& layers,
         const std::string& material_type) const;
     
-    std::vector<algorithms::CriticalZone> analyze_critical_zones(
+    void analyze_critical_zones(
         const std::vector<geometry::ToolPath>& toolpaths) const;
     
     std::vector<geometry::ToolPath> apply_ai_optimizations(
         const std::vector<geometry::ToolPath>& toolpaths,
-        const std::vector<algorithms::CriticalZone>& zones,
         const std::string& material_type,
         SlicingResult::AIOptimizations& ai_stats) const;
     
     std::string generate_gcode(
-        const std::vector<geometry::ToolPath>& optimized_toolpaths,
-        const std::vector<algorithms::CriticalZone>& zones) const;
+        const std::vector<geometry::ToolPath>& optimized_toolpaths) const;
     
     // Quality and performance prediction
     void predict_quality_metrics(

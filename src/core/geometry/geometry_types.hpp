@@ -160,5 +160,15 @@ struct PathSegment {
 
 using ToolPath = std::vector<PathSegment>;
 
+// Triangle mesh representation (compatible with existing codebase)
+struct TriangleMesh {
+    std::vector<Point3D> vertices;
+    std::vector<Triangle> triangles;
+    
+    bool is_empty() const { return triangles.empty(); }
+    size_t triangle_count() const { return triangles.size(); }
+    size_t vertex_count() const { return vertices.size(); }
+};
+
 } // namespace geometry
 } // namespace mako

@@ -15,7 +15,9 @@
       "Bash(git remote add:*)",
       "Bash(git add:*)",
       "Bash(git push:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(.mako-slicer.exe --help)",
+      "Bash(\".\\mako-slicer.exe\" --help)"
     ],
     "deny": [],
     "ask": []
