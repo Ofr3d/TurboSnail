@@ -78,7 +78,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\..\eigen;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>%(AdditionalOptions) /bigobj</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
@@ -95,16 +95,16 @@
       <SupportJustMyCode></SupportJustMyCode>
       <UseFullPaths>false</UseFullPaths>
       <WarningLevel>Level4</WarningLevel>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="Debug"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;MAKO_HAS_EIGEN3;CMAKE_INTDIR="Debug"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_DEBUG;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR=\"Debug\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_DEBUG;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;MAKO_HAS_EIGEN3;CMAKE_INTDIR=\"Debug\"</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\..\eigen;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\..\eigen;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -117,7 +117,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\..\eigen;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>%(AdditionalOptions) /bigobj</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
@@ -133,18 +133,18 @@
       <SupportJustMyCode></SupportJustMyCode>
       <UseFullPaths>false</UseFullPaths>
       <WarningLevel>Level4</WarningLevel>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="Release"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;MAKO_HAS_EIGEN3;CMAKE_INTDIR="Release"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <DebugInformationFormat>
       </DebugInformationFormat>
       <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR=\"Release\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;MAKO_HAS_EIGEN3;CMAKE_INTDIR=\"Release\"</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\..\eigen;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\..\eigen;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -157,7 +157,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\..\eigen;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>%(AdditionalOptions) /bigobj</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
@@ -173,18 +173,18 @@
       <SupportJustMyCode></SupportJustMyCode>
       <UseFullPaths>false</UseFullPaths>
       <WarningLevel>Level4</WarningLevel>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="MinSizeRel"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;MAKO_HAS_EIGEN3;CMAKE_INTDIR="MinSizeRel"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <DebugInformationFormat>
       </DebugInformationFormat>
       <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR=\"MinSizeRel\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;MAKO_HAS_EIGEN3;CMAKE_INTDIR=\"MinSizeRel\"</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\..\eigen;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\..\eigen;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -197,7 +197,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\..\eigen;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>%(AdditionalOptions) /bigobj</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
@@ -214,16 +214,16 @@
       <SupportJustMyCode></SupportJustMyCode>
       <UseFullPaths>false</UseFullPaths>
       <WarningLevel>Level4</WarningLevel>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="RelWithDebInfo"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;MAKO_HAS_EIGEN3;CMAKE_INTDIR="RelWithDebInfo"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR=\"RelWithDebInfo\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;MAKO_HAS_EIGEN3;CMAKE_INTDIR=\"RelWithDebInfo\"</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\..\eigen;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\..\eigen;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\include;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src;C:\Users\Ofer.OFERL-LAPTOP\Desktop\New folder\Ofer\Mako\src\utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>

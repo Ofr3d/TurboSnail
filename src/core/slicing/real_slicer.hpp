@@ -93,6 +93,7 @@ struct SlicingParameters {
     bool supports_enabled = true;
     double support_angle = 45.0;        // degrees
     double support_density = 0.15;
+    std::string support_pattern = "tree"; // tree, grid, organic
     
     // Temperature settings
     double nozzle_temperature = 210;    // °C

@@ -43,6 +43,15 @@ else()
 endif()
 
 # ============================================================================
+# CLIPPER2 INTEGRATION - Industry-standard polygon operations
+# ============================================================================
+# Used by all major slicers: PrusaSlicer, OrcaSlicer, Cura, SuperSlicer
+set(CLIPPER2_EXAMPLES OFF CACHE BOOL "Disable Clipper2 examples")
+set(CLIPPER2_TESTS OFF CACHE BOOL "Disable Clipper2 tests") 
+set(CLIPPER2_UTILS OFF CACHE BOOL "Disable Clipper2 utilities")
+add_subdirectory(Clipper2/CPP EXCLUDE_FROM_ALL)
+
+# ============================================================================
 # PRODUCTION-GRADE LIBRARY DEPENDENCIES
 # ============================================================================
 
@@ -264,6 +273,7 @@ add_executable(real-production-slicer real_production_slicer.cpp
     # Core geometry
     src/core/geometry/geometry_types.cpp
     src/core/geometry/mesh_plane_intersection.cpp
+    src/core/geometry/clipper2_wrapper.cpp
     
     # File I/O
     src/io/multi_format_loader.cpp
@@ -375,6 +385,7 @@ target_link_libraries(production-slicer-demo
 
 target_link_libraries(real-production-slicer
     Threads::Threads
+    Clipper2
 )
 
 # Add production libraries conditionally based on availability

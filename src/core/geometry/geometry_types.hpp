@@ -74,6 +74,10 @@ struct Point2D {
         return Point2D(x - other.x, y - other.y);
     }
     
+    Point2D operator*(double scalar) const {
+        return Point2D(x * scalar, y * scalar);
+    }
+    
     double distance_to(const Point2D& other) const {
         double dx = x - other.x;
         double dy = y - other.y;

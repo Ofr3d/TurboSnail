@@ -10,6 +10,9 @@
 #include <random>
 #include <queue>
 
+// Mathematical constants
+const double PI = 3.14159265358979323846;
+
 namespace mako {
 namespace supports {
 

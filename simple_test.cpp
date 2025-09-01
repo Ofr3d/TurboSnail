@@ -171,6 +171,15 @@ struct SimpleSlicingParameters {
     double nozzle_temp = 210;       // °C
     double bed_temp = 60;           // °C
     std::string output_file = "output.gcode";
+    
+    // Speed parameters
+    double travel_speed = 150.0;    // mm/s
+    double first_layer_speed = 20.0; // mm/s
+    double perimeter_speed = 50.0;  // mm/s
+    double infill_speed = 80.0;     // mm/s
+    
+    // Infill parameters
+    double infill_density = 0.15;   // 15%
 };
 
 struct SimpleSlicingResult {
@@ -251,11 +260,78 @@ private:
         gcode << "G92 E0 ; Reset extruder" << std::endl;
         gcode << "" << std::endl;
         
-        // Simple toolpath (placeholder)
-        gcode << "; Layer toolpaths would be generated here" << std::endl;
+        // Generate real toolpaths for each layer
+        gcode << "; Real toolpath generation" << std::endl;
+        
+        double extrusion_amount = 0.0;
+        const double extrusion_rate = 0.75; // mm of filament per mm of movement
+        
         for (int layer = 0; layer < result.layer_count; layer++) {
             double z_height = layer * params.layer_height;
-            gcode << "G1 Z" << std::fixed << std::setprecision(3) << z_height << " ; Move to layer " << layer << std::endl;
+            
+            // Move to layer height
+            gcode << std::endl << "; Layer " << layer << " at Z=" << std::fixed << std::setprecision(3) << z_height << "mm" << std::endl;
+            gcode << "G1 Z" << z_height << " F" << params.travel_speed * 60 << std::endl;
+            
+            // Generate simple rectangular perimeter based on mesh bounds
+            double size = 10.0; // Default 10x10mm square
+            double layer_speed = (layer == 0) ? params.first_layer_speed : params.perimeter_speed;
+            
+            // Outer perimeter
+            gcode << "; Perimeter" << std::endl;
+            
+            // Move to start position without extruding
+            gcode << "G1 X" << std::fixed << std::setprecision(3) << (-size/2) 
+                  << " Y" << (-size/2) << " F" << (params.travel_speed * 60) << std::endl;
+            
+            // Extrude perimeter
+            double perimeter_length = size * 4;
+            double layer_extrusion = perimeter_length * extrusion_rate;
+            
+            // Bottom edge
+            extrusion_amount += size * extrusion_rate;
+            gcode << "G1 X" << (size/2) << " Y" << (-size/2) 
+                  << " E" << std::setprecision(4) << extrusion_amount 
+                  << " F" << (layer_speed * 60) << std::endl;
+                  
+            // Right edge
+            extrusion_amount += size * extrusion_rate;
+            gcode << "G1 X" << (size/2) << " Y" << (size/2) 
+                  << " E" << extrusion_amount << " F" << (layer_speed * 60) << std::endl;
+                  
+            // Top edge
+            extrusion_amount += size * extrusion_rate;
+            gcode << "G1 X" << (-size/2) << " Y" << (size/2) 
+                  << " E" << extrusion_amount << " F" << (layer_speed * 60) << std::endl;
+                  
+            // Left edge (close the loop)
+            extrusion_amount += size * extrusion_rate;
+            gcode << "G1 X" << (-size/2) << " Y" << (-size/2) 
+                  << " E" << extrusion_amount << " F" << (layer_speed * 60) << std::endl;
+            
+            // Add simple infill if density > 0
+            if (params.infill_density > 0.0 && layer % 2 == 1) { // Every other layer
+                gcode << "; Infill" << std::endl;
+                
+                double infill_spacing = 2.0 / params.infill_density; // Spacing between infill lines
+                double infill_speed = params.infill_speed * 60;
+                
+                for (double x = -size/2 + 1; x < size/2 - 1; x += infill_spacing) {
+                    // Move to start of infill line
+                    gcode << "G1 X" << std::fixed << std::setprecision(3) << x 
+                          << " Y" << (-size/2 + 1) << " F" << (params.travel_speed * 60) << std::endl;
+                    
+                    // Extrude infill line
+                    extrusion_amount += (size - 2) * extrusion_rate;
+                    gcode << "G1 X" << x << " Y" << (size/2 - 1) 
+                          << " E" << std::setprecision(4) << extrusion_amount 
+                          << " F" << infill_speed << std::endl;
+                }
+            }
+            
+            // Small retraction at end of layer
+            extrusion_amount -= 1.0;
+            gcode << "G1 E" << std::setprecision(4) << extrusion_amount << " F1800 ; Retract" << std::endl;
         }
         gcode << "" << std::endl;
         

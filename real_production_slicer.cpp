@@ -6,6 +6,7 @@
 #include "src/io/multi_format_loader.hpp"
 #include "src/core/geometry/geometry_types.hpp"
 #include "src/core/geometry/mesh_plane_intersection.hpp"
+#include "src/core/geometry/clipper2_wrapper.hpp"
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -271,46 +272,15 @@ private:
     
     mako::geometry::Polygons generate_perimeters_from_contours(const mako::geometry::Polygons& contours,
                                                               const RealSlicingParameters& params) {
-        mako::geometry::Polygons perimeters;
-        
-        // For each contour, generate multiple perimeter shells by offsetting inward
-        for (const auto& contour : contours) {
-            if (contour.size() < 3) continue;
-            
-            // Generate multiple perimeter shells
-            for (int shell = 0; shell < params.perimeter_count; shell++) {
-                double offset_distance = -(shell * params.line_width); // Negative = inward offset
-                
-                // Simple polygon offsetting (would use Clipper2 in production)
-                auto offset_contour = simple_polygon_offset(contour, offset_distance);
-                if (!offset_contour.empty() && offset_contour.size() >= 3) {
-                    perimeters.push_back(offset_contour);
-                }
-            }
-        }
-        
-        return perimeters;
+        // Use production-grade Clipper2 for perimeter generation
+        return mako::geometry::generate_perimeters(contours, params.line_width, params.perimeter_count);
     }
     
     mako::geometry::Polygons generate_infill_areas(const mako::geometry::Polygons& contours,
                                                    const mako::geometry::Polygons& perimeters,
                                                    const RealSlicingParameters& params) {
-        // Simple infill generation - in production would use Boolean operations
-        mako::geometry::Polygons infill_areas;
-        
-        for (const auto& contour : contours) {
-            if (contour.size() < 3) continue;
-            
-            // Generate infill area by shrinking contour more than perimeters
-            double infill_offset = -(params.perimeter_count * params.line_width + params.line_width * 0.5);
-            auto infill_contour = simple_polygon_offset(contour, infill_offset);
-            
-            if (!infill_contour.empty() && infill_contour.size() >= 3) {
-                infill_areas.push_back(infill_contour);
-            }
-        }
-        
-        return infill_areas;
+        // Use production-grade Clipper2 for infill area generation
+        return mako::geometry::generate_infill_areas(contours, perimeters, params.line_width);
     }
     
     mako::geometry::Polygon simple_polygon_offset(const mako::geometry::Polygon& polygon, double offset) {
