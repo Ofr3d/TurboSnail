@@ -83,7 +83,21 @@ struct Point2D {
         double dy = y - other.y;
         return std::sqrt(dx*dx + dy*dy);
     }
+    
+    // Comparison operators for map/set usage
+    bool operator<(const Point2D& other) const {
+        if (x < other.x - 1e-10) return true;
+        if (x > other.x + 1e-10) return false;
+        return y < other.y - 1e-10;
+    }
+    
+    bool operator==(const Point2D& other) const {
+        return std::abs(x - other.x) < 1e-10 && std::abs(y - other.y) < 1e-10;
+    }
 };
+
+// Vector2D typedef for compatibility with Pro-tier adaptive infill
+using Vector2D = Point2D;
 
 // 3x3 Matrix for transformations
 struct Matrix3x3 {

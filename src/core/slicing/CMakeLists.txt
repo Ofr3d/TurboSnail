@@ -2,6 +2,7 @@
 
 add_library(mako_slicing STATIC
     layer_generator.cpp
+    layer_utils.cpp
     infill_generator.cpp
     perimeter_generator.cpp
     support_generator.cpp
