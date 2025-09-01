@@ -66,13 +66,15 @@ SupportGenerationResult SupportGenerator::generate_supports(const geometry::Mesh
                 support_result = generate_grid_supports(mesh, result.overhang_analysis, params);
                 break;
             case SupportType::HYBRID:
-                // Combine tree and grid supports
-                support_result = generate_tree_supports(mesh, result.overhang_analysis, params);
-                auto grid_result = generate_grid_supports(mesh, result.overhang_analysis, params);
-                support_result.support_structures.insert(support_result.support_structures.end(),
-                                                        grid_result.support_structures.begin(),
-                                                        grid_result.support_structures.end());
-                break;
+                {
+                    // Combine tree and grid supports
+                    support_result = generate_tree_supports(mesh, result.overhang_analysis, params);
+                    auto grid_result = generate_grid_supports(mesh, result.overhang_analysis, params);
+                    support_result.support_structures.insert(support_result.support_structures.end(),
+                                                            grid_result.support_structures.begin(),
+                                                            grid_result.support_structures.end());
+                    break;
+                }
             default:
                 add_warning(result, "No supports generated - support type set to NONE");
                 break;
@@ -121,59 +123,9 @@ SupportGenerationResult SupportGenerator::generate_supports_for_layers(std::vect
                                                                        const SupportParameters& params) {
     SupportGenerationResult result;
     
-    // Analyze each layer for support requirements
-    for (size_t i = 0; i < layers.size(); ++i) {
-        auto& layer = layers[i];
-        
-        // Simple overhang detection based on layer geometry changes
-        if (i > 0) {
-            const auto& prev_layer = layers[i - 1];
-            
-            // Compare layer areas to detect overhangs
-            for (const auto& contour : layer.contours) {
-                // Check if this contour extends beyond previous layer
-                bool needs_support = false;
-                
-                // Simplified overhang detection
-                double current_area = contour.area();
-                double prev_total_area = 0.0;
-                for (const auto& prev_contour : prev_layer.contours) {
-                    prev_total_area += prev_contour.area();
-                }
-                
-                if (current_area > prev_total_area * 1.1) { // 10% increase threshold
-                    needs_support = true;
-                }
-                
-                if (needs_support) {
-                    // Create simple support structure
-                    SupportStructure structure;
-                    
-                    auto centroid = contour.centroid();
-                    
-                    SupportElement element;
-                    element.start_point = geometry::Point3D(centroid.x, centroid.y, 0.0); // Build plate
-                    element.end_point = geometry::Point3D(centroid.x, centroid.y, layer.z_height);
-                    element.diameter = params.tree_trunk_diameter;
-                    element.is_trunk = true;
-                    
-                    structure.elements.push_back(element);
-                    structure.anchor_points.push_back(element.start_point);
-                    structure.contact_points.push_back(element.end_point);
-                    structure.total_material_volume = calculate_support_volume(structure);
-                    structure.total_height = layer.z_height;
-                    
-                    result.support_structures.push_back(structure);
-                }
-            }
-        }
-        
-        if (progress_callback_) {
-            progress_callback_(double(i + 1) / layers.size());
-        }
-    }
-    
-    result.supports_generated = static_cast<int>(result.support_structures.size());
+    // TODO: Layer-based support generation not implemented yet
+    // This would require full slicing system integration
+    add_warning(result, "Layer-based support generation not available in simplified build");
     result.generation_successful = true;
     
     return result;

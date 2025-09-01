@@ -3,6 +3,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "../supports/support_generator.hpp"
 
 namespace mako {
 namespace config {
@@ -96,6 +97,12 @@ struct PrintConfig {
     double support_density = 0.15;
     std::string support_pattern = "grid";
     double support_distance = 0.2;       // mm from model
+    
+    // Advanced support settings
+    bool enable_support_generation = false;
+    double support_overhang_angle = 45.0;
+    mako::supports::SupportType support_type = mako::supports::SupportType::TREE;
+    bool enable_support_interface = true;
     
     // Retraction settings
     double retraction_distance = 2.0;    // mm

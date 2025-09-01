@@ -15,6 +15,7 @@
 #include "src/core/geometry/mesh_plane_intersection.hpp"
 #include "src/core/geometry/clipper2_wrapper.hpp"
 #include "src/core/config/print_config.hpp"
+#include "src/core/supports/support_generator.hpp"
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -61,6 +62,12 @@ struct ToolpathOptimizationParams {
     bool enable_enhanced_vase_mode = false;
     double vase_layer_blend_factor = 0.8;  // How much to blend Z movements
     double vase_speed_optimization = 1.2;  // Speed multiplier for continuous paths
+    
+    // Support generation parameters
+    bool enable_support_generation = false;
+    double support_overhang_angle = 45.0;   // degrees - threshold for support need
+    mako::supports::SupportType support_type = mako::supports::SupportType::TREE;
+    bool enable_support_interface = true;   // Enable easy-removal interface layers
 };
 
 /**
@@ -798,6 +805,10 @@ public:
         double average_seam_quality = 0.0;
         int travel_moves_eliminated = 0;
         int retractions_saved = 0;
+        
+        // Support generation metrics
+        int supports_generated = 0;
+        double total_support_volume = 0.0;
     };
     
     ToolpathOptimizationResult optimize_toolpaths(
@@ -860,16 +871,33 @@ public:
             auto segments = generate_toolpath_segments(loaded_model.mesh, bounds, params);
             std::cout << "✅ Generated " << segments.size() << " toolpath segments" << std::endl;
             
-            // PHASE 2: Smart seam optimization
+            // PHASE 2: Support structure generation
+            if (params.enable_support_generation) {
+                std::cout << "\n🏗️ Phase 2: Generating support structures..." << std::endl;
+                auto support_result = generate_support_structures(loaded_model.mesh, params);
+                if (support_result.generation_successful) {
+                    result.supports_generated = support_result.supports_generated;
+                    result.total_support_volume = support_result.total_support_volume;
+                    std::cout << "✅ Generated " << result.supports_generated << " support structures" << std::endl;
+                    std::cout << "   Support volume: " << std::fixed << std::setprecision(2) 
+                             << result.total_support_volume << " mm³" << std::endl;
+                } else {
+                    std::cout << "⚠️ Support generation failed: " << support_result.error_message << std::endl;
+                }
+            } else {
+                std::cout << "\n🏗️ Phase 2: Support generation disabled" << std::endl;
+            }
+            
+            // PHASE 3: Smart seam optimization
             if (params.enable_smart_seam_hiding) {
-                std::cout << "\n🎯 Phase 2: Optimizing seam placement..." << std::endl;
+                std::cout << "\n🎯 Phase 3: Optimizing seam placement..." << std::endl;
                 optimize_seams(segments, params, result);
                 std::cout << "✅ Optimized " << result.seam_optimizations << " seam positions" << std::endl;
             }
             
-            // PHASE 3: Intelligent segment chaining
+            // PHASE 4: Intelligent segment chaining
             if (params.enable_continuous_paths) {
-                std::cout << "\n🔗 Phase 3: Intelligent segment chaining..." << std::endl;
+                std::cout << "\n🔗 Phase 4: Intelligent segment chaining..." << std::endl;
                 auto chaining_result = IntelligentSegmentChainer::optimize_segment_order(segments, params);
                 segments = chaining_result.optimized_segments;
                 result.segment_chains_created = chaining_result.chains_created;
@@ -879,9 +907,9 @@ public:
                          << result.travel_distance_reduced << " mm" << std::endl;
             }
             
-            // PHASE 4: Tsinghua pathfinding optimization
+            // PHASE 5: Tsinghua pathfinding optimization
             if (params.enable_tsinghua_algorithm && params.enable_travel_optimization) {
-                std::cout << "\n🧠 Phase 4: Tsinghua pathfinding optimization..." << std::endl;
+                std::cout << "\n🧠 Phase 5: Tsinghua pathfinding optimization..." << std::endl;
                 optimize_travel_paths(segments, params, result);
                 std::cout << "✅ Optimized " << result.pathfinding_operations << " travel paths" << std::endl;
                 std::cout << "   Travel moves eliminated: " << result.travel_moves_eliminated << std::endl;
@@ -1363,6 +1391,32 @@ private:
         // Take the minimum of all limits
         return std::min({requested_speed, volumetric_limited_speed, corner_speed_limit});
     }
+    
+    /**
+     * @brief Generate support structures for the mesh
+     */
+    mako::supports::SupportGenerationResult generate_support_structures(
+        const mako::geometry::Mesh& mesh,
+        const ToolpathOptimizationParams& params
+    ) {
+        mako::supports::SupportGenerator generator;
+        
+        // Convert toolpath params to support params
+        mako::supports::SupportParameters support_params;
+        support_params.support_type = params.support_type;
+        support_params.overhang_angle = params.support_overhang_angle;
+        support_params.enable_interface = params.enable_support_interface;
+        
+        // Additional sensible defaults for production slicing
+        support_params.support_density = 0.15;
+        support_params.tree_trunk_diameter = 2.5;
+        support_params.tree_tip_diameter = 0.8;
+        support_params.interface_layers = 3;
+        support_params.support_z_distance = 0.2;
+        
+        // Generate supports
+        return generator.generate_supports(mesh, support_params);
+    }
 };
 
 int main(int argc, char* argv[]) {
@@ -1377,6 +1431,9 @@ int main(int argc, char* argv[]) {
         std::cout << "  --speed <s>         Override print speed (mm/s)\n";
         std::cout << "  --save-config <f>   Save current settings to file\n";
         std::cout << "  --list-settings     Show all configuration options\n";
+        std::cout << "  --supports          Enable automatic support generation\n";
+        std::cout << "  --support-angle <a> Support overhang angle threshold (degrees)\n";
+        std::cout << "  --support-type <t>  Support type (tree, grid, hybrid)\n";
         std::cout << "\nFeatures:\n";
         std::cout << "• Tsinghua O(m·log^(2/3) n) pathfinding algorithm\n";
         std::cout << "• Smart seam placement and hiding\n";
@@ -1437,6 +1494,29 @@ int main(int argc, char* argv[]) {
             } else {
                 std::cout << "❌ Failed to save configuration" << std::endl;
             }
+        } else if (arg == "--supports") {
+            print_config.enable_support_generation = true;
+            std::cout << "🏗️ Automatic support generation enabled" << std::endl;
+        } else if (arg == "--support-angle" && i + 1 < argc) {
+            double angle = std::stod(argv[++i]);
+            print_config.support_overhang_angle = angle;
+            print_config.enable_support_generation = true;
+            std::cout << "📐 Support overhang angle: " << angle << "°" << std::endl;
+        } else if (arg == "--support-type" && i + 1 < argc) {
+            std::string type = argv[++i];
+            print_config.enable_support_generation = true;
+            if (type == "tree") {
+                print_config.support_type = mako::supports::SupportType::TREE;
+                std::cout << "🌳 Using tree supports" << std::endl;
+            } else if (type == "grid") {
+                print_config.support_type = mako::supports::SupportType::GRID;
+                std::cout << "🔲 Using grid supports" << std::endl;
+            } else if (type == "hybrid") {
+                print_config.support_type = mako::supports::SupportType::HYBRID;
+                std::cout << "🔄 Using hybrid supports" << std::endl;
+            } else {
+                std::cout << "⚠️ Unknown support type: " << type << " (using tree)" << std::endl;
+            }
             
         } else if (arg == "--list-settings") {
             std::cout << "\n📋 CURRENT CONFIGURATION SETTINGS:\n";
@@ -1474,6 +1554,12 @@ int main(int argc, char* argv[]) {
     params.collision_avoidance_clearance = 0.5;
     params.max_chain_distance = 2.0;
     params.retraction_threshold = print_config.retraction_distance;
+    
+    // Support generation parameters
+    params.enable_support_generation = print_config.enable_support_generation;
+    params.support_overhang_angle = print_config.support_overhang_angle;
+    params.support_type = print_config.support_type;
+    params.enable_support_interface = print_config.enable_support_interface;
     
     // Validate configuration
     if (!print_config.validate()) {

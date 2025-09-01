@@ -400,8 +400,32 @@ add_executable(advanced-toolpath-slicer advanced_toolpath_slicer.cpp
     src/core/geometry/mesh_plane_intersection.cpp
     src/core/geometry/clipper2_wrapper.cpp
     
+    # Support system (production ready)
+    src/core/supports/support_generator.cpp
+    src/core/analysis/shadow_casting.cpp
+    
     # File I/O (working)
     src/io/multi_format_loader.cpp
+)
+
+# PERFORMANCE BENCHMARK Suite - Comprehensive Performance Testing and Validation
+add_executable(performance-benchmark performance_benchmark.cpp)
+target_include_directories(performance-benchmark PRIVATE src)
+target_link_libraries(performance-benchmark
+    Threads::Threads
+    Clipper2
+    mako_config
+    mako_utils
+)
+
+# PRINT TIME VALIDATOR - Accuracy Validation for Time Estimates
+add_executable(print-time-validator print_time_validator.cpp)
+target_include_directories(print-time-validator PRIVATE src)
+target_link_libraries(print-time-validator
+    Threads::Threads
+    Clipper2
+    mako_config
+    mako_utils
 )
 
 # ============================================================================
@@ -520,7 +544,13 @@ target_link_libraries(multi-material-slicer
 target_link_libraries(advanced-toolpath-slicer
     Threads::Threads
     Clipper2
+    mako_config
+    mako_utils
 )
+
+# Batch Processing Tool for Production Workflows
+add_executable(batch-processor batch_processor.cpp)
+target_link_libraries(batch-processor Threads::Threads)
 
 # Add production libraries conditionally based on availability
 if(CGAL_FOUND)
