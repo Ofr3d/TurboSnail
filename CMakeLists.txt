@@ -77,8 +77,8 @@ if(CGAL_FOUND)
     message(STATUS "Found CGAL version: ${CGAL_VERSION}")
     add_definitions(-DMAKO_HAS_CGAL)
 else()
-    # Try manual CGAL installation (header-only parts) - TEMPORARILY DISABLED
-    if(FALSE AND EXISTS "${CMAKE_SOURCE_DIR}/../cgal")
+    # Try manual CGAL installation (header-only parts) - ENABLED
+    if(EXISTS "${CMAKE_SOURCE_DIR}/../cgal")
         message(STATUS "Found manual CGAL installation at ${CMAKE_SOURCE_DIR}/../cgal")
         add_definitions(-DMAKO_HAS_CGAL)
         
@@ -126,7 +126,25 @@ if(assimp_FOUND)
     message(STATUS "Found Assimp version: ${assimp_VERSION}")
     add_definitions(-DMAKO_HAS_ASSIMP)
 else()
-    message(STATUS "Assimp not found - using basic STL file reader only")
+    # Try manual Assimp installation - ENABLED
+    if(EXISTS "${CMAKE_SOURCE_DIR}/../assimp")
+        message(STATUS "Found manual Assimp installation at ${CMAKE_SOURCE_DIR}/../assimp")
+        add_definitions(-DMAKO_HAS_ASSIMP)
+        
+        # Include Assimp headers
+        include_directories(
+            "${CMAKE_SOURCE_DIR}/../assimp/include"
+            "${CMAKE_SOURCE_DIR}/../assimp/build/include"
+        )
+        
+        # Add library path for linking
+        link_directories("${CMAKE_SOURCE_DIR}/../assimp/build/lib/Release")
+        
+        set(ASSIMP_MANUAL TRUE)
+        set(ASSIMP_LIBRARIES assimp-vc143-mt)
+    else()
+        message(STATUS "Assimp not found - using basic STL file reader only")
+    endif()
 endif()
 
 # lib3mf - 3D Manufacturing Format support
@@ -158,7 +176,24 @@ if(embree_FOUND)
     message(STATUS "Found Intel Embree version: ${embree_VERSION}")
     add_definitions(-DMAKO_HAS_EMBREE)
 else()
-    message(WARNING "Intel Embree not found - ray-tracing optimizations disabled")
+    # Try manual Embree installation - ENABLED
+    if(EXISTS "${CMAKE_SOURCE_DIR}/../embree")
+        message(STATUS "Found manual Embree installation at ${CMAKE_SOURCE_DIR}/../embree")
+        add_definitions(-DMAKO_HAS_EMBREE)
+        
+        # Include Embree headers
+        include_directories(
+            "${CMAKE_SOURCE_DIR}/../embree/include"
+        )
+        
+        # Add library path for linking
+        link_directories("${CMAKE_SOURCE_DIR}/../embree/lib")
+        
+        set(EMBREE_MANUAL TRUE)
+        set(EMBREE_LIBRARIES embree3)
+    else()
+        message(WARNING "Intel Embree not found - ray-tracing optimizations disabled")
+    endif()
 endif()
 
 # Try to find Eigen3, but don't fail if not found yet
@@ -279,24 +314,93 @@ add_executable(real-production-slicer real_production_slicer.cpp
     src/io/multi_format_loader.cpp
 )
 
-# MakoSlicer CLI - Working command line interface
-add_executable(mako-cli mako_cli.cpp
-    # Core geometry
+# MakoSlicer CLI - Working command line interface (DISABLED due to compilation errors)
+# add_executable(mako-cli mako_cli.cpp
+#     # Core geometry
+#     src/core/geometry/geometry_types.cpp
+#     src/core/geometry/mesh_plane_intersection.cpp
+#     
+#     # Advanced infill
+#     src/core/infill/advanced_infill_patterns.cpp
+#     
+#     # Real slicing engine
+#     src/core/slicing/real_slicer.cpp
+#     
+#     # Advanced algorithms
+#     src/core/pathfinding/tsinghua_pathfinding.cpp
+#     src/core/toolpath/smart_width_distribution.cpp
+#     src/core/supports/support_generator.cpp
+#     
+#     # File I/O
+#     src/io/multi_format_loader.cpp
+# )
+
+# SMART Production Slicer - Built on solid foundation with intelligent optimizations (DISABLED due to API issues)
+# add_executable(smart-production-slicer smart_production_slicer.cpp
+#     # Core geometry (proven working)
+#     src/core/geometry/geometry_types.cpp
+#     src/core/geometry/mesh_plane_intersection.cpp
+#     src/core/geometry/clipper2_wrapper.cpp
+#     
+#     # File I/O (working)
+#     src/io/multi_format_loader.cpp
+# )
+
+# ENHANCED Production Slicer - Enhanced version of working real_production_slicer with smart optimizations
+add_executable(enhanced-production-slicer enhanced_production_slicer.cpp
+    # Core geometry (proven working)
     src/core/geometry/geometry_types.cpp
     src/core/geometry/mesh_plane_intersection.cpp
+    src/core/geometry/clipper2_wrapper.cpp
     
-    # Advanced infill
-    src/core/infill/advanced_infill_patterns.cpp
+    # File I/O (working)
+    src/io/multi_format_loader.cpp
+)
+
+# ULTRA-ENHANCED Slicer - Advanced infill patterns competitive with PrusaSlicer/OrcaSlicer
+add_executable(ultra-enhanced-slicer ultra_enhanced_slicer.cpp
+    # Core geometry (proven working)
+    src/core/geometry/geometry_types.cpp
+    src/core/geometry/mesh_plane_intersection.cpp
+    src/core/geometry/clipper2_wrapper.cpp
     
-    # Real slicing engine
-    src/core/slicing/real_slicer.cpp
+    # File I/O (working)
+    src/io/multi_format_loader.cpp
+)
+
+# INTELLIGENT SUPPORT Slicer - AI-Powered Support Generation + Advanced Infill
+add_executable(intelligent-support-slicer intelligent_support_slicer.cpp
+    # Core geometry (proven working)
+    src/core/geometry/geometry_types.cpp
+    src/core/geometry/mesh_plane_intersection.cpp
+    src/core/geometry/clipper2_wrapper.cpp
     
-    # Advanced algorithms
-    src/core/pathfinding/tsinghua_pathfinding.cpp
-    src/core/toolpath/smart_width_distribution.cpp
+    # File I/O (working)
+    src/io/multi_format_loader.cpp
+    
+    # Support generation (advanced)
     src/core/supports/support_generator.cpp
+)
+
+# MULTI-MATERIAL Slicer - Advanced Multi-Material & Multi-Color Support
+add_executable(multi-material-slicer multi_material_slicer.cpp
+    # Core geometry (proven working)
+    src/core/geometry/geometry_types.cpp
+    src/core/geometry/mesh_plane_intersection.cpp
+    src/core/geometry/clipper2_wrapper.cpp
     
-    # File I/O
+    # File I/O (working)
+    src/io/multi_format_loader.cpp
+)
+
+# ADVANCED TOOLPATH Slicer - Tsinghua Pathfinding Algorithm with Smart Optimizations
+add_executable(advanced-toolpath-slicer advanced_toolpath_slicer.cpp
+    # Core geometry (proven working)
+    src/core/geometry/geometry_types.cpp
+    src/core/geometry/mesh_plane_intersection.cpp
+    src/core/geometry/clipper2_wrapper.cpp
+    
+    # File I/O (working)
     src/io/multi_format_loader.cpp
 )
 
@@ -375,15 +479,45 @@ target_link_libraries(test-simple-algorithms
     Threads::Threads
 )
 
-target_link_libraries(mako-cli
-    Threads::Threads
-)
+# target_link_libraries(mako-cli
+#     Threads::Threads
+# )
 
 target_link_libraries(production-slicer-demo
     Threads::Threads
 )
 
 target_link_libraries(real-production-slicer
+    Threads::Threads
+    Clipper2
+)
+
+# target_link_libraries(smart-production-slicer
+#     Threads::Threads
+#     Clipper2
+# )
+
+target_link_libraries(enhanced-production-slicer
+    Threads::Threads
+    Clipper2
+)
+
+target_link_libraries(ultra-enhanced-slicer
+    Threads::Threads
+    Clipper2
+)
+
+target_link_libraries(intelligent-support-slicer
+    Threads::Threads
+    Clipper2
+)
+
+target_link_libraries(multi-material-slicer
+    Threads::Threads
+    Clipper2
+)
+
+target_link_libraries(advanced-toolpath-slicer
     Threads::Threads
     Clipper2
 )
@@ -399,6 +533,8 @@ endif()
 
 if(assimp_FOUND)
     target_link_libraries(mako-slicer assimp::assimp)
+elseif(ASSIMP_MANUAL)
+    target_link_libraries(mako-slicer ${ASSIMP_LIBRARIES})
 endif()
 
 if(TBB_FOUND)
