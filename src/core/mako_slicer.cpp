@@ -1,6 +1,6 @@
 #include "mako_slicer.hpp"
 #include "geometry/mesh_analyzer.hpp"
-#include "geometry/cgal_mesh_processor.hpp"
+// #include "geometry/cgal_mesh_processor.hpp"  // Temporarily disabled until Boost/CGAL fixed
 #include "slicing/precision_slicer.hpp"
 #include "gcode/gcode_generator.hpp"
 #include "ai/orientation_optimizer.hpp"

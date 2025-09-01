@@ -97,6 +97,9 @@ struct ToolpathSegment {
     double seam_cost = 0.0;
     bool has_optimal_seam = false;
     
+    // Layer information for G-code generation
+    int layer_index = 0;
+    
     // Chaining information
     mako::geometry::Point2D start_point() const {
         return points.empty() ? mako::geometry::Point2D(0, 0) : points.front();
@@ -814,6 +817,17 @@ public:
             mako::io::MultiFormatLoader loader;
             auto loaded_model = loader.load_model(input_file);
             
+            if (!loaded_model.is_valid()) {
+                std::cout << "❌ Failed to load model!" << std::endl;
+                for (const auto& error : loaded_model.stats.errors) {
+                    std::cout << "   Error: " << error << std::endl;
+                }
+                for (const auto& warning : loaded_model.stats.warnings) {
+                    std::cout << "   Warning: " << warning << std::endl;
+                }
+                return result;
+            }
+            
             std::cout << "✅ Model loaded successfully" << std::endl;
             std::cout << "🔺 Triangles: " << loaded_model.mesh.triangles.size() << std::endl;
             
@@ -1071,10 +1085,26 @@ private:
         
         mako::geometry::Point2D current_position(0, 0);
         double current_z = 0.2;
+        const double layer_height = 0.2;
+        int current_layer = 0;
         
-        // Generate optimized toolpaths
+        gcode << "G1 Z" << current_z << " F3000 ; Move to first layer\n\n";
+        
+        // Generate optimized toolpaths with proper extrusion calculation
+        double current_e = 0.0;
+        const double extrusion_multiplier = 0.04; // mm of filament per mm of movement
+        
         for (const auto& segment : segments) {
             if (segment.points.empty()) continue;
+            
+            // Check if we need to move to next layer
+            int segment_layer = (int)(segment.layer_index);
+            if (segment_layer > current_layer) {
+                current_layer = segment_layer;
+                current_z = layer_height * (current_layer + 1);
+                gcode << "\n; === LAYER " << current_layer << " (Z=" << current_z << ") ===\n";
+                gcode << "G1 Z" << std::fixed << std::setprecision(3) << current_z << " F3000 ; Move to layer " << current_layer << "\n\n";
+            }
             
             gcode << "; Optimized " << (segment.is_perimeter ? "perimeter" : "infill") << " segment\n";
             
@@ -1086,27 +1116,39 @@ private:
             
             // Smart travel move with optional retraction
             if (travel_distance > params.retraction_threshold) {
-                gcode << "G1 E-0.8 F1500 ; Retract\n";
+                current_e -= 0.8;
+                gcode << "G1 E" << std::fixed << std::setprecision(4) << current_e << " F1500 ; Retract\n";
             }
             
             gcode << "G0 X" << std::fixed << std::setprecision(3) << start_point.x
                   << " Y" << std::setprecision(3) << start_point.y
                   << " F" << (int)(params.travel_speed * 60) << " ; Travel move\n";
             
+            // Update current position to prevent coordinate jumps
+            current_position = start_point;
+            
             if (travel_distance > params.retraction_threshold) {
-                gcode << "G1 E0.8 F1500 ; Unretract\n";
+                current_e += 0.8;
+                gcode << "G1 E" << std::fixed << std::setprecision(4) << current_e << " F1500 ; Unretract\n";
             }
             
-            // Print segment with optimized speeds
+            // Print segment with proper extrusion calculation
             double print_speed = segment.is_perimeter ? 50.0 : 80.0; // mm/s
             
             for (size_t i = 1; i < segment.points.size(); ++i) {
+                // Calculate distance moved and required extrusion
+                double move_distance = segment.points[i-1].distance_to(segment.points[i]);
+                current_e += move_distance * extrusion_multiplier;
+                
                 gcode << "G1 X" << std::fixed << std::setprecision(3) << segment.points[i].x
                       << " Y" << std::setprecision(3) << segment.points[i].y
-                      << " E0.05 F" << (int)(print_speed * 60) << "\n";
+                      << " E" << std::setprecision(4) << current_e
+                      << " F" << (int)(print_speed * 60) << "\n";
+                
+                // Update current position after each move to maintain continuity
+                current_position.x = segment.points[i].x;
+                current_position.y = segment.points[i].y;
             }
-            
-            current_position = segment.end_point();
         }
         
         // Finalization

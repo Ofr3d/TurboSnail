@@ -221,8 +221,13 @@ LoadedModel MultiFormatLoader::load_stl_ascii(const std::string& filename, const
         } else if (line_lower.find("endfacet") != std::string::npos) {
             // Complete triangle
             if (vertex_count == 3) {
-                current_triangle.calculate_normal();
-                model.mesh.triangles.push_back(current_triangle);
+                // Create triangle using the constructor to ensure both representations are synchronized
+                geometry::Triangle triangle(
+                    current_triangle.vertices[0],
+                    current_triangle.vertices[1], 
+                    current_triangle.vertices[2]
+                );
+                model.mesh.triangles.push_back(triangle);
                 triangle_count++;
                 
                 if (triangle_count % 1000 == 0) {
@@ -269,18 +274,20 @@ LoadedModel MultiFormatLoader::load_stl_binary(const std::string& filename, cons
         file.read(reinterpret_cast<char*>(normal), 12);
         
         // Read vertices (36 bytes)
-        geometry::Triangle triangle;
-        for (int v = 0; v < 3; ++v) {
-            float vertex[3];
-            file.read(reinterpret_cast<char*>(vertex), 12);
-            triangle.vertices[v] = geometry::Point3D(vertex[0], vertex[1], vertex[2]);
-        }
+        float vertex_data[9]; // 3 vertices * 3 coordinates
+        file.read(reinterpret_cast<char*>(vertex_data), 36);
+        
+        // Create triangle with proper vertex assignment
+        geometry::Point3D v1(vertex_data[0], vertex_data[1], vertex_data[2]);
+        geometry::Point3D v2(vertex_data[3], vertex_data[4], vertex_data[5]);
+        geometry::Point3D v3(vertex_data[6], vertex_data[7], vertex_data[8]);
+        
+        geometry::Triangle triangle(v1, v2, v3);
         
         // Read attribute byte count (2 bytes)
         uint16_t attr_count;
         file.read(reinterpret_cast<char*>(&attr_count), sizeof(uint16_t));
         
-        triangle.calculate_normal();
         model.mesh.triangles.push_back(triangle);
         
         if (i % 10000 == 0) {
@@ -441,6 +448,13 @@ bool MultiFormatLoader::is_binary_stl(const std::string& filename) {
     std::ifstream file(filename, std::ios::binary);
     if (!file.is_open()) return false;
     
+    // Check file size first - binary STL has minimum size
+    file.seekg(0, std::ios::end);
+    size_t file_size = file.tellg();
+    file.seekg(0);
+    
+    if (file_size < 84) return false; // Too small for binary STL (80 header + 4 count)
+    
     // Read first 5 bytes and check if they spell "solid"
     char buffer[6] = {0};
     file.read(buffer, 5);
@@ -448,19 +462,42 @@ bool MultiFormatLoader::is_binary_stl(const std::string& filename) {
     std::string header(buffer);
     std::transform(header.begin(), header.end(), header.begin(), ::tolower);
     
-    // If it starts with "solid", it's likely ASCII, but binary STLs can also start with "solid"
-    // More robust check: try to read triangle count from binary position
-    if (header == "solid") {
-        // Could be either - check if rest of first line looks like ASCII
-        file.seekg(0);
-        std::string first_line;
-        std::getline(file, first_line);
-        
-        // ASCII STL should have readable text after "solid"
-        return first_line.length() < 10 || first_line.find_first_not_of("solid \t\r\n") == std::string::npos;
+    // If it doesn't start with "solid", it's definitely binary
+    if (header != "solid") {
+        return true;
     }
     
-    return true; // Doesn't start with "solid", assume binary
+    // If it starts with "solid", check if the rest looks like ASCII
+    file.seekg(0);
+    std::string first_line;
+    std::getline(file, first_line);
+    
+    // ASCII STL should have readable name after "solid"
+    // Binary STL with "solid" header will have non-printable characters
+    for (size_t i = 5; i < first_line.length() && i < 80; ++i) {
+        char c = first_line[i];
+        if (c != ' ' && c != '\t' && c != '\r' && c != '\n' && 
+            (c < 32 || c > 126)) {
+            return true; // Found non-printable character, likely binary
+        }
+    }
+    
+    // If we reach here with a reasonable first line, it's likely ASCII
+    // But let's also check the supposed triangle count position for binary
+    file.seekg(80); // Skip 80-byte header
+    uint32_t triangle_count;
+    file.read(reinterpret_cast<char*>(&triangle_count), 4);
+    
+    // Sanity check: triangle count should be reasonable
+    if (triangle_count > 0 && triangle_count < 50000000) {
+        // Check if file size matches expected binary STL size
+        size_t expected_size = 80 + 4 + (triangle_count * 50); // header + count + triangles
+        if (file_size >= expected_size - 100 && file_size <= expected_size + 100) {
+            return true; // Size matches binary STL format
+        }
+    }
+    
+    return false; // Default to ASCII
 }
 
 bool MultiFormatLoader::is_binary_ply(const std::string& filename) {

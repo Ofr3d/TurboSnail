@@ -77,8 +77,8 @@ if(CGAL_FOUND)
     message(STATUS "Found CGAL version: ${CGAL_VERSION}")
     add_definitions(-DMAKO_HAS_CGAL)
 else()
-    # Try manual CGAL installation (header-only parts) - ENABLED
-    if(EXISTS "${CMAKE_SOURCE_DIR}/../cgal")
+    # Try manual CGAL installation (header-only parts) - TEMPORARILY DISABLED
+    if(FALSE AND EXISTS "${CMAKE_SOURCE_DIR}/../cgal")
         message(STATUS "Found manual CGAL installation at ${CMAKE_SOURCE_DIR}/../cgal")
         add_definitions(-DMAKO_HAS_CGAL)
         
