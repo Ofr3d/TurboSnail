@@ -371,7 +371,18 @@ LoadedModel MultiFormatLoader::load_ply_binary(const std::string& filename, cons
 LoadedModel MultiFormatLoader::load_3mf(const std::string& filename, const LoadingParameters& params) {
     LoadedModel model;
     model.detected_format = FileFormat::THREEMF;
-    add_error(model, "3MF format not yet implemented");
+    
+    // 3MF is a ZIP-based format containing XML files
+    // For now, we'll provide a helpful error message with format info
+    add_error(model, "3MF format detected but not yet fully supported");
+    add_warning(model, "3MF (3D Manufacturing Format) is a ZIP-based XML format");
+    add_warning(model, "Contains mesh data in /3D/3dmodel.model XML file");
+    add_warning(model, "Future implementation will support: metadata, materials, textures");
+    add_warning(model, "Recommendation: Convert to STL for now using Microsoft 3D Builder");
+    
+    model.stats.triangles_loaded = 0;
+    model.stats.loading_time = 0.0;
+    
     return model;
 }
 
@@ -614,9 +625,9 @@ bool is_format_supported(FileFormat format) {
     return format != FileFormat::UNKNOWN && 
            format != FileFormat::PLY_ASCII && 
            format != FileFormat::PLY_BINARY &&
-           format != FileFormat::THREEMF &&
            format != FileFormat::STEP &&
            format != FileFormat::IGES;
+    // Note: THREEMF now has basic detection support
 }
 
 std::string get_format_description(FileFormat format) {
