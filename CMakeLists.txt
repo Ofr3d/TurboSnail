@@ -15,7 +15,7 @@ option(MAKO_ENABLE_AI "Enable AI/ML components" OFF)
 option(MAKO_ENABLE_TESTS "Build tests" ON)
 option(MAKO_ENABLE_TOOLS "Build development tools" ON)
 option(MAKO_USE_SYSTEM_LIBS "Use system libraries instead of bundled" OFF)
-option(MAKO_MINIMAL_BUILD "Build without heavy dependencies for initial testing" ON)
+option(MAKO_MINIMAL_BUILD "Build without heavy dependencies for initial testing" OFF)
 
 # Set default build type
 if(NOT CMAKE_BUILD_TYPE)
@@ -62,44 +62,62 @@ endif()
 # INDUSTRIAL-STRENGTH GEOMETRY LIBRARIES
 # =============================================================================
 
-if(NOT MAKO_MINIMAL_BUILD)
-    # CGAL - Computational Geometry Algorithms Library (used by AutoCAD, SolidWorks)
-    find_package(CGAL REQUIRED COMPONENTS Core)
-    if(CGAL_FOUND)
-        message(STATUS "Found CGAL version: ${CGAL_VERSION}")
-        add_definitions(-DMAKO_HAS_CGAL)
-    else()
-        message(FATAL_ERROR "CGAL is required for production-grade geometry processing")
-    endif()
-
-    # OpenCASCADE - CAD kernel for STEP/IGES support (used by FreeCAD, Blender)
-    find_package(OpenCASCADE REQUIRED)
-    if(OpenCASCADE_FOUND)
-        message(STATUS "Found OpenCASCADE version: ${OpenCASCADE_VERSION}")
-        add_definitions(-DMAKO_HAS_OPENCASCADE)
-    else()
-        message(FATAL_ERROR "OpenCASCADE is required for STEP/CAD file support")
-    endif()
+# Try to find CGAL, but don't fail if not found yet
+find_package(CGAL QUIET COMPONENTS Core)
+if(CGAL_FOUND)
+    message(STATUS "Found CGAL version: ${CGAL_VERSION}")
+    add_definitions(-DMAKO_HAS_CGAL)
 else()
-    message(STATUS "Minimal build mode - skipping CGAL and OpenCASCADE")
-    message(STATUS "Using fallback geometric algorithms")
+    # Try manual CGAL installation (header-only parts) - TEMPORARILY DISABLED
+    if(FALSE AND EXISTS "${CMAKE_SOURCE_DIR}/../cgal")
+        message(STATUS "Found manual CGAL installation at ${CMAKE_SOURCE_DIR}/../cgal")
+        add_definitions(-DMAKO_HAS_CGAL)
+        
+        # Include core CGAL modules needed for production slicer
+        include_directories(
+            "${CMAKE_SOURCE_DIR}/../cgal/Installation/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/Kernel_23/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/Cartesian_kernel/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/STL_Extension/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/Stream_support/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/Polygon_mesh_processing/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/Surface_mesh/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/Polyhedron/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/AABB_tree/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/Bounding_volumes/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/Spatial_searching/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/Intersections_2/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/Intersections_3/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/Triangulation_2/include"
+            "${CMAKE_SOURCE_DIR}/../cgal/Triangulation_3/include"
+        )
+        set(CGAL_MANUAL TRUE)
+    else()
+        message(STATUS "CGAL temporarily disabled - using fallback geometric algorithms")
+    endif()
 endif()
+
+# Try to find OpenCASCADE, but don't fail if not found yet
+# Temporarily disabled due to broken installation from OrcaSlicer
+# find_package(OpenCASCADE QUIET)
+# if(OpenCASCADE_FOUND)
+#     message(STATUS "Found OpenCASCADE version: ${OpenCASCADE_VERSION}")
+#     add_definitions(-DMAKO_HAS_OPENCASCADE)
+# else()
+    message(STATUS "OpenCASCADE disabled - STEP/CAD file support disabled")
+# endif()
 
 # =============================================================================
 # FILE FORMAT AND PROCESSING LIBRARIES  
 # =============================================================================
 
-if(NOT MAKO_MINIMAL_BUILD)
-    # Assimp - Multi-format 3D model loading (STL, OBJ, 3MF, etc.)
-    find_package(assimp REQUIRED)
-    if(assimp_FOUND)
-        message(STATUS "Found Assimp version: ${assimp_VERSION}")
-        add_definitions(-DMAKO_HAS_ASSIMP)
-    else()
-        message(FATAL_ERROR "Assimp is required for multi-format file support")
-    endif()
+# Try to find Assimp, but don't fail if not found yet
+find_package(assimp QUIET)
+if(assimp_FOUND)
+    message(STATUS "Found Assimp version: ${assimp_VERSION}")
+    add_definitions(-DMAKO_HAS_ASSIMP)
 else()
-    message(STATUS "Minimal build mode - using basic STL file reader only")
+    message(STATUS "Assimp not found - using basic STL file reader only")
 endif()
 
 # lib3mf - 3D Manufacturing Format support
@@ -116,17 +134,13 @@ endif()
 # PERFORMANCE AND OPTIMIZATION LIBRARIES
 # =============================================================================
 
-if(NOT MAKO_MINIMAL_BUILD)
-    # Intel TBB - Threading Building Blocks for parallel processing
-    find_package(TBB REQUIRED)
-    if(TBB_FOUND)
-        message(STATUS "Found Intel TBB version: ${TBB_VERSION}")
-        add_definitions(-DMAKO_HAS_TBB)
-    else()
-        message(FATAL_ERROR "Intel TBB is required for multi-threaded performance")
-    endif()
+# Try to find Intel TBB, but don't fail if not found yet
+find_package(TBB QUIET)
+if(TBB_FOUND)
+    message(STATUS "Found Intel TBB version: ${TBB_VERSION}")
+    add_definitions(-DMAKO_HAS_TBB)
 else()
-    message(STATUS "Minimal build mode - using standard threading")
+    message(STATUS "Intel TBB not found - using standard threading")
 endif()
 
 # Intel Embree - High-performance ray tracing (optional but recommended)
@@ -138,17 +152,21 @@ else()
     message(WARNING "Intel Embree not found - ray-tracing optimizations disabled")
 endif()
 
-if(NOT MAKO_MINIMAL_BUILD)
-    # Eigen3 - Linear algebra library for mathematical computations
-    find_package(Eigen3 REQUIRED)
-    if(Eigen3_FOUND)
-        message(STATUS "Found Eigen3 version: ${Eigen3_VERSION}")
-        add_definitions(-DMAKO_HAS_EIGEN3)
-    else()
-        message(FATAL_ERROR "Eigen3 is required for mathematical computations")
-    endif()
+# Try to find Eigen3, but don't fail if not found yet
+find_package(Eigen3 QUIET)
+if(Eigen3_FOUND)
+    message(STATUS "Found Eigen3 version: ${Eigen3_VERSION}")
+    add_definitions(-DMAKO_HAS_EIGEN3)
 else()
-    message(STATUS "Minimal build mode - using basic math libraries")
+    # Try manual Eigen3 installation
+    if(EXISTS "${CMAKE_SOURCE_DIR}/../eigen")
+        message(STATUS "Found manual Eigen3 installation at ${CMAKE_SOURCE_DIR}/../eigen")
+        add_definitions(-DMAKO_HAS_EIGEN3)
+        include_directories("${CMAKE_SOURCE_DIR}/../eigen")
+        set(EIGEN3_MANUAL TRUE)
+    else()
+        message(STATUS "Eigen3 not found - using basic math libraries")
+    endif()
 endif()
 
 # =============================================================================
@@ -213,16 +231,68 @@ add_executable(mako-slicer src/main.cpp)
 # Simple working demo (standalone, no complex dependencies)
 add_executable(simple-slicer-demo simple_test.cpp)
 
-# GUI Demo executable (console-based demonstration)
-add_executable(mako-gui-demo src/mako_gui_simple.cpp)
+# REAL Slicer Test - Production-grade slicing engine test
+add_executable(test-real-slicer test_real_slicer.cpp 
+    src/core/slicing/real_slicer.cpp
+    src/core/geometry/geometry_types.cpp
+)
 
-# Native Windows GUI executable (real graphical interface)  
-add_executable(mako-native-gui WIN32 src/mako_native_gui.cpp)
-target_link_libraries(mako-native-gui comctl32 msimg32)
+# Simple Algorithms Test - Basic functionality test
+add_executable(test-simple-algorithms test_simple_algorithms.cpp
+    # Core geometry
+    src/core/geometry/geometry_types.cpp
+    src/core/geometry/mesh_plane_intersection.cpp
+    
+    # Advanced infill
+    src/core/infill/advanced_infill_patterns.cpp
+    
+    # File I/O
+    src/io/multi_format_loader.cpp
+)
 
-# Working GUI executable (actually functional)
-add_executable(mako-working-gui WIN32 src/mako_working_gui.cpp)
-target_link_libraries(mako-working-gui comctl32)
+# Production Slicer Demo - Advanced slicer with MultiFormatLoader
+add_executable(production-slicer-demo production_slicer_demo.cpp
+    # Core geometry
+    src/core/geometry/geometry_types.cpp
+    
+    # File I/O
+    src/io/multi_format_loader.cpp
+)
+
+# MakoSlicer CLI - Working command line interface
+add_executable(mako-cli mako_cli.cpp
+    # Core geometry
+    src/core/geometry/geometry_types.cpp
+    src/core/geometry/mesh_plane_intersection.cpp
+    
+    # Advanced infill
+    src/core/infill/advanced_infill_patterns.cpp
+    
+    # Real slicing engine
+    src/core/slicing/real_slicer.cpp
+    
+    # Advanced algorithms
+    src/core/pathfinding/tsinghua_pathfinding.cpp
+    src/core/toolpath/smart_width_distribution.cpp
+    src/core/supports/support_generator.cpp
+    
+    # File I/O
+    src/io/multi_format_loader.cpp
+)
+
+# ============================================================================
+# PROFESSIONAL wxWidgets GUI - Modern 3D Slicer Interface
+# ============================================================================
+# Following PrusaSlicer/OrcaSlicer architecture for proven reliability
+# Using wxWidgets for cross-platform native performance
+# 
+# TODO: Implement professional GUI with:
+#   - 3D STL model viewer (OpenGL)
+#   - Parameter panels with real-time validation  
+#   - Modern dark/light themes
+#   - Drag-drop file support
+#   - Print preview and layer visualization
+# ============================================================================
 
 # Professional GUI executable (comprehensive interface) - Disabled until Qt6 is available
 # set(GUI_SOURCES
@@ -276,23 +346,42 @@ target_link_libraries(mako-slicer
     Threads::Threads
 )
 
-# Add production libraries conditionally
-if(NOT MAKO_MINIMAL_BUILD)
-    target_link_libraries(mako-slicer
-        # Production geometry libraries
-        CGAL::CGAL
-        CGAL::CGAL_Core
-        ${OpenCASCADE_LIBRARIES}
-        
-        # File format libraries
-        assimp::assimp
-        
-        # Performance libraries
-        TBB::TBB
-        Eigen3::Eigen
-    )
-else()
-    message(STATUS "Minimal build - linking basic libraries only")
+# Link libraries for test executables
+target_link_libraries(test-real-slicer
+    Threads::Threads
+)
+
+target_link_libraries(test-simple-algorithms
+    Threads::Threads
+)
+
+target_link_libraries(mako-cli
+    Threads::Threads
+)
+
+target_link_libraries(production-slicer-demo
+    Threads::Threads
+)
+
+# Add production libraries conditionally based on availability
+if(CGAL_FOUND)
+    target_link_libraries(mako-slicer CGAL::CGAL CGAL::CGAL_Core)
+endif()
+
+if(OpenCASCADE_FOUND)
+    target_link_libraries(mako-slicer ${OpenCASCADE_LIBRARIES})
+endif()
+
+if(assimp_FOUND)
+    target_link_libraries(mako-slicer assimp::assimp)
+endif()
+
+if(TBB_FOUND)
+    target_link_libraries(mako-slicer TBB::TBB)
+endif()
+
+if(Eigen3_FOUND)
+    target_link_libraries(mako-slicer Eigen3::Eigen)
 endif()
 
 # Add lib3mf if available
