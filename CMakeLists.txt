@@ -259,6 +259,16 @@ add_executable(production-slicer-demo production_slicer_demo.cpp
     src/io/multi_format_loader.cpp
 )
 
+# REAL Production Slicer - With ACTUAL mesh slicing algorithms
+add_executable(real-production-slicer real_production_slicer.cpp
+    # Core geometry
+    src/core/geometry/geometry_types.cpp
+    src/core/geometry/mesh_plane_intersection.cpp
+    
+    # File I/O
+    src/io/multi_format_loader.cpp
+)
+
 # MakoSlicer CLI - Working command line interface
 add_executable(mako-cli mako_cli.cpp
     # Core geometry
@@ -360,6 +370,10 @@ target_link_libraries(mako-cli
 )
 
 target_link_libraries(production-slicer-demo
+    Threads::Threads
+)
+
+target_link_libraries(real-production-slicer
     Threads::Threads
 )
 
