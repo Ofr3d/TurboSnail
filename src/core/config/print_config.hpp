@@ -23,13 +23,56 @@ struct PrintConfig {
     double line_width = 0.4;             // mm
     double nozzle_diameter = 0.4;        // mm
     
-    // Speed settings (mm/s)
-    double print_speed = 50.0;
-    double travel_speed = 150.0;
-    double first_layer_speed = 30.0;
-    double perimeter_speed = 40.0;
-    double infill_speed = 60.0;
-    double support_speed = 40.0;
+    // Comprehensive speed settings (mm/s) - all user-configurable
+    double print_speed = 50.0;              // Default/fallback speed
+    double travel_speed = 150.0;            // Non-printing moves
+    double first_layer_speed = 25.0;        // Critical for bed adhesion
+    
+    // Perimeter speeds (quality-critical)
+    double outer_perimeter_speed = 30.0;    // External walls - quality priority
+    double inner_perimeter_speed = 45.0;    // Internal walls - can be faster
+    double perimeter_speed = 40.0;          // Fallback for generic perimeter
+    
+    // Infill speeds (speed-priority)
+    double infill_speed = 80.0;             // Regular infill - speed priority
+    double solid_infill_speed = 50.0;       // Top/bottom solid layers
+    double sparse_infill_speed = 100.0;     // Low-density infill - very fast
+    
+    // Support speeds (quality less critical)
+    double support_speed = 45.0;            // Support structures
+    double support_interface_speed = 35.0;  // Support touching part - slower
+    
+    // Special feature speeds
+    double bridge_speed = 25.0;             // Bridging - cooling critical
+    double gap_fill_speed = 20.0;           // Thin wall gap filling - precision
+    double ironing_speed = 15.0;            // Surface finishing - very slow
+    double skirt_speed = 30.0;              // Bed preparation
+    double top_surface_speed = 40.0;        // Top solid layers - quality priority
+    double thin_walls_speed = 25.0;         // Thin wall printing - precision
+    
+    // Overhang speeds (angle-dependent like OrcaSlicer)
+    double overhang_speed_0 = 50.0;         // 0° overhang (normal speed)
+    double overhang_speed_25 = 40.0;        // 25° overhang (slightly slower)
+    double overhang_speed_45 = 30.0;        // 45° overhang (slower for quality)
+    double overhang_speed_60 = 20.0;        // 60° overhang (much slower)
+    double overhang_speed_75 = 15.0;        // 75°+ overhang (very slow)
+    
+    // Travel & Z-hop speeds
+    double z_hop_speed = 5.0;               // Z-axis hop speed (mm/s)
+    
+    // Machine motion limits (critical for time estimation)
+    double max_acceleration_x = 3000.0;     // mm/s² X-axis
+    double max_acceleration_y = 3000.0;     // mm/s² Y-axis  
+    double max_acceleration_z = 100.0;      // mm/s² Z-axis (much slower)
+    double max_acceleration = 3000.0;       // mm/s² fallback/general
+    
+    double max_jerk_x = 10.0;               // mm/s³ X-axis jerk
+    double max_jerk_y = 10.0;               // mm/s³ Y-axis jerk
+    double max_jerk_z = 0.3;                // mm/s³ Z-axis jerk (very low)
+    double max_jerk = 10.0;                 // mm/s³ fallback/general
+    
+    double volumetric_flow_limit = 15.0;    // mm³/s - hotend capability limit
+    double max_volumetric_speed = 15.0;     // Alternative name for same concept
     
     // Temperature settings (°C)
     double nozzle_temperature = 210.0;
@@ -116,12 +159,12 @@ public:
     void reset_to_defaults();
     std::vector<std::string> get_available_presets() const;
     
+    // Configuration parsing helpers
+    bool parse_config_line(const std::string& line);
+    
 private:
     ConfigManager() = default;
     PrintConfig print_config_;
-    
-    // Configuration parsing helpers
-    bool parse_config_line(const std::string& line);
     std::string serialize_config() const;
 };
 
