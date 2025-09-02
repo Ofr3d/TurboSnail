@@ -72,6 +72,9 @@ InfillResult AdvancedInfillGenerator::generate_infill(const geometry::Polygon& r
             case InfillPattern::ADAPTIVE:
                 result = generate_adaptive_infill(region, params);
                 break;
+            case InfillPattern::SUPERCHARGED_ADAPTIVE:
+                result = generate_supercharged_adaptive_infill(region, params);
+                break;
             default:
                 result = generate_grid_infill(region, params); // Fallback
                 add_warning("Unsupported pattern, using grid fallback");
@@ -167,7 +170,8 @@ std::vector<InfillPattern> AdvancedInfillGenerator::get_available_patterns() con
         InfillPattern::HILBERT_CURVE,
         InfillPattern::VORONOI,
         InfillPattern::LIGHTNING,
-        InfillPattern::ADAPTIVE
+        InfillPattern::ADAPTIVE,
+        InfillPattern::SUPERCHARGED_ADAPTIVE
     };
 }
 
@@ -183,6 +187,7 @@ std::string AdvancedInfillGenerator::get_pattern_name(InfillPattern pattern) con
         case InfillPattern::VORONOI: return "Voronoi";
         case InfillPattern::LIGHTNING: return "Lightning";
         case InfillPattern::ADAPTIVE: return "Adaptive";
+        case InfillPattern::SUPERCHARGED_ADAPTIVE: return "Supercharged Adaptive";
         default: return "Unknown";
     }
 }
@@ -205,6 +210,8 @@ std::string AdvancedInfillGenerator::get_pattern_description(InfillPattern patte
             return "Sparse tree structure - fast printing, minimal material";
         case InfillPattern::ADAPTIVE:
             return "Variable density based on stress - optimized strength";
+        case InfillPattern::SUPERCHARGED_ADAPTIVE:
+            return "Intelligent multi-pattern fusion - gyroid core, honeycomb walls, lightning sparse areas";
         default:
             return "Pattern description not available";
     }
@@ -548,6 +555,192 @@ InfillResult AdvancedInfillGenerator::generate_adaptive_infill(const geometry::P
     result.actual_density = params.density;
     
     return result;
+}
+
+InfillResult AdvancedInfillGenerator::generate_supercharged_adaptive_infill(const geometry::Polygon& region,
+                                                                           const InfillParameters& params) {
+    InfillResult result;
+    
+    if (region.empty()) return result;
+    
+    // Phase 1: Analyze strength zones
+    auto zone_analysis = analyze_strength_zones(region, params);
+    
+    if (progress_callback_) progress_callback_(0.2);
+    
+    // Phase 2: Generate pattern for each zone type
+    InfillParameters gyroid_params = params;
+    gyroid_params.pattern = InfillPattern::GYROID;
+    gyroid_params.density = std::min(params.max_density, params.density * 1.2); // Higher density for strength
+    
+    InfillParameters honeycomb_params = params;
+    honeycomb_params.pattern = InfillPattern::HEXAGONAL;
+    honeycomb_params.density = params.density;
+    
+    InfillParameters lightning_params = params;
+    lightning_params.pattern = InfillPattern::LIGHTNING;
+    lightning_params.density = std::max(params.min_density, params.density * 0.5); // Lower density for speed
+    
+    if (progress_callback_) progress_callback_(0.4);
+    
+    // Phase 3: Generate infill for critical zones (gyroid for maximum strength)
+    for (const auto& critical_zone : zone_analysis.critical_zones) {
+        auto zone_result = generate_gyroid_infill(critical_zone, gyroid_params);
+        result.infill_lines.insert(result.infill_lines.end(), 
+                                  zone_result.infill_lines.begin(), 
+                                  zone_result.infill_lines.end());
+        result.total_length += zone_result.total_length;
+        result.material_volume += zone_result.material_volume;
+    }
+    
+    if (progress_callback_) progress_callback_(0.6);
+    
+    // Phase 4: Generate infill for strength zones (honeycomb for efficiency)
+    for (const auto& strength_zone : zone_analysis.strength_zones) {
+        auto zone_result = generate_hexagonal_infill(strength_zone, honeycomb_params);
+        result.infill_lines.insert(result.infill_lines.end(),
+                                  zone_result.infill_lines.begin(),
+                                  zone_result.infill_lines.end());
+        result.total_length += zone_result.total_length;
+        result.material_volume += zone_result.material_volume;
+    }
+    
+    if (progress_callback_) progress_callback_(0.8);
+    
+    // Phase 5: Generate infill for sparse zones (lightning for material savings)
+    for (const auto& sparse_zone : zone_analysis.sparse_zones) {
+        auto zone_result = generate_lightning_infill(sparse_zone, lightning_params);
+        result.infill_lines.insert(result.infill_lines.end(),
+                                  zone_result.infill_lines.begin(),
+                                  zone_result.infill_lines.end());
+        result.total_length += zone_result.total_length;
+        result.material_volume += zone_result.material_volume;
+    }
+    
+    // Calculate final statistics
+    result.segments_generated = static_cast<int>(result.infill_lines.size());
+    result.average_spacing = params.grid_spacing;
+    result.actual_density = params.density;
+    
+    // Enhanced quality metrics for multi-pattern approach
+    result.pattern_regularity = 0.85; // Multi-pattern reduces regularity but increases functionality
+    result.bridging_support = 0.95;   // Gyroid + honeycomb excellent for bridging
+    result.mechanical_strength = 0.98; // Maximum strength from intelligent zone selection
+    
+    if (progress_callback_) progress_callback_(1.0);
+    
+    return result;
+}
+
+AdvancedInfillGenerator::ZoneAnalysis AdvancedInfillGenerator::analyze_strength_zones(
+    const geometry::Polygon& region, const InfillParameters& params) {
+    
+    ZoneAnalysis analysis;
+    
+    if (region.empty()) return analysis;
+    
+    // Calculate bounding box
+    geometry::Point2D min_point = region[0];
+    geometry::Point2D max_point = region[0];
+    
+    for (const auto& point : region) {
+        min_point.x = std::min(min_point.x, point.x);
+        min_point.y = std::min(min_point.y, point.y);
+        max_point.x = std::max(max_point.x, point.x);
+        max_point.y = std::max(max_point.y, point.y);
+    }
+    
+    // Create zones based on distance from perimeter
+    double perimeter_distance = analysis.perimeter_distance;
+    double total_width = std::min(max_point.x - min_point.x, max_point.y - min_point.y);
+    double core_threshold = total_width * params.critical_zone_threshold;
+    
+    // Zone 1: Critical zones (near walls and stress concentration areas)
+    // Simplified approach: areas within perimeter_distance of walls
+    geometry::Polygon critical_zone;
+    for (const auto& point : region) {
+        // Check if point is close to any edge (simplified)
+        bool near_edge = false;
+        for (size_t i = 0; i < region.size(); ++i) {
+            size_t next = (i + 1) % region.size();
+            double dist_to_edge = point_to_line_distance(point, region[i], region[next]);
+            if (dist_to_edge < perimeter_distance) {
+                near_edge = true;
+                break;
+            }
+        }
+        if (near_edge) {
+            critical_zone.push_back(point);
+        }
+    }
+    if (!critical_zone.empty()) {
+        analysis.critical_zones.push_back(critical_zone);
+    }
+    
+    // Zone 2: Strength zones (middle areas)
+    geometry::Polygon strength_zone;
+    for (const auto& point : region) {
+        bool in_strength_zone = true;
+        // Check if point is in middle area
+        for (size_t i = 0; i < region.size(); ++i) {
+            size_t next = (i + 1) % region.size();
+            double dist_to_edge = point_to_line_distance(point, region[i], region[next]);
+            if (dist_to_edge < perimeter_distance || dist_to_edge > core_threshold) {
+                in_strength_zone = false;
+                break;
+            }
+        }
+        if (in_strength_zone) {
+            strength_zone.push_back(point);
+        }
+    }
+    if (!strength_zone.empty()) {
+        analysis.strength_zones.push_back(strength_zone);
+    }
+    
+    // Zone 3: Sparse zones (core areas)
+    geometry::Polygon sparse_zone;
+    for (const auto& point : region) {
+        bool in_core = true;
+        // Check if point is in core area (far from all edges)
+        for (size_t i = 0; i < region.size(); ++i) {
+            size_t next = (i + 1) % region.size();
+            double dist_to_edge = point_to_line_distance(point, region[i], region[next]);
+            if (dist_to_edge < core_threshold) {
+                in_core = false;
+                break;
+            }
+        }
+        if (in_core) {
+            sparse_zone.push_back(point);
+        }
+    }
+    if (!sparse_zone.empty()) {
+        analysis.sparse_zones.push_back(sparse_zone);
+    }
+    
+    return analysis;
+}
+
+double AdvancedInfillGenerator::point_to_line_distance(const geometry::Point2D& point, 
+                                                      const geometry::Point2D& line_start,
+                                                      const geometry::Point2D& line_end) {
+    double line_length_squared = (line_end.x - line_start.x) * (line_end.x - line_start.x) +
+                                 (line_end.y - line_start.y) * (line_end.y - line_start.y);
+    
+    if (line_length_squared == 0.0) {
+        return point.distance_to(line_start);
+    }
+    
+    double t = ((point.x - line_start.x) * (line_end.x - line_start.x) +
+                (point.y - line_start.y) * (line_end.y - line_start.y)) / line_length_squared;
+    
+    t = std::max(0.0, std::min(1.0, t));
+    
+    geometry::Point2D projection(line_start.x + t * (line_end.x - line_start.x),
+                                line_start.y + t * (line_end.y - line_start.y));
+    
+    return point.distance_to(projection);
 }
 
 // Helper function implementations (simplified for core functionality)

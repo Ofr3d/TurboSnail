@@ -43,6 +43,7 @@ enum class InfillPattern {
     VORONOI,        // Voronoi cellular pattern
     LIGHTNING,      // Sparse lightning-style support
     ADAPTIVE,       // Density-varying adaptive pattern
+    SUPERCHARGED_ADAPTIVE, // Intelligent multi-pattern combination
     CUBIC,          // 3D cubic lattice
     CROSS,          // Cross-hatch pattern
     GYROID_INFILL   // Optimized gyroid for infill
@@ -75,6 +76,14 @@ struct InfillParameters {
     double max_density = 0.8;           // Maximum density for adaptive
     bool enable_bridging = true;        // Consider bridging requirements
     double bridging_threshold = 5.0;    // mm - max unsupported span
+    
+    // Supercharged adaptive options
+    bool enable_multi_pattern_fusion = false;  // Combine multiple patterns intelligently
+    double strength_priority = 0.5;            // 0.0-1.0: material savings vs strength
+    double critical_zone_threshold = 0.3;      // Percentage of area considered critical
+    bool use_gyroid_in_core = true;            // Use gyroid for interior strength
+    bool use_honeycomb_perimeter = true;       // Use honeycomb near walls
+    bool use_lightning_sparse = true;          // Use lightning for non-critical areas
     
     // 3D infill options (for thick layers or vase mode)
     bool enable_3d_infill = false;      // Generate 3D lattice structures
@@ -151,6 +160,16 @@ public:
      */
     std::vector<InfillPattern> get_available_patterns() const;
     
+    // Zone analysis for supercharged adaptive
+    struct ZoneAnalysis {
+        std::vector<geometry::Polygon> critical_zones;    // High stress areas
+        std::vector<geometry::Polygon> strength_zones;    // Medium stress areas  
+        std::vector<geometry::Polygon> sparse_zones;      // Low stress areas
+        double perimeter_distance = 2.0;                 // Distance from walls considered critical
+    };
+    
+    ZoneAnalysis analyze_strength_zones(const geometry::Polygon& region, const InfillParameters& params);
+    
     /**
      * @brief Get human-readable pattern name
      * @param pattern Pattern type
@@ -182,6 +201,7 @@ private:
     InfillResult generate_voronoi_infill(const geometry::Polygon& region, const InfillParameters& params);
     InfillResult generate_lightning_infill(const geometry::Polygon& region, const InfillParameters& params);
     InfillResult generate_adaptive_infill(const geometry::Polygon& region, const InfillParameters& params);
+    InfillResult generate_supercharged_adaptive_infill(const geometry::Polygon& region, const InfillParameters& params);
     
     // Mathematical pattern functions
     std::vector<geometry::Point2D> generate_triangular_grid(const geometry::Polygon& region, double spacing);
@@ -231,6 +251,11 @@ private:
     std::vector<geometry::LineSegment2D> clip_lines_to_polygon(
         const std::vector<geometry::LineSegment2D>& lines,
         const geometry::Polygon& polygon);
+    
+    // Helper function for zone analysis
+    double point_to_line_distance(const geometry::Point2D& point,
+                                 const geometry::Point2D& line_start,
+                                 const geometry::Point2D& line_end);
     
     bool point_in_polygon(const geometry::Point2D& point, const geometry::Polygon& polygon);
     
