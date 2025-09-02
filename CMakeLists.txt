@@ -415,6 +415,15 @@ add_executable(advanced-toolpath-slicer advanced_toolpath_slicer.cpp
     # PRO-TIER: Advanced AI Features with >85% failure detection
     src/core/ai/pro_ai_features.cpp
     
+    # PRO-TIER: Material-Specific Flow Optimization System
+    src/algorithms/flow/material_flow_optimizer_simple.cpp
+    
+    # PRO-TIER: Intelligent Retraction Optimization System
+    src/algorithms/retraction/intelligent_retraction_optimizer.cpp
+    
+    # MEGA-MODEL: Revolutionary Voxel-Based Slicing for massive models
+    src/voxel/voxel_slicer.cpp
+    
     # File I/O (working)
     src/io/multi_format_loader.cpp
 )
@@ -562,6 +571,10 @@ target_link_libraries(advanced-toolpath-slicer
 # Batch Processing Tool for Production Workflows
 add_executable(batch-processor batch_processor.cpp)
 target_link_libraries(batch-processor Threads::Threads)
+
+# ML Parameter Optimizer for MEDIUM Mode Optimization
+add_executable(ml-parameter-optimizer ml_parameter_optimizer.cpp)
+target_link_libraries(ml-parameter-optimizer Threads::Threads)
 
 # Add production libraries conditionally based on availability
 if(CGAL_FOUND)
