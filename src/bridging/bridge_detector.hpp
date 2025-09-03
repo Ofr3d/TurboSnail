@@ -4,9 +4,19 @@
 #include <memory>
 #include <unordered_map>
 #include "../geometry/polygon.hpp"
-#include "../parameters/print_parameters.hpp"
+//#include "../parameters/print_parameters.hpp"
 
 namespace mako {
+namespace parameters {
+    struct BridgingParameters {
+        double bridge_detection_threshold = 2.0; // mm
+        double bridge_speed = 30.0;              // mm/s
+        double bridge_flow_ratio = 1.0;          // Flow multiplier
+        double bridge_fan_speed = 1.0;           // Fan speed multiplier
+        bool enable_bridge_detection = true;
+    };
+}
+
 namespace bridging {
 
 /**

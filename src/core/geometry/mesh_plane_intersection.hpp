@@ -141,6 +141,13 @@ public:
      */
     void set_progress_callback(std::function<void(double)> callback);
 
+    /**
+     * @brief Build spatial acceleration structure (PUBLIC for optimization)
+     * @param mesh Input mesh to build index for
+     * @param params Parameters for spatial indexing
+     */
+    void build_spatial_index(const Mesh& mesh, const IntersectionParameters& params);
+
 private:
     // Core intersection algorithms
     TrianglePlaneIntersection intersect_triangle_with_plane(const Triangle& triangle,
@@ -186,8 +193,7 @@ private:
     bool segments_are_collinear(const LineSegment2D& seg1, const LineSegment2D& seg2, double tolerance);
     LineSegment2D merge_segments(const LineSegment2D& seg1, const LineSegment2D& seg2);
     
-    // Spatial acceleration
-    void build_spatial_index(const Mesh& mesh, const IntersectionParameters& params);
+    // Spatial acceleration (moved to public)
     std::vector<int> get_triangles_near_plane(double z_height, double tolerance);
     void clear_spatial_index();
     

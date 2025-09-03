@@ -214,24 +214,146 @@ void RealSlicer::cancel_slicing() {
 void RealSlicer::analyze_mesh(const geometry::Mesh& mesh) {
     processed_triangles_ = static_cast<int>(mesh.triangles.size());
     
-    // TODO: Implement advanced mesh analysis
-    // - Check for manifold errors
-    // - Detect thin walls
-    // - Find self-intersections  
-    // - Calculate volume and surface area
+    // Advanced mesh analysis implementation
+    geometry::MeshAnalysisResult analysis = geometry::MeshAnalyzer::analyze(mesh);
     
+    // Check for manifold errors
+    if (!analysis.is_manifold) {
+        std::cout << "    ⚠️  Mesh contains " << analysis.non_manifold_edges << " non-manifold edges" << std::endl;
+    }
+    
+    if (!analysis.is_watertight) {
+        std::cout << "    ⚠️  Mesh has " << analysis.boundary_edges << " boundary edges (not watertight)" << std::endl;
+    }
+    
+    // Check for self-intersections
+    if (analysis.has_self_intersections) {
+        std::cout << "    ⚠️  Mesh contains self-intersections - may cause slicing issues" << std::endl;
+    }
+    
+    // Report geometric properties
+    std::cout << "    📊 Volume: " << analysis.volume << " mm³" << std::endl;
+    std::cout << "    📊 Surface area: " << analysis.surface_area << " mm²" << std::endl;
+    
+    // Detect thin walls by analyzing edge lengths
+    double min_edge_length = std::numeric_limits<double>::max();
+    double max_edge_length = 0.0;
+    size_t thin_wall_count = 0;
+    const double thin_wall_threshold = 0.8; // mm - typical nozzle diameter
+    
+    for (const auto& triangle : mesh.triangles) {
+        for (int i = 0; i < 3; ++i) {
+            geometry::Point3D v1 = triangle.vertices[i];
+            geometry::Point3D v2 = triangle.vertices[(i + 1) % 3];
+            double edge_length = v1.distance_to(v2);
+            
+            min_edge_length = std::min(min_edge_length, edge_length);
+            max_edge_length = std::max(max_edge_length, edge_length);
+            
+            if (edge_length < thin_wall_threshold) {
+                thin_wall_count++;
+            }
+        }
+    }
+    
+    if (thin_wall_count > 0) {
+        std::cout << "    📏 Thin walls detected: " << thin_wall_count << " edges < " 
+                  << thin_wall_threshold << "mm (may need special handling)" << std::endl;
+    }
+    
+    std::cout << "    📊 Edge range: " << min_edge_length << " - " << max_edge_length << " mm" << std::endl;
     std::cout << "    📊 Mesh analysis: " << mesh.triangles.size() << " triangles processed" << std::endl;
 }
 
 void RealSlicer::detect_overhangs(const geometry::Mesh& mesh, double overhang_angle) {
     overhang_triangles_.clear();
     
-    // TODO: Implement shadow casting algorithm for overhang detection
-    // - Ray cast from each triangle in Z direction
-    // - Check if triangle normal angle > overhang_angle
-    // - Mark triangles that need support
+    // Overhang detection algorithm using normal analysis and shadow casting
+    const double overhang_threshold = std::cos(overhang_angle * M_PI / 180.0);
+    const geometry::Point3D up_vector(0, 0, 1); // Z-up direction
     
-    std::cout << "    🔍 Overhang detection: " << overhang_triangles_.size() << " overhangs found" << std::endl;
+    // Phase 1: Identify potentially overhanging triangles by normal analysis
+    std::vector<size_t> candidate_triangles;
+    
+    for (size_t i = 0; i < mesh.triangles.size(); ++i) {
+        const geometry::Triangle& tri = mesh.triangles[i];
+        
+        // Calculate triangle normal
+        geometry::Point3D v1 = tri.vertices[1] - tri.vertices[0];
+        geometry::Point3D v2 = tri.vertices[2] - tri.vertices[0];
+        
+        // Cross product for normal
+        geometry::Point3D normal(
+            v1.y * v2.z - v1.z * v2.y,
+            v1.z * v2.x - v1.x * v2.z,
+            v1.x * v2.y - v1.y * v2.x
+        );
+        
+        // Normalize
+        double length = std::sqrt(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
+        if (length > 1e-9) {
+            normal.x /= length;
+            normal.y /= length;
+            normal.z /= length;
+            
+            // Check angle with up vector
+            double dot_product = normal.x * up_vector.x + normal.y * up_vector.y + normal.z * up_vector.z;
+            
+            if (dot_product < overhang_threshold) {
+                candidate_triangles.push_back(i);
+            }
+        }
+    }
+    
+    // Phase 2: Shadow casting verification for candidate triangles
+    for (size_t tri_idx : candidate_triangles) {
+        const geometry::Triangle& tri = mesh.triangles[tri_idx];
+        
+        // Get triangle centroid
+        geometry::Point3D centroid(
+            (tri.vertices[0].x + tri.vertices[1].x + tri.vertices[2].x) / 3.0,
+            (tri.vertices[0].y + tri.vertices[1].y + tri.vertices[2].y) / 3.0,
+            (tri.vertices[0].z + tri.vertices[1].z + tri.vertices[2].z) / 3.0
+        );
+        
+        // Cast ray downward from centroid
+        bool has_support = false;
+        const double ray_step = 0.1; // mm step size
+        const double max_ray_distance = 50.0; // mm max support distance
+        
+        for (double distance = ray_step; distance < max_ray_distance; distance += ray_step) {
+            geometry::Point3D ray_point(centroid.x, centroid.y, centroid.z - distance);
+            
+            // Check if ray point is inside any triangle below
+            for (size_t other_idx = 0; other_idx < mesh.triangles.size(); ++other_idx) {
+                if (other_idx == tri_idx) continue;
+                
+                const geometry::Triangle& other_tri = mesh.triangles[other_idx];
+                
+                // Check if other triangle is below current point
+                if (other_tri.vertices[0].z < ray_point.z ||
+                    other_tri.vertices[1].z < ray_point.z ||
+                    other_tri.vertices[2].z < ray_point.z) {
+                    
+                    // Simple point-in-triangle test (2D projection to XY)
+                    if (is_point_in_triangle_2d(ray_point, other_tri)) {
+                        has_support = true;
+                        break;
+                    }
+                }
+            }
+            
+            if (has_support) break;
+        }
+        
+        // If no support found, mark as overhang
+        if (!has_support) {
+            overhang_triangles_.push_back(tri_idx);
+        }
+    }
+    
+    std::cout << "    🔍 Overhang detection: " << overhang_triangles_.size() << " overhangs found (angle > " 
+              << overhang_angle << "°)" << std::endl;
 }
 
 // Phase 2: Layer Slicing
@@ -342,17 +464,103 @@ void RealSlicer::generate_perimeters(SliceLayer& layer, const SlicingParameters&
 }
 
 std::vector<geometry::LineSegment2D> RealSlicer::offset_contour(const SliceContour& contour, double offset) {
-    // TODO: Implement proper polygon offsetting algorithm
-    // - Calculate offset normals for each edge
-    // - Handle corner cases and self-intersections
-    // - Use Clipper library for robust offsetting
-    
-    // PLACEHOLDER: Return original contour as line segments for now
+    // Proper polygon offsetting algorithm using normal calculation and intersection
     std::vector<geometry::LineSegment2D> result;
+    
+    if (contour.points.size() < 3) return result;
+    
+    const double epsilon = 1e-9;
+    std::vector<geometry::Point2D> offset_points;
+    
+    // Phase 1: Calculate offset points for each vertex
     for (size_t i = 0; i < contour.points.size(); ++i) {
+        size_t prev = (i == 0) ? contour.points.size() - 1 : i - 1;
         size_t next = (i + 1) % contour.points.size();
-        result.emplace_back(contour.points[i], contour.points[next]);
+        
+        const geometry::Point2D& p_prev = contour.points[prev];
+        const geometry::Point2D& p_curr = contour.points[i];
+        const geometry::Point2D& p_next = contour.points[next];
+        
+        // Calculate edge vectors
+        geometry::Point2D edge1(p_curr.x - p_prev.x, p_curr.y - p_prev.y);
+        geometry::Point2D edge2(p_next.x - p_curr.x, p_next.y - p_curr.y);
+        
+        // Normalize edge vectors
+        double len1 = std::sqrt(edge1.x * edge1.x + edge1.y * edge1.y);
+        double len2 = std::sqrt(edge2.x * edge2.x + edge2.y * edge2.y);
+        
+        if (len1 < epsilon || len2 < epsilon) continue;
+        
+        edge1.x /= len1; edge1.y /= len1;
+        edge2.x /= len2; edge2.y /= len2;
+        
+        // Calculate normal vectors (perpendicular to edges, pointing inward for negative offset)
+        geometry::Point2D normal1(-edge1.y, edge1.x);  // 90° rotation
+        geometry::Point2D normal2(-edge2.y, edge2.x);
+        
+        // For outward offset (positive), flip normals
+        if (offset > 0) {
+            normal1.x = -normal1.x; normal1.y = -normal1.y;
+            normal2.x = -normal2.x; normal2.y = -normal2.y;
+        }
+        
+        // Calculate bisector direction
+        geometry::Point2D bisector(normal1.x + normal2.x, normal1.y + normal2.y);
+        double bisector_len = std::sqrt(bisector.x * bisector.x + bisector.y * bisector.y);
+        
+        if (bisector_len < epsilon) {
+            // Degenerate case - straight line, use normal1
+            geometry::Point2D offset_point(
+                p_curr.x + normal1.x * std::abs(offset),
+                p_curr.y + normal1.y * std::abs(offset)
+            );
+            offset_points.push_back(offset_point);
+        } else {
+            // Normalize bisector
+            bisector.x /= bisector_len;
+            bisector.y /= bisector_len;
+            
+            // Calculate angle between edges to determine offset distance
+            double dot_product = edge1.x * edge2.x + edge1.y * edge2.y;
+            double angle = std::acos(std::clamp(dot_product, -1.0, 1.0));
+            double sin_half_angle = std::sin(angle / 2.0);
+            
+            // Avoid division by zero for very sharp angles
+            if (sin_half_angle < 0.01) {
+                sin_half_angle = 0.01;
+            }
+            
+            double bisector_distance = std::abs(offset) / sin_half_angle;
+            
+            // Limit excessive offsets at sharp corners
+            const double max_offset = std::abs(offset) * 10.0;
+            bisector_distance = std::min(bisector_distance, max_offset);
+            
+            geometry::Point2D offset_point(
+                p_curr.x + bisector.x * bisector_distance,
+                p_curr.y + bisector.y * bisector_distance
+            );
+            offset_points.push_back(offset_point);
+        }
     }
+    
+    // Phase 2: Create line segments from offset points
+    for (size_t i = 0; i < offset_points.size(); ++i) {
+        if (offset_points.size() < 2) continue;
+        
+        size_t next = (i + 1) % offset_points.size();
+        
+        // Check for valid line segment (avoid zero-length segments)
+        double seg_len = std::sqrt(
+            (offset_points[next].x - offset_points[i].x) * (offset_points[next].x - offset_points[i].x) +
+            (offset_points[next].y - offset_points[i].y) * (offset_points[next].y - offset_points[i].y)
+        );
+        
+        if (seg_len > epsilon) {
+            result.emplace_back(offset_points[i], offset_points[next]);
+        }
+    }
+    
     return result;
 }
 
@@ -417,37 +625,306 @@ void RealSlicer::generate_infill(SliceLayer& layer, const SlicingParameters& par
 std::vector<geometry::LineSegment2D> RealSlicer::generate_grid_infill(const SliceContour& contour, double spacing) {
     std::vector<geometry::LineSegment2D> lines;
     
-    // TODO: Implement real grid infill algorithm
-    // - Find bounding box of contour
-    // - Generate parallel lines at spacing intervals
-    // - Clip lines to contour boundaries
-    // - Alternate direction for odd/even layers
-    
-    // PLACEHOLDER: Generate simple cross pattern
-    if (contour.points.size() >= 3) {
-        auto center = contour.centroid();
-        lines.emplace_back(
-            geometry::Point2D(center.x - 5, center.y),
-            geometry::Point2D(center.x + 5, center.y)
-        );
-        lines.emplace_back(
-            geometry::Point2D(center.x, center.y - 5),
-            geometry::Point2D(center.x, center.y + 5)
-        );
+    if (contour.points.size() < 3 || spacing <= 0) {
+        return lines;
     }
     
+    // Find bounding box of contour
+    geometry::Point2D min_point = contour.points[0];
+    geometry::Point2D max_point = contour.points[0];
+    
+    for (const auto& point : contour.points) {
+        min_point.x = std::min(min_point.x, point.x);
+        min_point.y = std::min(min_point.y, point.y);
+        max_point.x = std::max(max_point.x, point.x);
+        max_point.y = std::max(max_point.y, point.y);
+    }
+    
+    // Add small margin to ensure coverage
+    const double margin = spacing * 0.1;
+    min_point.x -= margin;
+    min_point.y -= margin;
+    max_point.x += margin;
+    max_point.y += margin;
+    
+    // Generate horizontal lines
+    std::vector<geometry::LineSegment2D> horizontal_lines;
+    for (double y = min_point.y; y <= max_point.y; y += spacing) {
+        geometry::Point2D start(min_point.x, y);
+        geometry::Point2D end(max_point.x, y);
+        
+        // Clip line to contour boundaries
+        std::vector<geometry::LineSegment2D> clipped = clip_line_to_contour(start, end, contour);
+        horizontal_lines.insert(horizontal_lines.end(), clipped.begin(), clipped.end());
+    }
+    
+    // Generate vertical lines  
+    std::vector<geometry::LineSegment2D> vertical_lines;
+    for (double x = min_point.x; x <= max_point.x; x += spacing) {
+        geometry::Point2D start(x, min_point.y);
+        geometry::Point2D end(x, max_point.y);
+        
+        // Clip line to contour boundaries
+        std::vector<geometry::LineSegment2D> clipped = clip_line_to_contour(start, end, contour);
+        vertical_lines.insert(vertical_lines.end(), clipped.begin(), clipped.end());
+    }
+    
+    // Combine horizontal and vertical lines for grid pattern
+    lines.reserve(horizontal_lines.size() + vertical_lines.size());
+    lines.insert(lines.end(), horizontal_lines.begin(), horizontal_lines.end());
+    lines.insert(lines.end(), vertical_lines.begin(), vertical_lines.end());
+    
+    utils::Logger::instance().debug("Generated grid infill with " + 
+                                  std::to_string(lines.size()) + " line segments");
+    
     return lines;
+}
+
+std::vector<geometry::LineSegment2D> RealSlicer::clip_line_to_contour(
+    const geometry::Point2D& line_start, 
+    const geometry::Point2D& line_end, 
+    const SliceContour& contour) {
+    
+    std::vector<geometry::LineSegment2D> clipped_segments;
+    
+    if (contour.points.size() < 3) {
+        return clipped_segments;
+    }
+    
+    // Find all intersection points with contour edges
+    std::vector<std::pair<double, geometry::Point2D>> intersections;
+    
+    geometry::Point2D line_vec = {line_end.x - line_start.x, line_end.y - line_start.y};
+    double line_length = std::sqrt(line_vec.x * line_vec.x + line_vec.y * line_vec.y);
+    
+    if (line_length < 1e-9) {
+        return clipped_segments;
+    }
+    
+    // Normalize line vector
+    line_vec.x /= line_length;
+    line_vec.y /= line_length;
+    
+    // Check intersections with each edge of the contour
+    for (size_t i = 0; i < contour.points.size(); ++i) {
+        size_t next_i = (i + 1) % contour.points.size();
+        const auto& edge_start = contour.points[i];
+        const auto& edge_end = contour.points[next_i];
+        
+        // Calculate line-line intersection
+        auto intersection = calculate_line_intersection(line_start, line_end, edge_start, edge_end);
+        
+        if (intersection.has_value()) {
+            // Calculate parameter along the infill line
+            double t = ((intersection.value().x - line_start.x) * line_vec.x + 
+                       (intersection.value().y - line_start.y) * line_vec.y);
+            
+            // Only include intersections within the line segment
+            if (t >= -1e-9 && t <= line_length + 1e-9) {
+                intersections.emplace_back(t, intersection.value());
+            }
+        }
+    }
+    
+    // Sort intersections by parameter along line
+    std::sort(intersections.begin(), intersections.end(),
+              [](const auto& a, const auto& b) { return a.first < b.first; });
+    
+    // Create line segments for regions inside the contour
+    for (size_t i = 0; i < intersections.size(); i += 2) {
+        if (i + 1 < intersections.size()) {
+            const auto& start_intersection = intersections[i];
+            const auto& end_intersection = intersections[i + 1];
+            
+            // Check if the midpoint is inside the contour to ensure we're creating internal segments
+            geometry::Point2D midpoint = {
+                (start_intersection.second.x + end_intersection.second.x) * 0.5,
+                (start_intersection.second.y + end_intersection.second.y) * 0.5
+            };
+            
+            if (is_point_inside_contour(midpoint, contour)) {
+                clipped_segments.emplace_back(start_intersection.second, end_intersection.second);
+            }
+        }
+    }
+    
+    return clipped_segments;
+}
+
+std::optional<geometry::Point2D> RealSlicer::calculate_line_intersection(
+    const geometry::Point2D& p1, const geometry::Point2D& p2,
+    const geometry::Point2D& p3, const geometry::Point2D& p4) {
+    
+    const double epsilon = 1e-9;
+    
+    double d1 = (p1.x - p2.x) * (p3.y - p4.y) - (p1.y - p2.y) * (p3.x - p4.x);
+    
+    if (std::abs(d1) < epsilon) {
+        // Lines are parallel
+        return std::nullopt;
+    }
+    
+    double t = ((p1.x - p3.x) * (p3.y - p4.y) - (p1.y - p3.y) * (p3.x - p4.x)) / d1;
+    double u = -((p1.x - p2.x) * (p1.y - p3.y) - (p1.y - p2.y) * (p1.x - p3.x)) / d1;
+    
+    // Check if intersection is within both line segments
+    if (t >= -epsilon && t <= 1.0 + epsilon && u >= -epsilon && u <= 1.0 + epsilon) {
+        geometry::Point2D intersection = {
+            p1.x + t * (p2.x - p1.x),
+            p1.y + t * (p2.y - p1.y)
+        };
+        return intersection;
+    }
+    
+    return std::nullopt;
+}
+
+bool RealSlicer::is_point_inside_contour(const geometry::Point2D& point, const SliceContour& contour) {
+    // Ray casting algorithm for point-in-polygon test
+    
+    if (contour.points.size() < 3) {
+        return false;
+    }
+    
+    int intersection_count = 0;
+    const double ray_y = point.y;
+    
+    for (size_t i = 0; i < contour.points.size(); ++i) {
+        size_t j = (i + 1) % contour.points.size();
+        
+        const auto& pi = contour.points[i];
+        const auto& pj = contour.points[j];
+        
+        // Check if ray intersects with edge
+        if (((pi.y > ray_y) != (pj.y > ray_y)) &&
+            (point.x < (pj.x - pi.x) * (ray_y - pi.y) / (pj.y - pi.y) + pi.x)) {
+            intersection_count++;
+        }
+    }
+    
+    // Point is inside if intersection count is odd
+    return (intersection_count % 2) == 1;
 }
 
 std::vector<geometry::LineSegment2D> RealSlicer::generate_gyroid_infill(const SliceContour& contour, double density) {
     std::vector<geometry::LineSegment2D> lines;
     
-    // TODO: Implement gyroid infill pattern
-    // - Use mathematical gyroid function: sin(x)cos(y) + sin(y)cos(z) + sin(z)cos(x) = 0
-    // - Generate contour lines of gyroid surface at current Z
-    // - Clip to shape boundaries
+    if (contour.points.empty() || density <= 0) return lines;
     
-    return lines;
+    // Mathematical gyroid surface: sin(x)cos(y) + sin(y)cos(z) + sin(z)cos(x) = 0
+    // Generate contour lines of gyroid surface at current Z-height
+    
+    // Find bounding box of contour
+    double min_x = contour.points[0].x, max_x = contour.points[0].x;
+    double min_y = contour.points[0].y, max_y = contour.points[0].y;
+    
+    for (const auto& point : contour.points) {
+        min_x = std::min(min_x, point.x);
+        max_x = std::max(max_x, point.x);
+        min_y = std::min(min_y, point.y);
+        max_y = std::max(max_y, point.y);
+    }
+    
+    // Scale factor - controls gyroid frequency
+    // Higher values = more detailed pattern, lower values = larger cells
+    double scale = 3.0 / density; // density controls pattern spacing
+    
+    // Current Z-height for gyroid calculation (use contour Z-height)
+    double z = contour.z_height;
+    
+    // Resolution for gyroid sampling (higher = more detailed, slower)
+    double resolution = 0.2; // mm sampling resolution
+    int steps_x = static_cast<int>((max_x - min_x) / resolution) + 1;
+    int steps_y = static_cast<int>((max_y - min_y) / resolution) + 1;
+    
+    // Generate gyroid field samples
+    std::vector<std::vector<double>> gyroid_values(steps_x, std::vector<double>(steps_y));
+    
+    for (int i = 0; i < steps_x; ++i) {
+        for (int j = 0; j < steps_y; ++j) {
+            double x = min_x + i * resolution;
+            double y = min_y + j * resolution;
+            
+            // Gyroid mathematical function
+            double sx = std::sin(x * scale);
+            double sy = std::sin(y * scale);
+            double sz = std::sin(z * scale);
+            double cx = std::cos(x * scale);
+            double cy = std::cos(y * scale);
+            double cz = std::cos(z * scale);
+            
+            gyroid_values[i][j] = sx * cy + sy * cz + sz * cx;
+        }
+    }
+    
+    // Extract zero-level contours using marching squares approach
+    for (int i = 0; i < steps_x - 1; ++i) {
+        for (int j = 0; j < steps_y - 1; ++j) {
+            double x = min_x + i * resolution;
+            double y = min_y + j * resolution;
+            
+            // Sample the 2x2 square of gyroid values
+            double val00 = gyroid_values[i][j];         // bottom-left
+            double val10 = gyroid_values[i + 1][j];     // bottom-right
+            double val01 = gyroid_values[i][j + 1];     // top-left
+            double val11 = gyroid_values[i + 1][j + 1]; // top-right
+            
+            // Find zero crossings (where gyroid surface intersects this Z-plane)
+            std::vector<geometry::Point2D> intersection_points;
+            
+            // Check each edge of the square for zero crossings
+            const double threshold = 0.1; // Zero-crossing threshold
+            
+            // Bottom edge (val00 to val10)
+            if ((val00 < -threshold && val10 > threshold) || (val00 > threshold && val10 < -threshold)) {
+                double t = -val00 / (val10 - val00); // Linear interpolation
+                intersection_points.emplace_back(x + t * resolution, y);
+            }
+            
+            // Right edge (val10 to val11)
+            if ((val10 < -threshold && val11 > threshold) || (val10 > threshold && val11 < -threshold)) {
+                double t = -val10 / (val11 - val10);
+                intersection_points.emplace_back(x + resolution, y + t * resolution);
+            }
+            
+            // Top edge (val01 to val11)
+            if ((val01 < -threshold && val11 > threshold) || (val01 > threshold && val11 < -threshold)) {
+                double t = -val01 / (val11 - val01);
+                intersection_points.emplace_back(x + t * resolution, y + resolution);
+            }
+            
+            // Left edge (val00 to val01)
+            if ((val00 < -threshold && val01 > threshold) || (val00 > threshold && val01 < -threshold)) {
+                double t = -val00 / (val01 - val00);
+                intersection_points.emplace_back(x, y + t * resolution);
+            }
+            
+            // Connect intersection points to form line segments
+            if (intersection_points.size() >= 2) {
+                for (size_t k = 0; k < intersection_points.size() - 1; k += 2) {
+                    geometry::Point2D p1 = intersection_points[k];
+                    geometry::Point2D p2 = intersection_points[k + 1];
+                    
+                    // Only add line if both endpoints are inside the contour
+                    if (contour.contains_point(p1) && contour.contains_point(p2)) {
+                        lines.emplace_back(p1, p2);
+                    }
+                }
+            }
+        }
+    }
+    
+    // Post-process: Remove very short segments and merge nearby endpoints
+    std::vector<geometry::LineSegment2D> filtered_lines;
+    const double min_segment_length = 0.5; // mm
+    
+    for (const auto& line : lines) {
+        if (line.length() >= min_segment_length) {
+            filtered_lines.push_back(line);
+        }
+    }
+    
+    return filtered_lines;
 }
 
 // Phase 5: Support Generation
@@ -659,6 +1136,24 @@ double RealSlicer::calculate_filament_usage(const std::vector<SliceLayer>& layer
     }
     
     return total_length;
+}
+
+// Helper function for overhang detection
+bool RealSlicer::is_point_in_triangle_2d(const geometry::Point3D& point, const geometry::Triangle& triangle) {
+    // Point-in-triangle test using barycentric coordinates (2D projection to XY)
+    const geometry::Point3D& v0 = triangle.vertices[2];
+    const geometry::Point3D& v1 = triangle.vertices[0];
+    const geometry::Point3D& v2 = triangle.vertices[1];
+    
+    double denom = (v1.y - v2.y) * (v0.x - v2.x) + (v2.x - v1.x) * (v0.y - v2.y);
+    
+    if (std::abs(denom) < 1e-9) return false; // Degenerate triangle
+    
+    double alpha = ((v1.y - v2.y) * (point.x - v2.x) + (v2.x - v1.x) * (point.y - v2.y)) / denom;
+    double beta = ((v2.y - v0.y) * (point.x - v2.x) + (v0.x - v2.x) * (point.y - v2.y)) / denom;
+    double gamma = 1.0 - alpha - beta;
+    
+    return (alpha >= 0) && (beta >= 0) && (gamma >= 0);
 }
 
 } // namespace slicing

@@ -1,4 +1,5 @@
 #include "tsinghua_pathfinder.hpp"
+#include "segment_chainer.hpp"
 #include "../../utils/logging.hpp"
 #include "../../utils/performance_timer.hpp"
 #include "../../utils/math_utils.hpp"
@@ -7,6 +8,11 @@
 #include <unordered_set>
 #include <queue>
 #include <chrono>
+
+// Mathematical constants for Windows
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
 
 namespace mako::algorithms {
 
@@ -47,7 +53,13 @@ TsinghuaPathfinder::OptimizationResult TsinghuaPathfinder::optimize_toolpath(
     }
     result.iterations_performed++;
     
-    // Step 4: Grid crossing optimization (if enabled)
+    // Step 4: PRO-TIER Segment chaining integration
+    auto segment_chained = SegmentChainer::chain_segments(result.optimized_path);
+    double chaining_improvement = calculate_travel_distance_reduction(result.optimized_path, segment_chained);
+    result.optimized_path = segment_chained;
+    result.iterations_performed++;
+    
+    // Step 5: Grid crossing optimization (if enabled)
     if (enable_grid_optimization) {
         auto grid_optimized = optimize_grid_crossings(result.optimized_path);
         result.crossing_points_eliminated = static_cast<int>(result.optimized_path.size() - grid_optimized.size());
@@ -55,8 +67,12 @@ TsinghuaPathfinder::OptimizationResult TsinghuaPathfinder::optimize_toolpath(
         result.iterations_performed++;
     }
     
-    // Step 5: Local neighborhood optimization
+    // Step 6: Local neighborhood optimization with Pro-tier enhancements
     optimize_local_neighborhoods(result.optimized_path, 5.0);
+    result.iterations_performed++;
+    
+    // PRO-TIER: Velocity profile optimization
+    apply_velocity_profile_optimization(result.optimized_path);
     result.iterations_performed++;
     
     // Calculate performance metrics
@@ -482,6 +498,96 @@ void TsinghuaPathfinder::optimize_local_neighborhoods(geometry::ToolPath& path, 
                          return calculate_segment_distance(path[i], path[a]) < 
                                 calculate_segment_distance(path[i], path[b]);
                      });
+        }
+    }
+}
+
+void TsinghuaPathfinder::apply_velocity_profile_optimization(geometry::ToolPath& path) {
+    // PRO-TIER: Apply sophisticated velocity profiling for smooth acceleration/deceleration
+    if (path.empty()) return;
+    
+    const double max_acceleration = 3000.0; // mm/s²
+    const double max_jerk = 10.0; // mm/s³
+    const double max_print_speed = 80.0; // mm/s
+    const double max_travel_speed = 150.0; // mm/s
+    
+    for (size_t i = 0; i < path.size(); ++i) {
+        auto& segment = path[i];
+        
+        // Calculate segment length
+        double length = segment.start.distance_to(segment.end);
+        
+        // Determine max speed based on segment type
+        double max_speed = (segment.type == geometry::PathSegment::Type::Travel) ? 
+                          max_travel_speed : max_print_speed;
+        
+        // Apply acceleration limits
+        double accel_limited_speed = std::sqrt(2.0 * max_acceleration * length);
+        
+        // Apply jerk limits for smooth motion
+        double jerk_limited_speed = std::cbrt(max_jerk * length * length);
+        
+        // Use most conservative speed
+        segment.speed = std::min({max_speed, accel_limited_speed, jerk_limited_speed});
+        
+        // Apply cornering speed reduction for direction changes
+        if (i > 0 && i < path.size() - 1) {
+            double corner_speed_factor = calculate_corner_speed_factor(path[i-1], segment, path[i+1]);
+            segment.speed *= corner_speed_factor;
+        }
+        
+        // Ensure minimum speed for extrusion segments
+        if (segment.type != geometry::PathSegment::Type::Travel) {
+            segment.speed = std::max(segment.speed, 5.0); // Minimum 5 mm/s for printing
+        }
+    }
+    
+    // Apply speed smoothing across segments to avoid abrupt speed changes
+    apply_speed_smoothing(path);
+}
+
+double TsinghuaPathfinder::calculate_corner_speed_factor(const geometry::PathSegment& prev, 
+                                                        const geometry::PathSegment& current, 
+                                                        const geometry::PathSegment& next) {
+    // Calculate angle between segments
+    double dx1 = current.start.x - prev.start.x;
+    double dy1 = current.start.y - prev.start.y;
+    double dx2 = next.start.x - current.start.x;
+    double dy2 = next.start.y - current.start.y;
+    
+    double dot_product = dx1 * dx2 + dy1 * dy2;
+    double magnitude1 = std::sqrt(dx1 * dx1 + dy1 * dy1);
+    double magnitude2 = std::sqrt(dx2 * dx2 + dy2 * dy2);
+    
+    if (magnitude1 == 0 || magnitude2 == 0) return 1.0;
+    
+    double cos_angle = dot_product / (magnitude1 * magnitude2);
+    cos_angle = std::max(-1.0, std::min(1.0, cos_angle)); // Clamp to [-1, 1]
+    
+    double angle_degrees = std::acos(cos_angle) * 180.0 / M_PI;
+    
+    // Reduce speed more for sharper corners
+    if (angle_degrees > 120.0) return 0.3; // Sharp corner
+    if (angle_degrees > 90.0) return 0.5;  // Right angle
+    if (angle_degrees > 45.0) return 0.7;  // Moderate corner
+    return 1.0; // Straight or gentle curve
+}
+
+void TsinghuaPathfinder::apply_speed_smoothing(geometry::ToolPath& path) {
+    // Smooth speed transitions to avoid jerky motion
+    const double smoothing_factor = 0.3;
+    
+    for (int iteration = 0; iteration < 3; ++iteration) { // Multiple smoothing passes
+        for (size_t i = 1; i < path.size() - 1; ++i) {
+            double prev_speed = path[i-1].speed;
+            double current_speed = path[i].speed;
+            double next_speed = path[i+1].speed;
+            
+            // Apply weighted average smoothing
+            double smoothed_speed = current_speed * (1.0 - smoothing_factor) +
+                                   (prev_speed + next_speed) * 0.5 * smoothing_factor;
+            
+            path[i].speed = smoothed_speed;
         }
     }
 }

@@ -109,4 +109,9 @@ private:
     static double signed_triangle_volume(const Triangle& triangle);
     static bool triangles_equal(const Triangle& a, const Triangle& b, double tolerance = 1e-9);
     static double angle_between_normals(const Point3D& normal1, const Point3D& normal2);
+    
+    // Self-intersection detection functions
+    static bool detect_self_intersections(const Mesh& mesh);
+    static bool triangles_are_adjacent(const Triangle& tri1, const Triangle& tri2, double epsilon);
+    static bool triangles_intersect(const Triangle& tri1, const Triangle& tri2, double epsilon);
 };

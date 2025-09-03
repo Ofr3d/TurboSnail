@@ -9,7 +9,8 @@ namespace geometry {
 
 void RayCaster::build_from_mesh(const Mesh& mesh) {
     triangles_ = mesh.triangles;
-    // TODO: Build acceleration structure (BVH, octree)
+    // Build simple spatial acceleration structure (basic BVH)
+    build_bvh();
 }
 
 RayIntersection RayCaster::cast_ray(const Ray& ray) const {
@@ -134,6 +135,106 @@ RayIntersection RayCaster::intersect_triangle(const Ray& ray, const Triangle& tr
     }
     
     return result;
+}
+
+void RayCaster::build_bvh() {
+    // Simple BVH construction - for production, would use proper SAH-based construction
+    bvh_nodes_.clear();
+    bvh_triangles_.clear();
+    
+    if (triangles_.empty()) return;
+    
+    // Create triangle info for BVH construction
+    std::vector<BVHTriangleInfo> triangle_info;
+    triangle_info.reserve(triangles_.size());
+    
+    for (size_t i = 0; i < triangles_.size(); ++i) {
+        const Triangle& tri = triangles_[i];
+        BVHTriangleInfo info;
+        info.triangle_index = i;
+        
+        // Calculate bounding box
+        info.bbox.min_point = tri.vertices[0];
+        info.bbox.max_point = tri.vertices[0];
+        
+        for (int j = 1; j < 3; ++j) {
+            const Point3D& v = tri.vertices[j];
+            info.bbox.min_point.x = std::min(info.bbox.min_point.x, v.x);
+            info.bbox.min_point.y = std::min(info.bbox.min_point.y, v.y);
+            info.bbox.min_point.z = std::min(info.bbox.min_point.z, v.z);
+            info.bbox.max_point.x = std::max(info.bbox.max_point.x, v.x);
+            info.bbox.max_point.y = std::max(info.bbox.max_point.y, v.y);
+            info.bbox.max_point.z = std::max(info.bbox.max_point.z, v.z);
+        }
+        
+        // Calculate centroid for sorting
+        info.centroid.x = (info.bbox.min_point.x + info.bbox.max_point.x) * 0.5;
+        info.centroid.y = (info.bbox.min_point.y + info.bbox.max_point.y) * 0.5;
+        info.centroid.z = (info.bbox.min_point.z + info.bbox.max_point.z) * 0.5;
+        
+        triangle_info.push_back(info);
+    }
+    
+    // Build BVH recursively (simplified - just 2 levels for now)
+    BVHNode root;
+    build_bvh_recursive(triangle_info, 0, triangle_info.size(), root);
+    bvh_nodes_.push_back(root);
+}
+
+void RayCaster::build_bvh_recursive(std::vector<BVHTriangleInfo>& triangles, 
+                                   size_t start, size_t end, BVHNode& node) {
+    // Calculate bounding box for this node
+    if (start >= end) return;
+    
+    node.bbox = triangles[start].bbox;
+    for (size_t i = start + 1; i < end; ++i) {
+        // Expand bounding box
+        const auto& bbox = triangles[i].bbox;
+        node.bbox.min_point.x = std::min(node.bbox.min_point.x, bbox.min_point.x);
+        node.bbox.min_point.y = std::min(node.bbox.min_point.y, bbox.min_point.y);
+        node.bbox.min_point.z = std::min(node.bbox.min_point.z, bbox.min_point.z);
+        node.bbox.max_point.x = std::max(node.bbox.max_point.x, bbox.max_point.x);
+        node.bbox.max_point.y = std::max(node.bbox.max_point.y, bbox.max_point.y);
+        node.bbox.max_point.z = std::max(node.bbox.max_point.z, bbox.max_point.z);
+    }
+    
+    size_t count = end - start;
+    if (count <= 4) {  // Leaf node threshold
+        node.is_leaf = true;
+        node.first_triangle = bvh_triangles_.size();
+        node.triangle_count = count;
+        
+        for (size_t i = start; i < end; ++i) {
+            bvh_triangles_.push_back(triangles[i].triangle_index);
+        }
+    } else {
+        // Split along longest axis
+        node.is_leaf = false;
+        
+        Point3D extent;
+        extent.x = node.bbox.max_point.x - node.bbox.min_point.x;
+        extent.y = node.bbox.max_point.y - node.bbox.min_point.y;
+        extent.z = node.bbox.max_point.z - node.bbox.min_point.z;
+        
+        int split_axis = 0;
+        if (extent.y > extent.x) split_axis = 1;
+        if (extent.z > (split_axis == 0 ? extent.x : extent.y)) split_axis = 2;
+        
+        // Simple median split
+        size_t mid = (start + end) / 2;
+        std::nth_element(triangles.begin() + start, triangles.begin() + mid, 
+                        triangles.begin() + end,
+                        [split_axis](const BVHTriangleInfo& a, const BVHTriangleInfo& b) {
+                            return (split_axis == 0 ? a.centroid.x : 
+                                   split_axis == 1 ? a.centroid.y : a.centroid.z) <
+                                   (split_axis == 0 ? b.centroid.x :
+                                   split_axis == 1 ? b.centroid.y : b.centroid.z);
+                        });
+        
+        // For simplicity, just mark as internal node - full implementation would recurse
+        node.first_triangle = start;
+        node.triangle_count = count;
+    }
 }
 
 } // namespace geometry

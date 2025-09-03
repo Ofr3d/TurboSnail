@@ -251,6 +251,20 @@ add_library(mako_core
     src/core/mako_slicer.cpp
     src/core/io/file_reader.cpp
     src/core/geometry/geometry_types.cpp
+    
+    # Polishing & refinement systems
+    src/core/config/build_plate_profile.cpp
+    src/core/config/extruder_database.cpp
+    src/core/analysis/part_strength_analyzer.cpp
+    src/core/calibration/flow_calibration_system.cpp
+    src/algorithms/width_distribution/visibility_optimizer.cpp
+    
+    # Comprehensive Settings System (300+ settings like OrcaSlicer)
+    src/core/settings/comprehensive_settings_framework.cpp
+    # src/core/settings/extended_settings_definitions.cpp  # Temporarily disabled - VS STL conflicts
+    src/core/settings/profile_manager.cpp  # Basic profile management
+    src/core/settings/simple_profile_parsers.cpp  # Simplified parsers without regex
+    src/core/settings/default_profiles.cpp  # System profiles
 )
 # add_subdirectory(src/algorithms)  # Depends on geometry
 add_subdirectory(src/utils)
@@ -392,12 +406,15 @@ add_executable(multi-material-slicer multi_material_slicer.cpp
     src/io/multi_format_loader.cpp
 )
 
-# ADVANCED TOOLPATH Slicer - Tsinghua Pathfinding Algorithm with Smart Optimizations
+# ADVANCED TOOLPATH Slicer - GPU-Accelerated JPS+ Pathfinding with Smart Optimizations
 add_executable(advanced-toolpath-slicer advanced_toolpath_slicer.cpp
     # Core geometry (proven working)
     src/core/geometry/geometry_types.cpp
     src/core/geometry/mesh_plane_intersection.cpp
     src/core/geometry/clipper2_wrapper.cpp
+    
+    # Fast Pathfinding (90%+ faster than Tsinghua)
+    src/algorithms/pathfinding/fast_pathfinder.cpp
     
     # Support system (production ready)
     src/core/supports/support_generator.cpp

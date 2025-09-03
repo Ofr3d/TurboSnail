@@ -4,6 +4,8 @@
 #include <unordered_map>
 #include <vector>
 #include "../supports/support_generator.hpp"
+#include "printer_profile.hpp"
+#include "material_profile.hpp"
 
 namespace mako {
 namespace config {
@@ -18,6 +20,19 @@ enum class PrintQuality {
 
 // Print configuration parameters
 struct PrintConfig {
+    // Profile integration - NEW FEATURE for professional workflow
+    std::string selected_printer_profile = "Ender 3 V2";  // From printer database
+    std::string selected_material_profile = "PLA Standard"; // From material database
+    std::string selected_material_type = "PLA";            // Material type filter
+    
+    // Auto-sync with profiles (when true, settings sync with selected profiles)
+    bool auto_sync_printer_profile = true;
+    bool auto_sync_material_profile = true;
+    
+    // Dimensional accuracy compensation (from thoughts.md)
+    bool enable_material_shrinkage_compensation = true;
+    double target_dimensional_accuracy = 0.1;               // mm target precision
+    
     // Basic settings
     double layer_height = 0.2;           // mm
     double first_layer_height = 0.3;     // mm
@@ -104,6 +119,11 @@ struct PrintConfig {
     mako::supports::SupportType support_type = mako::supports::SupportType::TREE;
     bool enable_support_interface = true;
     
+    // PRO-TIER: Enhanced support optimization
+    bool enable_pro_support_optimization = false;  // Enable Pro-tier Easy-Removal supports
+    bool enable_adaptive_infill = false;           // Enable Pro-tier Structure-Aware Adaptive Infill
+    bool enable_pro_optimizations = false;         // Enable all Pro-tier features
+    
     // Retraction settings
     double retraction_distance = 2.0;    // mm
     double retraction_speed = 40.0;      // mm/s
@@ -140,6 +160,16 @@ struct PrintConfig {
     
     // Material-specific adjustments
     void apply_material_settings(const std::string& material_type);
+    
+    // NEW: Profile integration methods (implementing thoughts.md requirements)
+    void sync_with_printer_profile(const PrinterProfile& printer);
+    void sync_with_material_profile(const MaterialProfile& material);
+    void apply_shrinkage_compensation(const MaterialProfile& material);
+    
+    // Profile management
+    bool load_printer_settings(const std::string& printer_name);
+    bool load_material_settings(const std::string& material_name, const std::string& material_type);
+    std::vector<std::string> get_compatible_materials_for_printer(const std::string& printer_name) const;
 };
 
 // Configuration manager
@@ -154,9 +184,24 @@ public:
     bool load_config(const std::string& config_file);
     bool save_config(const std::string& config_file) const;
     
-    // Profile management
+    // Profile management (Enhanced for integrated workflow)
     bool load_printer_profile(const std::string& profile_file);
     bool load_material_profile(const std::string& material_file);
+    
+    // NEW: Integrated profile management from database
+    bool set_active_printer(const std::string& printer_name);
+    bool set_active_material(const std::string& material_name, const std::string& material_type);
+    
+    // Profile synchronization
+    void sync_print_config_with_profiles();
+    
+    // Get current active profiles
+    PrinterProfile get_active_printer_profile() const;
+    MaterialProfile get_active_material_profile() const;
+    
+    // Profile compatibility checking
+    std::vector<std::string> get_compatible_materials() const;
+    bool validate_printer_material_compatibility() const;
     
     // Current configuration access
     PrintConfig& get_print_config() { return print_config_; }

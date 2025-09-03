@@ -180,6 +180,157 @@ bool PrintConfig::load_from_file(const std::string& filepath) {
     }
 }
 
+// NEW: Profile integration methods (implementing thoughts.md requirements)
+void PrintConfig::sync_with_printer_profile(const PrinterProfile& printer) {
+    if (!auto_sync_printer_profile) return;
+    
+    utils::Logger::instance().info("Syncing print config with printer: " + printer.name);
+    
+    // Sync extruder settings
+    if (!printer.extruders.empty()) {
+        const auto& extruder = printer.extruders[0]; // Primary extruder
+        nozzle_diameter = extruder.nozzle_diameter;
+        line_width = nozzle_diameter; // Default line width = nozzle diameter
+        
+        // Sync temperatures (respect extruder limits)
+        nozzle_temperature = std::min(extruder.max_temperature, nozzle_temperature);
+    }
+    
+    // Sync bed settings
+    bed_temperature = std::min(printer.build_platform.max_temperature, bed_temperature);
+    
+    // Sync motion limits from printer capabilities
+    max_acceleration_x = printer.max_acceleration_x;
+    max_acceleration_y = printer.max_acceleration_y;
+    max_acceleration_z = printer.max_acceleration_z;
+    
+    // Apply printer-specific features
+    if (printer.has_filament_sensor) {
+        // Enable advanced retraction settings
+        retraction_distance = std::max(retraction_distance, 1.0);
+    }
+    
+    utils::Logger::instance().info("Print config synced with printer profile");
+}
+
+void PrintConfig::sync_with_material_profile(const MaterialProfile& material) {
+    if (!auto_sync_material_profile) return;
+    
+    utils::Logger::instance().info("Syncing print config with material: " + material.name + " (" + material.material_type + ")");
+    
+    // Sync thermal settings
+    nozzle_temperature = material.thermal.nozzle_temperature;
+    bed_temperature = material.thermal.bed_temperature;
+    chamber_temperature = material.thermal.chamber_temperature;
+    
+    // Sync flow properties
+    retraction_distance = material.flow.retraction_length;
+    retraction_speed = material.flow.retraction_speed;
+    volumetric_flow_limit = material.flow.max_volumetric_flow;
+    max_volumetric_speed = material.flow.max_volumetric_flow;
+    
+    // Apply material-specific speed adjustments
+    if (material.speed_presets.find("normal") != material.speed_presets.end()) {
+        print_speed = material.speed_presets.at("normal");
+        outer_perimeter_speed = print_speed * 0.6;  // 60% for quality
+        inner_perimeter_speed = print_speed * 0.9;  // 90% for efficiency
+        infill_speed = print_speed * 1.6;           // 160% for speed
+    }
+    
+    // Adjust cooling based on material
+    if (material.material_type == "PLA") {
+        enable_cooling = true;
+        fan_speed = 100.0;
+        cooling_start_layer = 2;
+    } else if (material.material_type == "ABS") {
+        enable_cooling = true;
+        fan_speed = 30.0;  // Lower fan for ABS
+        cooling_start_layer = 3;
+    } else if (material.material_type == "PETG") {
+        enable_cooling = true;
+        fan_speed = 50.0;  // Moderate fan for PETG
+        cooling_start_layer = 2;
+    }
+    
+    // Apply material shrinkage compensation if enabled
+    if (enable_material_shrinkage_compensation) {
+        apply_shrinkage_compensation(material);
+    }
+    
+    utils::Logger::instance().info("Print config synced with material profile");
+}
+
+void PrintConfig::apply_shrinkage_compensation(const MaterialProfile& material) {
+    if (!enable_material_shrinkage_compensation) return;
+    
+    double xy_shrinkage = material.dimensional.shrinkage_xy;
+    double z_shrinkage = material.dimensional.shrinkage_z;
+    
+    utils::Logger::instance().info("Applying shrinkage compensation: XY=" + std::to_string(xy_shrinkage * 100) + "%, Z=" + std::to_string(z_shrinkage * 100) + "%");
+    
+    // Apply shrinkage compensation factor
+    if (xy_shrinkage > target_dimensional_accuracy / 1000.0) {
+        double xy_compensation = 1.0 + xy_shrinkage;
+        utils::Logger::instance().info("XY compensation factor: " + std::to_string(xy_compensation));
+    }
+    
+    if (z_shrinkage > target_dimensional_accuracy / 1000.0) {
+        double z_compensation = 1.0 + z_shrinkage;
+        // Compensate by adjusting layer height slightly
+        layer_height *= z_compensation;
+        first_layer_height *= z_compensation;
+        utils::Logger::instance().info("Z compensation applied to layer heights");
+    }
+}
+
+bool PrintConfig::load_printer_settings(const std::string& printer_name) {
+    try {
+        PrinterProfile printer = PrinterProfileManager::get_printer_profile(printer_name);
+        selected_printer_profile = printer_name;
+        sync_with_printer_profile(printer);
+        return true;
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Failed to load printer settings for: " + printer_name);
+        return false;
+    }
+}
+
+bool PrintConfig::load_material_settings(const std::string& material_name, const std::string& material_type) {
+    try {
+        MaterialProfile material = MaterialProfileManager::get_material_profile(material_name, material_type);
+        selected_material_profile = material_name;
+        selected_material_type = material_type;
+        sync_with_material_profile(material);
+        return true;
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Failed to load material settings for: " + material_name + " (" + material_type + ")");
+        return false;
+    }
+}
+
+std::vector<std::string> PrintConfig::get_compatible_materials_for_printer(const std::string& printer_name) const {
+    std::vector<std::string> compatible_materials;
+    
+    try {
+        PrinterProfile printer = PrinterProfileManager::get_printer_profile(printer_name);
+        std::vector<MaterialProfile> all_materials = MaterialProfileManager::load_material_database();
+        
+        for (const auto& material : all_materials) {
+            // Check extruder compatibility
+            if (!printer.extruders.empty()) {
+                const auto& extruder = printer.extruders[0];
+                if (MaterialProfileManager::check_material_extruder_compatibility(material, extruder.manufacturer)) {
+                    compatible_materials.push_back(material.name + " (" + material.material_type + ")");
+                }
+            }
+        }
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Error checking material compatibility");
+    }
+    
+    return compatible_materials;
+}
+
 // ConfigManager implementation
 bool ConfigManager::load_config(const std::string& config_file) {
     std::ifstream file(config_file);
@@ -379,6 +530,110 @@ bool ConfigManager::parse_config_line(const std::string& line) {
     }
     
     return true;
+}
+
+// NEW: Enhanced ConfigManager methods for profile integration
+bool ConfigManager::set_active_printer(const std::string& printer_name) {
+    try {
+        print_config_.selected_printer_profile = printer_name;
+        
+        if (print_config_.auto_sync_printer_profile) {
+            PrinterProfile printer = PrinterProfileManager::get_printer_profile(printer_name);
+            print_config_.sync_with_printer_profile(printer);
+        }
+        
+        utils::Logger::instance().info("Active printer set to: " + printer_name);
+        return true;
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Failed to set active printer: " + printer_name);
+        return false;
+    }
+}
+
+bool ConfigManager::set_active_material(const std::string& material_name, const std::string& material_type) {
+    try {
+        print_config_.selected_material_profile = material_name;
+        print_config_.selected_material_type = material_type;
+        
+        if (print_config_.auto_sync_material_profile) {
+            MaterialProfile material = MaterialProfileManager::get_material_profile(material_name, material_type);
+            print_config_.sync_with_material_profile(material);
+        }
+        
+        utils::Logger::instance().info("Active material set to: " + material_name + " (" + material_type + ")");
+        return true;
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Failed to set active material: " + material_name);
+        return false;
+    }
+}
+
+void ConfigManager::sync_print_config_with_profiles() {
+    // Sync with active printer profile
+    if (!print_config_.selected_printer_profile.empty()) {
+        try {
+            PrinterProfile printer = PrinterProfileManager::get_printer_profile(print_config_.selected_printer_profile);
+            print_config_.sync_with_printer_profile(printer);
+        } catch (const std::exception& e) {
+            utils::Logger::instance().warn("Could not sync with printer profile: " + print_config_.selected_printer_profile);
+        }
+    }
+    
+    // Sync with active material profile
+    if (!print_config_.selected_material_profile.empty() && !print_config_.selected_material_type.empty()) {
+        try {
+            MaterialProfile material = MaterialProfileManager::get_material_profile(
+                print_config_.selected_material_profile, 
+                print_config_.selected_material_type
+            );
+            print_config_.sync_with_material_profile(material);
+        } catch (const std::exception& e) {
+            utils::Logger::instance().warn("Could not sync with material profile: " + print_config_.selected_material_profile);
+        }
+    }
+}
+
+PrinterProfile ConfigManager::get_active_printer_profile() const {
+    return PrinterProfileManager::get_printer_profile(print_config_.selected_printer_profile);
+}
+
+MaterialProfile ConfigManager::get_active_material_profile() const {
+    return MaterialProfileManager::get_material_profile(
+        print_config_.selected_material_profile,
+        print_config_.selected_material_type
+    );
+}
+
+std::vector<std::string> ConfigManager::get_compatible_materials() const {
+    if (print_config_.selected_printer_profile.empty()) {
+        // Return all materials if no printer selected
+        return MaterialProfileManager::get_available_materials();
+    }
+    
+    return print_config_.get_compatible_materials_for_printer(print_config_.selected_printer_profile);
+}
+
+bool ConfigManager::validate_printer_material_compatibility() const {
+    if (print_config_.selected_printer_profile.empty() || 
+        print_config_.selected_material_profile.empty()) {
+        return true; // Cannot validate without both profiles
+    }
+    
+    try {
+        PrinterProfile printer = get_active_printer_profile();
+        MaterialProfile material = get_active_material_profile();
+        
+        // Check extruder compatibility
+        if (!printer.extruders.empty()) {
+            const auto& extruder = printer.extruders[0];
+            return MaterialProfileManager::check_material_extruder_compatibility(material, extruder.manufacturer);
+        }
+        
+        return true;
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Error validating printer-material compatibility");
+        return false;
+    }
 }
 
 } // namespace config

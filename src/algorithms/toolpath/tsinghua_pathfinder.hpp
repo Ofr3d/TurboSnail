@@ -80,6 +80,17 @@ private:
     static double estimate_print_time_savings(const geometry::ToolPath& original,
                                              const geometry::ToolPath& optimized,
                                              double travel_speed);
+    
+    // PRO-TIER: Velocity profile optimization
+    static void apply_velocity_profile_optimization(geometry::ToolPath& path);
+    static double calculate_corner_speed_factor(const geometry::PathSegment& prev, 
+                                               const geometry::PathSegment& current, 
+                                               const geometry::PathSegment& next);
+    static void apply_speed_smoothing(geometry::ToolPath& path);
+    
+    // Performance calculation helpers
+    static double calculate_travel_distance_reduction(const geometry::ToolPath& original,
+                                                     const geometry::ToolPath& optimized);
 };
 
 } // namespace mako::algorithms

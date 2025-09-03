@@ -20,6 +20,7 @@
 #include <memory>
 #include <functional>
 #include <string>
+#include <optional>
 
 namespace mako {
 namespace slicing {
@@ -170,6 +171,16 @@ private:
     std::vector<geometry::LineSegment2D> generate_grid_infill(const SliceContour& contour, double spacing);
     std::vector<geometry::LineSegment2D> generate_gyroid_infill(const SliceContour& contour, double density);
     
+    // Infill helper functions
+    std::vector<geometry::LineSegment2D> clip_line_to_contour(
+        const geometry::Point2D& line_start, 
+        const geometry::Point2D& line_end, 
+        const SliceContour& contour);
+    std::optional<geometry::Point2D> calculate_line_intersection(
+        const geometry::Point2D& p1, const geometry::Point2D& p2,
+        const geometry::Point2D& p3, const geometry::Point2D& p4);
+    bool is_point_inside_contour(const geometry::Point2D& point, const SliceContour& contour);
+    
     // Phase 5: Support Generation
     void generate_supports(std::vector<SliceLayer>& layers, const SlicingParameters& params);
     std::vector<geometry::Point2D> detect_support_points(const SliceLayer& layer, double overhang_angle);
@@ -185,6 +196,7 @@ private:
     // Helper functions
     double calculate_print_time(const std::vector<SliceLayer>& layers, const SlicingParameters& params);
     double calculate_filament_usage(const std::vector<SliceLayer>& layers, const SlicingParameters& params);
+    bool is_point_in_triangle_2d(const geometry::Point3D& point, const geometry::Triangle& triangle);
     
     // Internal state
     std::function<void(double)> progress_callback_;

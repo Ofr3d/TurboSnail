@@ -44,7 +44,27 @@ public:
     
 private:
     std::vector<Triangle> triangles_;
-    // TODO: Add acceleration structure (BVH, octree, etc.)
+    
+    // BVH acceleration structure
+    struct BVHNode {
+        Mesh::BoundingBox bbox;
+        bool is_leaf = false;
+        size_t first_triangle = 0;
+        size_t triangle_count = 0;
+    };
+    
+    struct BVHTriangleInfo {
+        size_t triangle_index;
+        Mesh::BoundingBox bbox;
+        Point3D centroid;
+    };
+    
+    std::vector<BVHNode> bvh_nodes_;
+    std::vector<size_t> bvh_triangles_;
+    
+    // BVH construction and traversal
+    void build_bvh();
+    void build_bvh_recursive(std::vector<BVHTriangleInfo>& triangles, size_t start, size_t end, BVHNode& node);
     
     RayIntersection intersect_triangle(const Ray& ray, const Triangle& triangle, size_t triangle_index) const;
 };
