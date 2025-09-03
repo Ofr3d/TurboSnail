@@ -1,0 +1,86 @@
+solid skull_375_7mm
+  facet normal 0.0 0.0 -1.0
+    outer loop
+      vertex 0.0 0.0 0.0
+      vertex 375.7 0.0 0.0
+      vertex 375.7 300.6 0.0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 -1.0
+    outer loop
+      vertex 0.0 0.0 0.0
+      vertex 375.7 300.6 0.0
+      vertex 0.0 300.6 0.0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 1.0
+    outer loop
+      vertex 0.0 0.0 225.4
+      vertex 375.7 300.6 225.4
+      vertex 375.7 0.0 225.4
+    endloop
+  endfacet
+  facet normal 0.0 0.0 1.0
+    outer loop
+      vertex 0.0 0.0 225.4
+      vertex 0.0 300.6 225.4
+      vertex 375.7 300.6 225.4
+    endloop
+  endfacet
+  facet normal 0.0 -1.0 0.0
+    outer loop
+      vertex 0.0 0.0 0.0
+      vertex 0.0 0.0 225.4
+      vertex 375.7 0.0 225.4
+    endloop
+  endfacet
+  facet normal 0.0 -1.0 0.0
+    outer loop
+      vertex 0.0 0.0 0.0
+      vertex 375.7 0.0 225.4
+      vertex 375.7 0.0 0.0
+    endloop
+  endfacet
+  facet normal 1.0 0.0 0.0
+    outer loop
+      vertex 375.7 0.0 0.0
+      vertex 375.7 0.0 225.4
+      vertex 375.7 300.6 225.4
+    endloop
+  endfacet
+  facet normal 1.0 0.0 0.0
+    outer loop
+      vertex 375.7 0.0 0.0
+      vertex 375.7 300.6 225.4
+      vertex 375.7 300.6 0.0
+    endloop
+  endfacet
+  facet normal 0.0 1.0 0.0
+    outer loop
+      vertex 375.7 300.6 0.0
+      vertex 375.7 300.6 225.4
+      vertex 0.0 300.6 225.4
+    endloop
+  endfacet
+  facet normal 0.0 1.0 0.0
+    outer loop
+      vertex 375.7 300.6 0.0
+      vertex 0.0 300.6 225.4
+      vertex 0.0 300.6 0.0
+    endloop
+  endfacet
+  facet normal -1.0 0.0 0.0
+    outer loop
+      vertex 0.0 300.6 0.0
+      vertex 0.0 300.6 225.4
+      vertex 0.0 0.0 225.4
+    endloop
+  endfacet
+  facet normal -1.0 0.0 0.0
+    outer loop
+      vertex 0.0 300.6 0.0
+      vertex 0.0 0.0 225.4
+      vertex 0.0 0.0 0.0
+    endloop
+  endfacet
+endsolid skull_375_7mm

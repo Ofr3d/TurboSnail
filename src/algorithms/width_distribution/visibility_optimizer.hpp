@@ -23,6 +23,13 @@ private:
     // Calculate how exposed/outer a vertex is relative to the polygon center
     static double calculate_position_visibility_factor(const geometry::Polygon& polygon, size_t vertex_index);
     
+    // Apply width constraints (30-150% nozzle diameter limits)
+    static void apply_width_constraints(const geometry::Polygon& polygon, 
+                                       const std::vector<double>& visibility_scores);
+    
+    // Place sacrificial line at polygon center for optimal quality
+    static void place_sacrificial_line_at_center(const geometry::Polygon& polygon);
+    
     // Apply visibility-weighted error distribution
     static void apply_visibility_weighted_distribution(const geometry::Polygon& polygon, 
                                                       const std::vector<double>& visibility_scores);

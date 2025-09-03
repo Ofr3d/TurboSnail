@@ -5,13 +5,17 @@
  * CORE MISSION: Transform 3D mesh into printable toolpaths using advanced algorithms
  */
 
+#define _USE_MATH_DEFINES
+
 #include "real_slicer.hpp"
 #include "../pathfinding/tsinghua_pathfinding.hpp"
 #include "../analysis/shadow_casting.hpp"
 #include "../toolpath/smart_width_distribution.hpp"
 #include "../geometry/mesh_plane_intersection.hpp"
+#include "../geometry/mesh_analyzer.hpp"
 #include "../infill/advanced_infill_patterns.hpp"
 #include "../supports/support_generator.hpp"
+#include "../../utils/logging.hpp"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -348,7 +352,7 @@ void RealSlicer::detect_overhangs(const geometry::Mesh& mesh, double overhang_an
         
         // If no support found, mark as overhang
         if (!has_support) {
-            overhang_triangles_.push_back(tri_idx);
+            overhang_triangles_.push_back(tri);
         }
     }
     

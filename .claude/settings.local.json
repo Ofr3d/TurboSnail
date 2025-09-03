@@ -174,7 +174,20 @@
       "Bash(set PYTHONIOENCODING=utf-8)",
       "Bash(\"C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Auxiliary/Build/vcvarsall.bat\" x64)",
       "Bash(./advanced_test.exe)",
-      "Bash(./clean_build.bat)"
+      "Bash(./clean_build.bat)",
+      "Bash(./build/Release/ultra-enhanced-slicer.exe tests/trophy-blank.stl breakthrough_gyroid_test.gcode gyroid)",
+      "Bash(./build/Release/batch-processor.exe batch_test/ batch_output/ \"*.stl\" 4)",
+      "Bash(./build/Release/batch-processor.exe batch_test/ batch_output/ \"*.stl\" 2)",
+      "Bash(./build/Release/performance-benchmark.exe)",
+      "Bash(./build/Release/multi-material-slicer.exe tests/trophy-blank.stl multi_material_breakthrough.gcode)",
+      "Bash(echo:*)",
+      "Bash(./build/Release/ultra-enhanced-slicer.exe tests/Dragon_High_Poly.stl dragon_quantum_breakthrough.gcode honeycomb)",
+      "Bash(./build/Release/batch-processor.exe batch_test/ batch_output/ \"*.stl\" 8)",
+      "Bash(./build/Release/multi-material-slicer.exe tests/3dbenchy.stl extreme_multi_material_benchy.gcode)",
+      "Bash(./build/Release/enhanced-production-slicer.exe tests/toothless.stl toothless_memory_optimized.gcode)",
+      "Bash(./build/Release/print-time-validator.exe)",
+      "Bash(./vcpkg/downloads/tools/msys2/7c55719f9ca5acf6/usr/bin/g++.exe --version)",
+      "Bash(\"C:\\Users\\Ofer.OFERL-LAPTOP\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe\" -c \"\n# Create a massive complex model - spiral tower with detailed features\nimport math\n\ndef create_complex_spiral_tower():\n    stl_content = ''''''solid complex_spiral_tower\n''''''\n    \n    # Parameters for massive model\n    height = 200  # 200mm tall\n    layers = 400  # 0.5mm layer height\n    radius_base = 50\n    spiral_turns = 10\n    details_per_layer = 100  # Massive detail\n    \n    vertex_count = 0\n    \n    for layer in range(layers):\n        z = (layer / layers) * height\n        radius = radius_base * (1 - layer / layers * 0.7)  # Tapered\n        \n        # Create detailed spiral geometry\n        for detail in range(details_per_layer):\n            angle1 = (detail / details_per_layer) * 2 * math.pi + (layer / layers) * spiral_turns * 2 * math.pi\n            angle2 = ((detail + 1) / details_per_layer) * 2 * math.pi + (layer / layers) * spiral_turns * 2 * math.pi\n            \n            # Create complex geometry with overhangs and details\n            x1 = radius * math.cos(angle1) + 2 * math.sin(angle1 * 5)  # Add texture\n            y1 = radius * math.sin(angle1) + 2 * math.cos(angle1 * 3)  # Add complexity\n            x2 = radius * math.cos(angle2) + 2 * math.sin(angle2 * 5)\n            y2 = radius * math.sin(angle2) + 2 * math.cos(angle2 * 3)\n            \n            # Create multiple triangles per segment for maximum complexity\n            for tri in range(3):\n                z_offset = tri * 0.1\n                \n                stl_content += f''''''  facet normal 0.0 0.0 1.0\n    outer loop\n      vertex {x1:.3f} {y1:.3f} {z + z_offset:.3f}\n      vertex {x2:.3f} {y2:.3f} {z + z_offset:.3f}\n      vertex {(x1+x2)/2:.3f} {(y1+y2)/2:.3f} {z + 0.5 + z_offset:.3f}\n    endloop\n  endfacet\n''''''\n                vertex_count += 3\n                \n                if vertex_count > 1500000:  # Limit to ~500K triangles\n                    break\n            \n            if vertex_count > 1500000:\n                break\n        \n        if vertex_count > 1500000:\n            break\n    \n    stl_content += ''endsolid complex_spiral_tower''\n    \n    with open(''massive_complex_test.stl'', ''w'') as f:\n        f.write(stl_content)\n    \n    print(f''Created massive complex spiral tower: {vertex_count} vertices (~{vertex_count//3} triangles)'')\n    print(''Features: Spiral geometry, overhangs, fine details, tapered design'')\n    return vertex_count // 3\n\ntriangles = create_complex_spiral_tower()\n\")"
     ],
     "deny": [],
     "ask": []

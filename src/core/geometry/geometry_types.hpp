@@ -198,6 +198,24 @@ struct Triangle {
     }
 };
 
+// Standalone bounding box structure
+struct BoundingBox {
+    Point3D min_point, max_point;
+    bool is_valid = false;
+    
+    Point3D size() const {
+        return max_point - min_point;
+    }
+    
+    Point3D center() const {
+        return Point3D(
+            (min_point.x + max_point.x) / 2.0,
+            (min_point.y + max_point.y) / 2.0,
+            (min_point.z + max_point.z) / 2.0
+        );
+    }
+};
+
 // Mesh representation
 class Mesh {
 public:

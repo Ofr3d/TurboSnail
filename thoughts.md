@@ -9,3 +9,4 @@ allow custom extruders, hotends, nozzles, create a database for all, allow addin
 add to infill visual precentage value for part strength calculation based on infill precentage.
 add to infill visual precentage value for part strength calculation based on number of wall lines.
 find a way to allow filametn real extrusion per step calibration - add a manual or integrated wighing module to extrude a set steps in the extruder, predict the extruded material and calibrate according to actual extruded measured by wight.
+if noticed the model is the same omly duplicated, have two choices for the user to pick from - identical slicing or per part slicing (mostly for tests reasons), if chosen identical, slice only one and duplicate it, smae if there are a number of parts and they havedu plication.

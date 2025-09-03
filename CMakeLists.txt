@@ -20,6 +20,8 @@ option(MAKO_PRODUCTION_FEATURES "Enable production-grade features" ON)
 option(MAKO_ENABLE_PHYSICS_SIM "Enable physics simulation" ON)
 option(MAKO_ENABLE_MONITORING "Enable monitoring and analytics" ON)
 option(MAKO_ENABLE_MULTI_MATERIAL "Enable advanced multi-material features" ON)
+option(MAKO_ENABLE_DIAGNOSTICS "Enable smart diagnostics and predictive analytics" ON)
+option(MAKO_ENABLE_INTELLIGENCE "Enable print intelligence system" ON)
 
 # Set default build type
 if(NOT CMAKE_BUILD_TYPE)
@@ -725,6 +727,25 @@ if(MAKO_PRODUCTION_FEATURES)
         add_definitions(-DMAKO_MULTI_MATERIAL)
     endif()
 
+    # Smart Diagnostics and Predictive Analytics (Phase 3)
+    if(MAKO_ENABLE_DIAGNOSTICS)
+        add_library(mako_diagnostics
+            src/diagnostics/smart_diagnostic_engine.cpp
+            src/analytics/predictive_analytics_engine.cpp
+        )
+        target_link_libraries(mako_diagnostics mako_production_core)
+        add_definitions(-DMAKO_SMART_DIAGNOSTICS)
+    endif()
+
+    # Print Intelligence System (Phase 3)
+    if(MAKO_ENABLE_INTELLIGENCE)
+        add_library(mako_intelligence
+            src/intelligence/print_intelligence_system.cpp
+        )
+        target_link_libraries(mako_intelligence mako_production_core mako_diagnostics)
+        add_definitions(-DMAKO_PRINT_INTELLIGENCE)
+    endif()
+
     # Link production libraries to main executable
     target_link_libraries(mako-slicer mako_production_core)
     
@@ -744,6 +765,14 @@ if(MAKO_PRODUCTION_FEATURES)
     
     if(MAKO_ENABLE_MULTI_MATERIAL)
         target_link_libraries(mako-slicer mako_multi_material)
+    endif()
+    
+    if(MAKO_ENABLE_DIAGNOSTICS)
+        target_link_libraries(mako-slicer mako_diagnostics)
+    endif()
+    
+    if(MAKO_ENABLE_INTELLIGENCE)
+        target_link_libraries(mako-slicer mako_intelligence)
     endif()
 
     # Link production libraries to advanced executables

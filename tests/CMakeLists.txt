@@ -10,7 +10,7 @@ if(MAKO_ENABLE_TESTS)
     target_link_libraries(basic_tests
         PRIVATE
             mako_utils
-            mako_geometry
+            mako_core
             mako_config
     )
 

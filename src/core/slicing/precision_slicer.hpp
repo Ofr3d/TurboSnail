@@ -18,7 +18,7 @@
  */
 
 #include "../geometry/geometry_types.hpp"
-#include "../geometry/cgal_mesh_processor.hpp"
+// #include "../geometry/cgal_mesh_processor.hpp"  // Temporarily disabled - causing namespace conflicts
 #include "../../utils/logging.hpp"
 #include <vector>
 #include <memory>
@@ -29,7 +29,8 @@
 #include <tbb/blocked_range.h>
 #endif
 
-namespace mako::slicing {
+namespace mako {
+namespace slicing {
 
 /**
  * @brief Single layer slice data
@@ -350,4 +351,5 @@ SlicingParameters optimize_for_hardware(const SlicingParameters& base_params,
                                       size_t available_memory_mb,
                                       int cpu_threads);
 
-} // namespace mako::slicing
+} // namespace slicing
+} // namespace mako

@@ -39,7 +39,8 @@
 #include <CGAL/AABB_face_graph_triangle_primitive.h>
 #endif
 
-namespace mako::geometry {
+namespace mako {
+namespace geometry {
 
 /**
  * @brief Advanced mesh processing results with detailed diagnostics
@@ -319,4 +320,5 @@ bool is_cgal_available();
  */
 CGALProcessingOptions get_recommended_options(size_t triangle_count);
 
-} // namespace mako::geometry
+} // namespace geometry
+} // namespace mako
