@@ -16,6 +16,10 @@ option(MAKO_ENABLE_TESTS "Build tests" ON)
 option(MAKO_ENABLE_TOOLS "Build development tools" ON)
 option(MAKO_USE_SYSTEM_LIBS "Use system libraries instead of bundled" OFF)
 option(MAKO_MINIMAL_BUILD "Build without heavy dependencies for initial testing" OFF)
+option(MAKO_PRODUCTION_FEATURES "Enable production-grade features" ON)
+option(MAKO_ENABLE_PHYSICS_SIM "Enable physics simulation" ON)
+option(MAKO_ENABLE_MONITORING "Enable monitoring and analytics" ON)
+option(MAKO_ENABLE_MULTI_MATERIAL "Enable advanced multi-material features" ON)
 
 # Set default build type
 if(NOT CMAKE_BUILD_TYPE)
@@ -660,6 +664,108 @@ endif()
 # if(MAKO_ENABLE_AI)
 #     target_link_libraries(mako-slicer mako_ai)  # Disabled
 # endif()
+
+# =============================================================================
+# PRODUCTION-GRADE SYSTEMS AND LIBRARIES
+# =============================================================================
+
+if(MAKO_PRODUCTION_FEATURES)
+    message(STATUS "Building production-grade features")
+    add_definitions(-DMAKO_PRODUCTION_FEATURES)
+
+    # Production Error Recovery and Memory Management System
+    add_library(mako_production_core
+        src/core/system/error_recovery_manager.cpp
+        src/core/system/memory_manager.cpp
+        src/core/system/file_corruption_handler.cpp
+        src/core/system/production_config_manager.cpp
+    )
+    target_link_libraries(mako_production_core Threads::Threads)
+
+    # Physics Simulation System
+    if(MAKO_ENABLE_PHYSICS_SIM)
+        add_library(mako_physics
+            src/physics/nozzle_dynamics_simulator.cpp
+            src/physics/thermal_simulation_engine.cpp
+        )
+        target_link_libraries(mako_physics mako_production_core)
+        add_definitions(-DMAKO_PHYSICS_SIMULATION)
+    endif()
+
+    # Auto-Calibration System
+    add_library(mako_calibration
+        src/calibration/auto_calibration_system.cpp
+    )
+    target_link_libraries(mako_calibration mako_production_core)
+
+    # Production Testing Framework
+    if(MAKO_ENABLE_TESTS)
+        add_library(mako_testing
+            src/testing/production_test_framework.cpp
+        )
+        target_link_libraries(mako_testing mako_production_core)
+        add_definitions(-DMAKO_PRODUCTION_TESTING)
+    endif()
+
+    # Production Monitoring and Analytics
+    if(MAKO_ENABLE_MONITORING)
+        add_library(mako_monitoring
+            src/monitoring/production_monitoring_system.cpp
+        )
+        target_link_libraries(mako_monitoring mako_production_core)
+        add_definitions(-DMAKO_PRODUCTION_MONITORING)
+    endif()
+
+    # Advanced Multi-Material System
+    if(MAKO_ENABLE_MULTI_MATERIAL)
+        add_library(mako_multi_material
+            src/multi_material/advanced_multi_material_system.cpp
+        )
+        target_link_libraries(mako_multi_material mako_production_core)
+        add_definitions(-DMAKO_MULTI_MATERIAL)
+    endif()
+
+    # Link production libraries to main executable
+    target_link_libraries(mako-slicer mako_production_core)
+    
+    if(MAKO_ENABLE_PHYSICS_SIM)
+        target_link_libraries(mako-slicer mako_physics)
+    endif()
+    
+    target_link_libraries(mako-slicer mako_calibration)
+    
+    if(MAKO_ENABLE_TESTS)
+        target_link_libraries(mako-slicer mako_testing)
+    endif()
+    
+    if(MAKO_ENABLE_MONITORING)
+        target_link_libraries(mako-slicer mako_monitoring)
+    endif()
+    
+    if(MAKO_ENABLE_MULTI_MATERIAL)
+        target_link_libraries(mako-slicer mako_multi_material)
+    endif()
+
+    # Link production libraries to advanced executables
+    target_link_libraries(advanced-toolpath-slicer mako_production_core)
+    
+    if(MAKO_ENABLE_PHYSICS_SIM)
+        target_link_libraries(advanced-toolpath-slicer mako_physics)
+    endif()
+    
+    target_link_libraries(advanced-toolpath-slicer mako_calibration)
+    
+    if(MAKO_ENABLE_MONITORING)
+        target_link_libraries(advanced-toolpath-slicer mako_monitoring)
+    endif()
+    
+    if(MAKO_ENABLE_MULTI_MATERIAL)
+        target_link_libraries(multi-material-slicer mako_multi_material)
+        target_link_libraries(multi-material-slicer mako_production_core)
+    endif()
+
+    message(STATUS "Production-grade features enabled and configured")
+endif()
 
 # Test Supercharged Infill (standalone test)
 add_executable(test-supercharged-infill
