@@ -69,7 +69,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\..\eigen;C:\Users\O DdD\Desktop\Mako family\Mako\include;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -79,7 +79,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\..\eigen;C:\Users\O DdD\Desktop\Mako family\Mako\include;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -89,7 +89,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\..\eigen;C:\Users\O DdD\Desktop\Mako family\Mako\include;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -99,7 +99,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\..\eigen;C:\Users\O DdD\Desktop\Mako family\Mako\include;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -120,7 +120,7 @@ endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
 exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CPack.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CPackComponent.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckCXXSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckIncludeFileCXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckLibraryExists.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPkgConfig.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindThreads.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Internal\CheckSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\WindowsPaths.cmake;C:\Program Files\CMake\share\cmake-3.27\Templates\CPackConfig.cmake.in;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeCXXCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeRCCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckCXXSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckIncludeFileCXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckLibraryExists.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindThreads.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Internal\CheckSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\WindowsPaths.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeCXXCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeRCCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</LinkObjects>
       <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Building Custom Rule C:/Users/O DdD/Desktop/Mako family/Mako/CMakeLists.txt</Message>
@@ -133,7 +133,7 @@ endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
 exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CPack.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CPackComponent.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckCXXSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckIncludeFileCXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckLibraryExists.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPkgConfig.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindThreads.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Internal\CheckSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\WindowsPaths.cmake;C:\Program Files\CMake\share\cmake-3.27\Templates\CPackConfig.cmake.in;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeCXXCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeRCCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckCXXSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckIncludeFileCXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckLibraryExists.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindThreads.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Internal\CheckSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\WindowsPaths.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeCXXCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeRCCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkObjects>
       <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Building Custom Rule C:/Users/O DdD/Desktop/Mako family/Mako/CMakeLists.txt</Message>
@@ -146,7 +146,7 @@ endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
 exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CPack.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CPackComponent.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckCXXSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckIncludeFileCXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckLibraryExists.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPkgConfig.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindThreads.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Internal\CheckSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\WindowsPaths.cmake;C:\Program Files\CMake\share\cmake-3.27\Templates\CPackConfig.cmake.in;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeCXXCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeRCCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckCXXSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckIncludeFileCXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckLibraryExists.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindThreads.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Internal\CheckSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\WindowsPaths.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeCXXCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeRCCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</LinkObjects>
       <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Building Custom Rule C:/Users/O DdD/Desktop/Mako family/Mako/CMakeLists.txt</Message>
@@ -159,7 +159,7 @@ endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
 exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CPack.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CPackComponent.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckCXXSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckIncludeFileCXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckLibraryExists.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPkgConfig.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindThreads.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Internal\CheckSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\WindowsPaths.cmake;C:\Program Files\CMake\share\cmake-3.27\Templates\CPackConfig.cmake.in;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeCXXCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeRCCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckCXXSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckIncludeFileCXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\CheckLibraryExists.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\FindThreads.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Internal\CheckSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.27\Modules\Platform\WindowsPaths.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeCXXCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeRCCompiler.cmake;C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\3.27.9\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Users\O DdD\Desktop\Mako family\Mako\build\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">false</LinkObjects>
     </CustomBuild>
@@ -173,93 +173,65 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\advanced-toolpath-slicer.vcxproj">
-      <Project>{75562B14-F273-3352-9A0C-D7802CF9D844}</Project>
-      <Name>advanced-toolpath-slicer</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\test-stl-loader.vcxproj">
+      <Project>{6E3A83B8-F9A8-387A-AEE8-CE9D7E177E30}</Project>
+      <Name>test-stl-loader</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\tests\basic_tests.vcxproj">
-      <Project>{49037BA7-7980-3DCA-B326-FE1525240F12}</Project>
-      <Name>basic_tests</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo-snail.vcxproj">
+      <Project>{C65AF44C-2396-30FA-B4E2-50B0A2FC3533}</Project>
+      <Name>turbo-snail</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\batch-processor.vcxproj">
-      <Project>{96CFF8D3-DA5E-3578-A936-DE53A47C0D12}</Project>
-      <Name>batch-processor</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo-snail-console-gui.vcxproj">
+      <Project>{A088242A-18EF-37BB-9EFF-7D5E716D3E17}</Project>
+      <Name>turbo-snail-console-gui</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\tools\benchmark_runner.vcxproj">
-      <Project>{EC12FFE3-825B-3777-9CD0-6D4E665FB67F}</Project>
-      <Name>benchmark_runner</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo-snail-launcher.vcxproj">
+      <Project>{CE48F0BC-9C56-3574-90D7-3E76DA300E89}</Project>
+      <Name>turbo-snail-launcher</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\enhanced-production-slicer.vcxproj">
-      <Project>{E86E823C-9CC4-392F-93FC-19D647DACB7D}</Project>
-      <Name>enhanced-production-slicer</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo-snail-launcher-simple.vcxproj">
+      <Project>{B83EF27D-F99F-38F0-821D-FB2F5BDAE6D6}</Project>
+      <Name>turbo-snail-launcher-simple</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\intelligent-support-slicer.vcxproj">
-      <Project>{CEE1DDDF-5823-38DD-A814-A45ABEB646B5}</Project>
-      <Name>intelligent-support-slicer</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\tests\turbo-snail-test-suite.vcxproj">
+      <Project>{650BEC1E-6CB5-3382-A6F7-F7A99356BA90}</Project>
+      <Name>turbo-snail-test-suite</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\mako-slicer.vcxproj">
-      <Project>{1E9A751E-6FD7-39BB-88A2-B3F7A845D97F}</Project>
-      <Name>mako-slicer</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_algorithms.vcxproj">
+      <Project>{3969A837-AB6E-388E-8673-A0DB3DBDFF06}</Project>
+      <Name>turbo_snail_algorithms</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\src\core\config\mako_config.vcxproj">
-      <Project>{26969306-1017-3DDF-B57C-056E148BABE7}</Project>
-      <Name>mako_config</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_config.vcxproj">
+      <Project>{538F32C3-E65E-30AF-AC76-362798114349}</Project>
+      <Name>turbo_snail_config</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\mako_core.vcxproj">
-      <Project>{B535A428-4F1E-33CE-AA9E-39322626C1A7}</Project>
-      <Name>mako_core</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_console_gui.vcxproj">
+      <Project>{243BB146-59D1-306C-BB2B-EBAFB1D73536}</Project>
+      <Name>turbo_snail_console_gui</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\src\utils\mako_utils.vcxproj">
-      <Project>{65C80D7D-4BF7-3D3A-A42D-D31E35BCB7B6}</Project>
-      <Name>mako_utils</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_geometry.vcxproj">
+      <Project>{81401670-2A95-376A-B82A-1A2739F677B0}</Project>
+      <Name>turbo_snail_geometry</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\tools\mesh_validator.vcxproj">
-      <Project>{AB421526-1777-3A9D-9B7C-7F18305692ED}</Project>
-      <Name>mesh_validator</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_gpu.vcxproj">
+      <Project>{37F29DD5-49D8-3312-9A33-E7527C758B99}</Project>
+      <Name>turbo_snail_gpu</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\ml-parameter-optimizer.vcxproj">
-      <Project>{BF627B7A-E40F-33D8-8D85-D94B43FA040B}</Project>
-      <Name>ml-parameter-optimizer</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_io.vcxproj">
+      <Project>{B7BC49DD-ED58-366F-8CC3-0D0D4B173DDB}</Project>
+      <Name>turbo_snail_io</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\multi-material-slicer.vcxproj">
-      <Project>{E530800B-15CB-36F5-8AED-EC70E44D2C61}</Project>
-      <Name>multi-material-slicer</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_performance.vcxproj">
+      <Project>{30879291-A745-3896-8DE7-4A79FCF307E0}</Project>
+      <Name>turbo_snail_performance</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\performance-benchmark.vcxproj">
-      <Project>{E9071D4E-B657-39BA-9A0D-FA5D6F02344D}</Project>
-      <Name>performance-benchmark</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_slicing.vcxproj">
+      <Project>{72A9B463-CF09-3BBB-BBA3-FAFA198E3598}</Project>
+      <Name>turbo_snail_slicing</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\print-time-validator.vcxproj">
-      <Project>{5AA967A3-9920-32B4-BD8C-D092DB28B17E}</Project>
-      <Name>print-time-validator</Name>
-    </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\production-slicer-demo.vcxproj">
-      <Project>{5395FC38-B870-36F7-B5F6-6506EC54B6C7}</Project>
-      <Name>production-slicer-demo</Name>
-    </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\real-production-slicer.vcxproj">
-      <Project>{21995078-9A10-32D9-810E-368D103F227A}</Project>
-      <Name>real-production-slicer</Name>
-    </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\simple-slicer-demo.vcxproj">
-      <Project>{A286D848-EEEF-35CB-B8E2-82BDE2630C4C}</Project>
-      <Name>simple-slicer-demo</Name>
-    </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\test-real-slicer.vcxproj">
-      <Project>{7CAF65F2-9DDE-360A-8D3D-DE362A2FDF93}</Project>
-      <Name>test-real-slicer</Name>
-    </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\test-simple-algorithms.vcxproj">
-      <Project>{C8922466-3695-3B60-9FC8-8E38B4501553}</Project>
-      <Name>test-simple-algorithms</Name>
-    </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\test-supercharged-infill.vcxproj">
-      <Project>{8CACAE94-5673-35F7-886F-D571746B54AB}</Project>
-      <Name>test-supercharged-infill</Name>
-    </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\ultra-enhanced-slicer.vcxproj">
-      <Project>{4B808119-7352-35FD-8EC5-47AFE4E21D0C}</Project>
-      <Name>ultra-enhanced-slicer</Name>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_utils.vcxproj">
+      <Project>{2EA90D96-E8AA-37DF-8A9D-8401CC0BB45B}</Project>
+      <Name>turbo_snail_utils</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

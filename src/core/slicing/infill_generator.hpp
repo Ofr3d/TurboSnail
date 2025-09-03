@@ -21,7 +21,7 @@
 #include <memory>
 #include <functional>
 
-namespace mako {
+namespace turbo_snail {
 namespace slicing {
 
 /**
@@ -317,4 +317,4 @@ double calculate_infill_material_volume(const std::vector<InfillPath>& infill_pa
                                        double layer_height);
 
 } // namespace slicing
-} // namespace mako
+} // namespace turbo_snail

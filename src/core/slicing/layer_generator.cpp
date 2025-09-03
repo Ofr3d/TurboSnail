@@ -5,7 +5,7 @@
 #include <cmath>
 #include <unordered_map>
 
-namespace mako::slicing {
+namespace turbo_snail::slicing {
 
 LayerGenerator::LayerGenerator(const LayerParams& params) : params_(params) {
 }
@@ -359,4 +359,4 @@ namespace layer_utils {
     }
 }
 
-} // namespace mako::slicing
+} // namespace turbo_snail::slicing

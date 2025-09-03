@@ -4,7 +4,7 @@
 #include <vector>
 #include <cstddef>
 
-namespace mako::utils {
+namespace turbo_snail::utils {
 
 // Simple memory pool for frequent allocations/deallocations
 template<typename T>
@@ -143,4 +143,4 @@ private:
     std::vector<void*> free_blocks_;
 };
 
-} // namespace mako::utils
+} // namespace turbo_snail::utils

@@ -7,7 +7,7 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-namespace mako::slicing {
+namespace turbo_snail::slicing {
 
 std::vector<geometry::Point2D> generate_gyroid_infill(
     const geometry::Polygon& boundary,

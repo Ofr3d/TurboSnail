@@ -7,7 +7,7 @@
 #include "printer_profile.hpp"
 #include "material_profile.hpp"
 
-namespace mako {
+namespace turbo_snail {
 namespace config {
 
 // Print quality settings
@@ -116,7 +116,7 @@ struct PrintConfig {
     // Advanced support settings
     bool enable_support_generation = false;
     double support_overhang_angle = 45.0;
-    mako::supports::SupportType support_type = mako::supports::SupportType::TREE;
+    turbo_snail::supports::SupportType support_type = turbo_snail::supports::SupportType::TREE;
     bool enable_support_interface = true;
     
     // PRO-TIER: Enhanced support optimization
@@ -221,4 +221,4 @@ private:
 };
 
 } // namespace config
-} // namespace mako
+} // namespace turbo_snail

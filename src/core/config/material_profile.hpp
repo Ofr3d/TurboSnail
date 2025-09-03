@@ -4,7 +4,7 @@
 #include <vector>
 #include <map>
 
-namespace mako::config {
+namespace turbo_snail::config {
 
 // Material thermal properties
 struct ThermalProperties {
@@ -120,4 +120,4 @@ private:
     static void initialize_material_presets();
 };
 
-} // namespace mako::config
+} // namespace turbo_snail::config

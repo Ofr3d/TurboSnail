@@ -22,7 +22,7 @@
 #include <string>
 #include <optional>
 
-namespace mako {
+namespace turbo_snail {
 namespace slicing {
 
 /**
@@ -212,4 +212,4 @@ private:
 };
 
 } // namespace slicing
-} // namespace mako
+} // namespace turbo_snail

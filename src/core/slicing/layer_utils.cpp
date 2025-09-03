@@ -6,7 +6,7 @@
 #include <map>
 #include <set>
 
-namespace mako::slicing::layer_utils {
+namespace turbo_snail::slicing::layer_utils {
 
 std::vector<std::pair<geometry::Point2D, geometry::Point2D>> 
 triangle_to_segments(const geometry::Triangle& triangle, double z_height) {
@@ -245,4 +245,4 @@ geometry::Polygons find_unsupported_regions(const LayerSlice& current_layer, con
     return unsupported;
 }
 
-} // namespace mako::slicing::layer_utils
+} // namespace turbo_snail::slicing::layer_utils

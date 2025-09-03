@@ -1,5 +1,5 @@
-#ifndef MAKO_PREDICTIVE_ANALYTICS_ENGINE_HPP
-#define MAKO_PREDICTIVE_ANALYTICS_ENGINE_HPP
+#ifndef TURBO_SNAIL_PREDICTIVE_ANALYTICS_ENGINE_HPP
+#define TURBO_SNAIL_PREDICTIVE_ANALYTICS_ENGINE_HPP
 
 #include <vector>
 #include <string>
@@ -8,7 +8,7 @@
 #include <chrono>
 #include <functional>
 
-namespace mako::analytics {
+namespace turbo_snail::analytics {
 
 /**
  * @brief Advanced predictive analytics for print optimization and failure prevention
@@ -286,6 +286,6 @@ private:
     TrendAnalysis latest_trend_analysis_;
 };
 
-} // namespace mako::analytics
+} // namespace turbo_snail::analytics
 
-#endif // MAKO_PREDICTIVE_ANALYTICS_ENGINE_HPP
+#endif // TURBO_SNAIL_PREDICTIVE_ANALYTICS_ENGINE_HPP

@@ -4,7 +4,7 @@
 #include <vector>
 #include <map>
 
-namespace mako::config {
+namespace turbo_snail::config {
 
 // Extruder/hotend configuration
 struct ExtruderConfig {
@@ -113,4 +113,4 @@ private:
     static void initialize_oem_database();
 };
 
-} // namespace mako::config
+} // namespace turbo_snail::config

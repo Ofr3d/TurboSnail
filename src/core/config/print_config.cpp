@@ -3,7 +3,7 @@
 #include <fstream>
 #include <sstream>
 
-namespace mako {
+namespace turbo_snail {
 namespace config {
 
 bool PrintConfig::validate() const {
@@ -637,4 +637,4 @@ bool ConfigManager::validate_printer_material_compatibility() const {
 }
 
 } // namespace config
-} // namespace mako
+} // namespace turbo_snail

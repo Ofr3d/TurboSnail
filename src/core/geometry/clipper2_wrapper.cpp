@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace mako {
+namespace turbo_snail {
 namespace geometry {
 
 std::optional<Polygon> Clipper2Wrapper::offset_polygon(const Polygon& polygon, 
@@ -282,4 +282,4 @@ Polygons clean_polygons(const Polygons& polygons, double min_area_mm2) {
 }
 
 } // namespace geometry
-} // namespace mako
+} // namespace turbo_snail

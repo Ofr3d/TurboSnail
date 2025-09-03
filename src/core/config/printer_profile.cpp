@@ -6,7 +6,7 @@
 #include <sstream>
 #include <iomanip>
 
-namespace mako::config {
+namespace turbo_snail::config {
 
 // Static member initialization
 std::vector<PrinterProfile> PrinterProfileManager::oem_printers_;
@@ -236,4 +236,4 @@ bool PrinterProfileManager::reject_custom_printer(const std::string& name, const
     return false;
 }
 
-} // namespace mako::config
+} // namespace turbo_snail::config

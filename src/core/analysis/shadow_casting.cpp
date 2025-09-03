@@ -9,7 +9,7 @@
 #include <chrono>
 #include <queue>
 
-namespace mako {
+namespace turbo_snail {
 namespace analysis {
 
 // Constants
@@ -430,4 +430,4 @@ double calculate_overhang_angle(const geometry::Point3D& surface_normal) {
 }
 
 } // namespace analysis
-} // namespace mako
+} // namespace turbo_snail

@@ -1,5 +1,5 @@
-#ifndef MAKO_SMART_DIAGNOSTIC_ENGINE_HPP
-#define MAKO_SMART_DIAGNOSTIC_ENGINE_HPP
+#ifndef TURBO_SNAIL_SMART_DIAGNOSTIC_ENGINE_HPP
+#define TURBO_SNAIL_SMART_DIAGNOSTIC_ENGINE_HPP
 
 #include <vector>
 #include <string>
@@ -8,7 +8,7 @@
 #include <functional>
 #include <chrono>
 
-namespace mako::diagnostics {
+namespace turbo_snail::diagnostics {
 
 /**
  * @brief Advanced diagnostic engine for predictive failure detection and optimization suggestions
@@ -264,6 +264,6 @@ private:
     std::vector<std::pair<std::vector<double>, bool>> ml_training_data_;
 };
 
-} // namespace mako::diagnostics
+} // namespace turbo_snail::diagnostics
 
-#endif // MAKO_SMART_DIAGNOSTIC_ENGINE_HPP
+#endif // TURBO_SNAIL_SMART_DIAGNOSTIC_ENGINE_HPP

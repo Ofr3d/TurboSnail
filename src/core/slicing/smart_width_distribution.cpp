@@ -10,7 +10,7 @@
 #include <queue>
 #include <set>
 
-namespace mako {
+namespace turbo_snail {
 namespace slicing {
 
 SmartWidthDistributor::SmartWidthDistributor() {
@@ -717,4 +717,4 @@ std::vector<std::string> validate_width_distribution(
 }
 
 } // namespace slicing
-} // namespace mako
+} // namespace turbo_snail

@@ -18,7 +18,7 @@
 #include <unordered_map>
 #include <functional>
 
-namespace mako {
+namespace turbo_snail {
 namespace slicing {
 
 /**
@@ -486,4 +486,4 @@ double estimate_surface_quality_improvement(
 );
 
 } // namespace slicing
-} // namespace mako
+} // namespace turbo_snail

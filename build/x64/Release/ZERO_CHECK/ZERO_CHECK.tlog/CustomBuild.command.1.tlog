@@ -1,6 +1,6 @@
 ^C:\USERS\O DDD\DESKTOP\MAKO FAMILY\MAKO\BUILD\CMAKEFILES\705204F93E972CD3278F8BB40E692BAD\GENERATE.STAMP.RULE
 setlocal
-"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/O DdD/Desktop/Mako family/Mako" "-BC:/Users/O DdD/Desktop/Mako family/Mako/build" --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file "C:/Users/O DdD/Desktop/Mako family/Mako/build/MakoSlicer.sln"
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/O DdD/Desktop/Mako family/Mako" "-BC:/Users/O DdD/Desktop/Mako family/Mako/build" --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file "C:/Users/O DdD/Desktop/Mako family/Mako/build/TurboSnail.sln"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone

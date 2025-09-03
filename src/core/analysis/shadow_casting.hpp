@@ -19,7 +19,7 @@
 #include <memory>
 #include <functional>
 
-namespace mako {
+namespace turbo_snail {
 namespace analysis {
 
 /**
@@ -217,4 +217,4 @@ std::vector<geometry::Point3D> detect_overhangs(const geometry::Mesh& mesh,
 double calculate_overhang_angle(const geometry::Point3D& surface_normal);
 
 } // namespace analysis
-} // namespace mako
+} // namespace turbo_snail

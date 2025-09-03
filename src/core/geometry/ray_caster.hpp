@@ -3,7 +3,7 @@
 #include "geometry_types.hpp"
 #include <vector>
 
-namespace mako::geometry {
+namespace turbo_snail::geometry {
 
 // Ray for casting operations
 struct Ray {

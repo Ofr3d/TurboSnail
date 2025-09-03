@@ -1,0 +1,27 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(
+  ('Simple STEP test file'),
+  '2;1');
+
+FILE_NAME(
+  'simple_test.step',
+  '2025-09-03T15:24:33+00:00',
+  ('Test'),
+  ('Test Org'),
+  'Simple',
+  'Test System',
+  '');
+
+FILE_SCHEMA (('CONFIG_CONTROL_DESIGN'));
+ENDSEC;
+
+DATA;
+#1=CARTESIAN_POINT('Point1',(0.0,0.0,0.0));
+#2=CARTESIAN_POINT('Point2',(10.0,0.0,0.0));
+#3=CARTESIAN_POINT('Point3',(5.0,8.66,0.0));
+#4=CARTESIAN_POINT('Point4',(0.0,0.0,5.0));
+#5=CARTESIAN_POINT('Point5',(10.0,0.0,5.0));
+#6=CARTESIAN_POINT('Point6',(5.0,8.66,5.0));
+ENDSEC;
+END-ISO-10303-21;

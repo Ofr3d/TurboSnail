@@ -5,7 +5,7 @@
 #include <map>
 #include "../geometry/geometry_types.hpp"
 
-namespace mako::config {
+namespace turbo_snail::config {
 
 // Build plate thermal properties
 struct BuildPlateThermal {
@@ -153,4 +153,4 @@ private:
     static std::string get_database_path();
 };
 
-} // namespace mako::config
+} // namespace turbo_snail::config

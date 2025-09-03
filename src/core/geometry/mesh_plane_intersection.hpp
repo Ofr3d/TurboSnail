@@ -21,7 +21,7 @@
 #include <unordered_map>
 #include <functional>
 
-namespace mako {
+namespace turbo_snail {
 namespace geometry {
 
 /**
@@ -274,4 +274,4 @@ double get_cross_section_area(const Mesh& mesh, double z_height);
 Point3D find_optimal_slice_direction(const Mesh& mesh);
 
 } // namespace geometry
-} // namespace mako
+} // namespace turbo_snail

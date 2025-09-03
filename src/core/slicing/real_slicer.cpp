@@ -24,7 +24,7 @@
 #include <iomanip>
 #include <limits>
 
-namespace mako {
+namespace turbo_snail {
 namespace slicing {
 
 // SliceContour implementation
@@ -1161,4 +1161,4 @@ bool RealSlicer::is_point_in_triangle_2d(const geometry::Point3D& point, const g
 }
 
 } // namespace slicing
-} // namespace mako
+} // namespace turbo_snail

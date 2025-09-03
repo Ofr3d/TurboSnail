@@ -11,7 +11,7 @@
 #include <thread>
 #include <atomic>
 
-namespace mako {
+namespace turbo_snail {
 namespace geometry {
 
 MeshPlaneIntersector::MeshPlaneIntersector() {
@@ -757,4 +757,4 @@ Point3D find_optimal_slice_direction(const Mesh& mesh) {
 }
 
 } // namespace geometry
-} // namespace mako
+} // namespace turbo_snail

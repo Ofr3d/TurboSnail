@@ -10,7 +10,7 @@
 #include <unordered_set>
 #include <chrono>
 
-namespace mako {
+namespace turbo_snail {
 namespace pathfinding {
 
 TsinghuaPathfinder::TsinghuaPathfinder() {
@@ -430,4 +430,4 @@ slicing::SliceLayer apply_tsinghua_optimization(const slicing::SliceLayer& layer
 }
 
 } // namespace pathfinding
-} // namespace mako
+} // namespace turbo_snail

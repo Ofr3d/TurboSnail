@@ -5,7 +5,7 @@
 #include <numeric>
 #include <sstream>
 
-namespace mako::intelligence {
+namespace turbo_snail::intelligence {
 
 PrintIntelligenceSystem& PrintIntelligenceSystem::instance() {
     static PrintIntelligenceSystem instance;
@@ -588,4 +588,4 @@ IntelligenceLevel PrintIntelligenceSystem::get_intelligence_level() const {
     return intelligence_level_;
 }
 
-} // namespace mako::intelligence
+} // namespace turbo_snail::intelligence

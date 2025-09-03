@@ -5,7 +5,7 @@
 #include <vector>
 #include <map>
 
-namespace mako::analysis {
+namespace turbo_snail::analysis {
 
 // Strength calculation parameters
 struct StrengthParameters {
@@ -205,4 +205,4 @@ namespace strength_ui_utils {
     );
 }
 
-} // namespace mako::analysis
+} // namespace turbo_snail::analysis

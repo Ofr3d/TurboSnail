@@ -19,7 +19,7 @@
 #include <vector>
 #include <unordered_map>
 
-namespace mako {
+namespace turbo_snail {
 namespace supports {
 
 /**
@@ -223,4 +223,4 @@ double estimate_post_processing_time_savings(
 );
 
 } // namespace supports  
-} // namespace mako
+} // namespace turbo_snail

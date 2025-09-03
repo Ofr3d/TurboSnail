@@ -9,7 +9,7 @@
 #include <chrono>
 #include <numeric>
 
-namespace mako {
+namespace turbo_snail {
 namespace slicing {
 
 DynamicLayerHeightGenerator::DynamicLayerHeightGenerator() {
@@ -767,4 +767,4 @@ double estimate_surface_quality_improvement(
 }
 
 } // namespace slicing
-} // namespace mako
+} // namespace turbo_snail

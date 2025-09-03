@@ -5,7 +5,7 @@
 #include <random>
 #include <cmath>
 
-namespace mako::analytics {
+namespace turbo_snail::analytics {
 
 PredictiveAnalyticsEngine& PredictiveAnalyticsEngine::instance() {
     static PredictiveAnalyticsEngine instance;
@@ -431,4 +431,4 @@ ModelPerformance PredictiveAnalyticsEngine::get_model_performance_metrics() cons
     return current_model_performance_;
 }
 
-} // namespace mako::analytics
+} // namespace turbo_snail::analytics

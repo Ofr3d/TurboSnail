@@ -6,7 +6,7 @@
 #include <vector>
 #include <mutex>
 
-namespace mako::utils {
+namespace turbo_snail::utils {
 
 class PerformanceTimer {
 public:
@@ -126,4 +126,4 @@ private:
 #define MAKO_TIME_SCOPE(timer, name) \
     mako::utils::ScopedTimer _scoped_timer(timer, name)
 
-} // namespace mako::utils
+} // namespace turbo_snail::utils

@@ -4,7 +4,7 @@
 #include <cmath>
 #include <fstream>
 
-namespace mako::config {
+namespace turbo_snail::config {
 
 std::vector<BuildPlateProfile> BuildPlateManager::oem_plates_;
 std::vector<BuildPlateProfile> BuildPlateManager::custom_plates_;
@@ -371,4 +371,4 @@ std::string BuildPlateManager::get_database_path() {
     return "config/build_plates.json";
 }
 
-} // namespace mako::config
+} // namespace turbo_snail::config

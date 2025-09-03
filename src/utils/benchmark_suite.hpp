@@ -9,7 +9,7 @@
 #include <chrono>
 #include <memory>
 
-namespace mako {
+namespace turbo_snail {
 namespace utils {
 
 // Comprehensive benchmarking result
@@ -294,4 +294,4 @@ private:
 };
 
 } // namespace utils
-} // namespace mako
+} // namespace turbo_snail

@@ -29,7 +29,7 @@
 #include <tbb/blocked_range.h>
 #endif
 
-namespace mako {
+namespace turbo_snail {
 namespace slicing {
 
 /**
@@ -352,4 +352,4 @@ SlicingParameters optimize_for_hardware(const SlicingParameters& base_params,
                                       int cpu_threads);
 
 } // namespace slicing
-} // namespace mako
+} // namespace turbo_snail

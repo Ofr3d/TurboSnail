@@ -4,7 +4,7 @@
 #include <vector>
 #include <algorithm>
 
-namespace mako::utils {
+namespace turbo_snail::utils {
 
 constexpr double PI = 3.14159265358979323846;
 constexpr double EPSILON = 1e-9;
@@ -92,4 +92,4 @@ public:
     }
 };
 
-} // namespace mako::utils
+} // namespace turbo_snail::utils

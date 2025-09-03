@@ -7,7 +7,7 @@
 #include <array>
 #include <limits>
 
-namespace mako::geometry {
+namespace turbo_snail::geometry {
 
 // Edge representation for manifold checking
 struct Edge {

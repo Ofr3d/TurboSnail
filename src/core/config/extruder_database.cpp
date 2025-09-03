@@ -2,7 +2,7 @@
 #include "../../utils/logging.hpp"
 #include <algorithm>
 
-namespace mako::config {
+namespace turbo_snail::config {
 
 std::vector<NozzleSpec> ExtruderDatabase::oem_nozzles_;
 std::vector<HotendSpec> ExtruderDatabase::oem_hotends_;
@@ -261,4 +261,4 @@ std::string ExtruderDatabase::get_database_path(const std::string& component_typ
     return "config/" + component_type + "_database.json";
 }
 
-} // namespace mako::config
+} // namespace turbo_snail::config

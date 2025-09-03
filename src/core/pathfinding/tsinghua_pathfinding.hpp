@@ -26,7 +26,7 @@
 #include <unordered_map>
 #include <queue>
 
-namespace mako {
+namespace turbo_snail {
 namespace pathfinding {
 
 /**
@@ -207,4 +207,4 @@ slicing::SliceLayer apply_tsinghua_optimization(const slicing::SliceLayer& layer
                                               const PathfindingParameters& params = PathfindingParameters{});
 
 } // namespace pathfinding  
-} // namespace mako
+} // namespace turbo_snail

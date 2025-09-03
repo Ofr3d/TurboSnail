@@ -8,7 +8,7 @@
 #include <string>
 #include <set>
 
-namespace mako {
+namespace turbo_snail {
 namespace geometry {
 
 // Boolean operations (placeholder implementations)
@@ -526,4 +526,4 @@ std::string ManifoldUtils::create_edge_key(const Point3D& v1, const Point3D& v2)
 }
 
 } // namespace geometry
-} // namespace mako
+} // namespace turbo_snail

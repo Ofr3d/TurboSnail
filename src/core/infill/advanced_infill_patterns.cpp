@@ -11,7 +11,7 @@
 #include <thread>
 #include <future>
 
-namespace mako {
+namespace turbo_snail {
 namespace infill {
 
 // Mathematical constants
@@ -1288,4 +1288,4 @@ InfillPattern recommend_infill_pattern(const geometry::Polygon& region,
 }
 
 } // namespace infill
-} // namespace mako
+} // namespace turbo_snail

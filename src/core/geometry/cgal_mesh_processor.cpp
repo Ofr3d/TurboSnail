@@ -4,7 +4,7 @@
 #include <cmath>
 #include <fstream>
 
-namespace mako::geometry {
+namespace turbo_snail::geometry {
 
 /**
  * @brief Private implementation - hides CGAL complexity
@@ -605,4 +605,4 @@ CGALProcessingOptions get_recommended_options(size_t triangle_count) {
     return options;
 }
 
-} // namespace mako::geometry
+} // namespace turbo_snail::geometry

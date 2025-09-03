@@ -1,6 +1,6 @@
 #include "math_utils.hpp"
 
-namespace mako::utils {
+namespace turbo_snail::utils {
 
 bool MathUtils::point_in_triangle_2d(double px, double py,
                                     double x1, double y1,
@@ -19,4 +19,4 @@ bool MathUtils::point_in_triangle_2d(double px, double py,
     return (a >= 0) && (b >= 0) && (c >= 0);
 }
 
-} // namespace mako::utils
+} // namespace turbo_snail::utils

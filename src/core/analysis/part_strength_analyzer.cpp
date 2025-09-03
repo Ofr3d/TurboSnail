@@ -3,7 +3,7 @@
 #include <cmath>
 #include <algorithm>
 
-namespace mako::analysis {
+namespace turbo_snail::analysis {
 
 std::map<std::string, MaterialProperties> PartStrengthAnalyzer::material_database_;
 std::map<std::string, InfillPatternProperties> PartStrengthAnalyzer::infill_database_;
@@ -376,4 +376,4 @@ double PartStrengthAnalyzer::calculate_buckling_resistance(const geometry::Mesh&
     return 0.0;
 }
 
-} // namespace mako::analysis
+} // namespace turbo_snail::analysis

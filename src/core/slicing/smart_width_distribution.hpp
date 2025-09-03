@@ -18,7 +18,7 @@
 #include <unordered_map>
 #include <memory>
 
-namespace mako {
+namespace turbo_snail {
 namespace slicing {
 
 /**
@@ -400,4 +400,4 @@ std::vector<std::string> validate_width_distribution(
 );
 
 } // namespace slicing
-} // namespace mako
+} // namespace turbo_snail

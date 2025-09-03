@@ -5,7 +5,7 @@
 #include <iterator>
 #include <type_traits>
 
-namespace mako {
+namespace turbo_snail {
 namespace geometry {
 
 Mesh::BoundingBox Mesh::get_bounding_box() const {
@@ -107,4 +107,4 @@ void Mesh::apply_transformation(const Matrix3x3& transform) {
 }
 
 } // namespace geometry
-} // namespace mako
+} // namespace turbo_snail

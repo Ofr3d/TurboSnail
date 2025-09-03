@@ -1,7 +1,7 @@
-prefix=C:/Program Files/MakoSlicer
+prefix=C:/Program Files (x86)/TurboSnail
 exec_prefix=${prefix}
-libdir=C:/Program Files/MakoSlicer/lib
-includedir=C:/Program Files/MakoSlicer/include
+libdir=C:/Program Files (x86)/TurboSnail/lib
+includedir=C:/Program Files (x86)/TurboSnail/include
 
 Name: Clipper2
 Description: A Polygon Clipping and Offsetting library in C++

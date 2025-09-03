@@ -7,7 +7,7 @@
 #include <iomanip>
 #include <algorithm>
 
-namespace mako::config {
+namespace turbo_snail::config {
 
 // Static member initialization
 std::vector<MaterialProfile> MaterialProfileManager::oem_materials_;
@@ -397,4 +397,4 @@ bool MaterialProfileManager::reject_custom_material(const std::string& name, con
     return false;
 }
 
-} // namespace mako::config
+} // namespace turbo_snail::config

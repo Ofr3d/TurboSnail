@@ -4,7 +4,7 @@
 #include <random>
 #include <sstream>
 
-namespace mako::diagnostics {
+namespace turbo_snail::diagnostics {
 
 SmartDiagnosticEngine& SmartDiagnosticEngine::instance() {
     static SmartDiagnosticEngine instance;
@@ -345,4 +345,4 @@ std::vector<HistoricalPattern> SmartDiagnosticEngine::get_historical_patterns() 
     return learned_patterns_;
 }
 
-} // namespace mako::diagnostics
+} // namespace turbo_snail::diagnostics

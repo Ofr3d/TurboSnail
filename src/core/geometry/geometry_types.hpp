@@ -5,7 +5,7 @@
 #include <memory>
 #include <cmath>
 
-namespace mako {
+namespace turbo_snail {
 namespace geometry {
 
 // Basic 3D point
@@ -25,6 +25,10 @@ struct Point3D {
     
     Point3D operator*(double scalar) const {
         return Point3D(x * scalar, y * scalar, z * scalar);
+    }
+    
+    Point3D operator/(double scalar) const {
+        return Point3D(x / scalar, y / scalar, z / scalar);
     }
     
     double distance_to(const Point3D& other) const {
@@ -78,10 +82,18 @@ struct Point2D {
         return Point2D(x * scalar, y * scalar);
     }
     
+    Point2D operator/(double scalar) const {
+        return Point2D(x / scalar, y / scalar);
+    }
+    
     double distance_to(const Point2D& other) const {
         double dx = x - other.x;
         double dy = y - other.y;
         return std::sqrt(dx*dx + dy*dy);
+    }
+    
+    double length() const {
+        return std::sqrt(x*x + y*y);
     }
     
     // Comparison operators for map/set usage
@@ -310,4 +322,4 @@ struct TriangleMesh {
 };
 
 } // namespace geometry
-} // namespace mako
+} // namespace turbo_snail

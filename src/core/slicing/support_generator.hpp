@@ -1,6 +1,6 @@
 #pragma once
 
 // TODO: Implement support generation header
-namespace mako::slicing {
+namespace turbo_snail::slicing {
     void generate_supports();
 }

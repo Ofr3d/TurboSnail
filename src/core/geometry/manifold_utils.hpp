@@ -2,7 +2,7 @@
 
 #include "geometry_types.hpp"
 
-namespace mako::geometry {
+namespace turbo_snail::geometry {
 
 // Manifold operations utility class
 class ManifoldUtils {
@@ -32,4 +32,4 @@ private:
     // TODO: Integrate with Manifold library for robust operations
 };
 
-} // namespace mako::geometry
+} // namespace turbo_snail::geometry

@@ -9,7 +9,7 @@
 #include <chrono>
 #include <queue>
 
-namespace mako {
+namespace turbo_snail {
 namespace slicing {
 
 AdaptiveInfillGenerator::AdaptiveInfillGenerator() {
@@ -622,4 +622,4 @@ double calculate_material_savings(
 }
 
 } // namespace slicing
-} // namespace mako
+} // namespace turbo_snail

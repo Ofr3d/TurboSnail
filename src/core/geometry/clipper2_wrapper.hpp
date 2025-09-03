@@ -14,7 +14,7 @@
 #include <vector>
 #include <optional>
 
-namespace mako {
+namespace turbo_snail {
 namespace geometry {
 
 /**
@@ -191,4 +191,4 @@ Polygons generate_infill_areas(const Polygons& contours, const Polygons& perimet
 Polygons clean_polygons(const Polygons& polygons, double min_area_mm2 = 0.01);
 
 } // namespace geometry
-} // namespace mako
+} // namespace turbo_snail

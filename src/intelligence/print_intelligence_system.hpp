@@ -1,5 +1,5 @@
-#ifndef MAKO_PRINT_INTELLIGENCE_SYSTEM_HPP
-#define MAKO_PRINT_INTELLIGENCE_SYSTEM_HPP
+#ifndef TURBO_SNAIL_PRINT_INTELLIGENCE_SYSTEM_HPP
+#define TURBO_SNAIL_PRINT_INTELLIGENCE_SYSTEM_HPP
 
 #include <vector>
 #include <string>
@@ -8,7 +8,7 @@
 #include <functional>
 #include <chrono>
 
-namespace mako::intelligence {
+namespace turbo_snail::intelligence {
 
 /**
  * @brief Comprehensive print intelligence system for automated optimization and decision making
@@ -304,6 +304,6 @@ private:
     IntelligenceInsights latest_insights_;
 };
 
-} // namespace mako::intelligence
+} // namespace turbo_snail::intelligence
 
-#endif // MAKO_PRINT_INTELLIGENCE_SYSTEM_HPP
+#endif // TURBO_SNAIL_PRINT_INTELLIGENCE_SYSTEM_HPP

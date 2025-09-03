@@ -25,7 +25,7 @@
 #include <functional>
 #include <string>
 
-namespace mako {
+namespace turbo_snail {
 namespace infill {
 
 /**
@@ -354,4 +354,4 @@ InfillPattern recommend_infill_pattern(const geometry::Polygon& region,
                                       double priority_material = 0.2);
 
 } // namespace infill
-} // namespace mako
+} // namespace turbo_snail

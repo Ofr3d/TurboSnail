@@ -31,7 +31,7 @@
 #include <memory>
 #include <functional>
 
-namespace mako {
+namespace turbo_snail {
 namespace infill {
 
 /**
@@ -336,4 +336,4 @@ private:
 };
 
 } // namespace infill
-} // namespace mako
+} // namespace turbo_snail

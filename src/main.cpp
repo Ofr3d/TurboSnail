@@ -1,14 +1,14 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include "core/mako_slicer.hpp"
+#include "core/turbo_snail_slicer.hpp"
 #include "utils/logging.hpp"
 
-using namespace mako;
+using namespace turbo_snail;
 
 void print_usage() {
-    std::cout << "Mako Intelligent Slicer v1.0.0\n";
-    std::cout << "Usage: mako-slicer [options] input_file\n\n";
+    std::cout << "Turbo Snail Intelligent Production Slicer v1.0.0\n";
+    std::cout << "Usage: turbo-snail [options] input_file\n\n";
     std::cout << "Options:\n";
     std::cout << "  -o, --output <file>     Output G-code file\n";
     std::cout << "  -p, --profile <file>    Printer profile\n";

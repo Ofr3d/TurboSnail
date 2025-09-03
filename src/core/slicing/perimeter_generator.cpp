@@ -8,7 +8,7 @@
 #include <chrono>
 #include <cmath>
 
-namespace mako {
+namespace turbo_snail {
 namespace slicing {
 
 PerimeterGenerator::PerimeterGenerator() {
@@ -508,4 +508,4 @@ std::vector<geometry::PathSegment> perimeters_to_toolpath(const std::vector<Peri
 }
 
 } // namespace slicing  
-} // namespace mako
+} // namespace turbo_snail

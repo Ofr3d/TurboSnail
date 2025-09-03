@@ -8,7 +8,7 @@
 #include <iomanip>
 #include <sstream>
 
-namespace mako::utils {
+namespace turbo_snail::utils {
 
 enum class LogLevel {
     DEBUG = 0,
@@ -114,4 +114,4 @@ private:
     std::mutex mutex_;
 };
 
-} // namespace mako::utils
+} // namespace turbo_snail::utils

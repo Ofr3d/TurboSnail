@@ -2,7 +2,7 @@
 #include "../../utils/math_utils.hpp"
 #include <cmath>
 
-namespace mako {
+namespace turbo_snail {
 namespace geometry {
 
 MeshAnalysisResult MeshAnalyzer::analyze(const Mesh& mesh) {
@@ -84,4 +84,4 @@ double MeshAnalyzer::calculate_angle_between_vectors(const Point3D& v1, const Po
 }
 
 } // namespace geometry
-} // namespace mako
+} // namespace turbo_snail

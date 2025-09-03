@@ -4,7 +4,7 @@
 #include <iterator>
 #include <type_traits>
 
-namespace mako {
+namespace turbo_snail {
 namespace geometry {
 
 void RayCaster::build_from_mesh(const Mesh& mesh) {
@@ -238,4 +238,4 @@ void RayCaster::build_bvh_recursive(std::vector<BVHTriangleInfo>& triangles,
 }
 
 } // namespace geometry
-} // namespace mako
+} // namespace turbo_snail

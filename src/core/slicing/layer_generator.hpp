@@ -4,7 +4,7 @@
 #include <vector>
 #include <memory>
 
-namespace mako::slicing {
+namespace turbo_snail::slicing {
 
 // Layer generation parameters
 struct LayerParams {
@@ -117,4 +117,4 @@ namespace layer_utils {
     geometry::Polygons find_unsupported_regions(const LayerSlice& current_layer, const LayerSlice& previous_layer);
 }
 
-} // namespace mako::slicing
+} // namespace turbo_snail::slicing

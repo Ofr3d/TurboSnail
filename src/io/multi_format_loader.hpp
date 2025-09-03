@@ -20,7 +20,7 @@
 #include <memory>
 #include <functional>
 
-namespace mako {
+namespace turbo_snail {
 namespace io {
 
 /**
@@ -35,7 +35,8 @@ enum class FileFormat {
     PLY_BINARY,
     THREEMF,
     STEP,
-    IGES
+    IGES,
+    AMF
 };
 
 /**
@@ -198,6 +199,7 @@ private:
     LoadedModel load_ply_binary(const std::string& filename, const LoadingParameters& params);
     LoadedModel load_3mf(const std::string& filename, const LoadingParameters& params);
     LoadedModel load_step(const std::string& filename, const LoadingParameters& params);
+    LoadedModel load_amf(const std::string& filename, const LoadingParameters& params);
     
     // Format detection helpers
     FileFormat detect_by_extension(const std::string& filename);
@@ -229,6 +231,10 @@ private:
     // Error handling
     void add_warning(LoadedModel& model, const std::string& warning);
     void add_error(LoadedModel& model, const std::string& error);
+    
+    // STEP parsing helpers
+    LoadedModel parse_step_basic(const std::string& filename, const LoadingParameters& params);
+    void create_step_demo_geometry(LoadedModel& model);
     
     // Internal state
     bool verbose_logging_ = false;
@@ -298,4 +304,4 @@ geometry::Mesh load_mesh_validated(const std::string& filename,
                                   LoadingStats* stats = nullptr);
 
 } // namespace io
-} // namespace mako
+} // namespace turbo_snail

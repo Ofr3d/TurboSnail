@@ -16,7 +16,7 @@
 #include <vector>
 #include <unordered_map>
 
-namespace mako {
+namespace turbo_snail {
 namespace slicing {
 
 /**
@@ -316,4 +316,4 @@ double calculate_material_savings(
 );
 
 } // namespace slicing
-} // namespace mako
+} // namespace turbo_snail

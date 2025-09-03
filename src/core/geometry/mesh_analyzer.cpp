@@ -7,7 +7,7 @@
 #include <iterator>
 #include <type_traits>
 
-namespace mako {
+namespace turbo_snail {
 namespace geometry {
 
 MeshAnalysisResult MeshAnalyzer::analyze(const Mesh& mesh) {
@@ -376,4 +376,4 @@ bool MeshAnalyzer::triangles_intersect(const Triangle& tri1, const Triangle& tri
 }
 
 } // namespace geometry
-} // namespace mako
+} // namespace turbo_snail

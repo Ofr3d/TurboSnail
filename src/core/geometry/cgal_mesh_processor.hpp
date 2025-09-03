@@ -39,7 +39,7 @@
 #include <CGAL/AABB_face_graph_triangle_primitive.h>
 #endif
 
-namespace mako {
+namespace turbo_snail {
 namespace geometry {
 
 /**
@@ -321,4 +321,4 @@ bool is_cgal_available();
 CGALProcessingOptions get_recommended_options(size_t triangle_count);
 
 } // namespace geometry
-} // namespace mako
+} // namespace turbo_snail

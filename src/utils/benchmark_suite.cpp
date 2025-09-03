@@ -19,7 +19,7 @@
 #include <sys/sysinfo.h>
 #endif
 
-namespace mako {
+namespace turbo_snail {
 namespace utils {
 
 // PIMPL implementation
@@ -806,4 +806,4 @@ std::vector<BenchmarkTest> create_standard_suite() {
 } // namespace benchmark_tests
 
 } // namespace utils
-} // namespace mako
+} // namespace turbo_snail

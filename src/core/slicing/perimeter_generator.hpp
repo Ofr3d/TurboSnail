@@ -18,7 +18,7 @@
 #include <vector>
 #include <memory>
 
-namespace mako {
+namespace turbo_snail {
 namespace slicing {
 
 /**
@@ -255,4 +255,4 @@ std::vector<PerimeterPath> generate_simple_perimeters(const geometry::Polygons& 
 std::vector<geometry::PathSegment> perimeters_to_toolpath(const std::vector<PerimeterPath>& perimeters);
 
 } // namespace slicing
-} // namespace mako
+} // namespace turbo_snail

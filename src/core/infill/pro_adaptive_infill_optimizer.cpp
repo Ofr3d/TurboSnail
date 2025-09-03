@@ -21,7 +21,7 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-namespace mako {
+namespace turbo_snail {
 namespace infill {
 
 // Forward declarations for private data structures
@@ -1035,4 +1035,4 @@ void ProAdaptiveInfillOptimizer::identify_material_zones(
 }
 
 } // namespace infill
-} // namespace mako
+} // namespace turbo_snail

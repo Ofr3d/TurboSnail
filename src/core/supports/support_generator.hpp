@@ -24,7 +24,7 @@
 #include <memory>
 #include <functional>
 
-namespace mako {
+namespace turbo_snail {
 namespace supports {
 
 /**
@@ -349,4 +349,4 @@ bool mesh_requires_supports(const geometry::Mesh& mesh,
                            double overhang_threshold = 45.0);
 
 } // namespace supports
-} // namespace mako
+} // namespace turbo_snail

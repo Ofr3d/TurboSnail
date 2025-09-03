@@ -4,7 +4,7 @@
 #include <vector>
 #include <map>
 
-namespace mako::config {
+namespace turbo_snail::config {
 
 // Nozzle specifications
 struct NozzleSpec {
@@ -208,4 +208,4 @@ private:
     static std::string get_database_path(const std::string& component_type);
 };
 
-} // namespace mako::config
+} // namespace turbo_snail::config
