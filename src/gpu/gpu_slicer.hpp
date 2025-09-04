@@ -9,7 +9,7 @@
 #pragma once
 
 #include "../core/geometry/geometry_types.hpp"
-#include "../core/slicing/real_slicer.hpp"
+// Note: real_slicer.hpp removed during cleanup
 #include <vector>
 #include <memory>
 #include <chrono>

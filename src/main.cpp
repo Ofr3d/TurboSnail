@@ -1,223 +1,404 @@
+/**
+ * @file main.cpp
+ * @brief Main entry point for MakoSlicer command-line interface
+ */
+
 #include <iostream>
 #include <string>
 #include <vector>
-#include "core/turbo_snail_slicer.hpp"
+#include <filesystem>
+#include <chrono>
+
+// Core includes
 #include "utils/logging.hpp"
+#include "io/multi_format_loader.hpp"
+#include "core/slicing/mesh_plane_intersection.hpp"
+#include "core/config/print_config.hpp"
+#include "core/config/quality_preset.hpp"
+#include "core/config/material_profile.hpp"
+#include "core/config/printer_profile.hpp"
+#include "output/gcode_generator.hpp"
+#include "core/ai/orientation_optimizer.hpp"
 
 using namespace turbo_snail;
 
-void print_usage() {
-    std::cout << "Turbo Snail Intelligent Production Slicer v1.0.0\n";
-    std::cout << "Usage: turbo-snail [options] input_file\n\n";
-    std::cout << "Options:\n";
-    std::cout << "  -o, --output <file>     Output G-code file\n";
-    std::cout << "  -p, --profile <file>    Printer profile\n";
-    std::cout << "  --ai-optimize          Enable AI optimization\n";
-    std::cout << "  -l, --layer-height <h> Layer height in mm\n";
-    std::cout << "  --validate-only        Validate parameters without slicing\n";
-    std::cout << "  -v, --verbose          Verbose output\n";
-    std::cout << "  -h, --help             Show this help\n";
-    std::cout << "\nSupported formats: STL, 3MF, OBJ\n";
-}
-
-struct CommandLineParameters {
+struct SlicerSettings {
     std::string input_file;
     std::string output_file;
-    std::string printer_profile;
-    double layer_height = 0.2;
-    bool ai_optimize = false;
+    
+    // Profile-based settings
+    std::string quality_preset = "PLA Standard - Standard";
+    std::string material_profile = "";
+    std::string printer_profile = "";
+    
+    // Manual override settings (0 = use profile defaults)
+    double layer_height = 0.0;
+    double nozzle_diameter = 0.0;
+    double infill_density = 0.0;
+    int infill_pattern = -1;
+    double print_speed = 0.0;
+    double first_layer_height = 0.0;
+    
+    // Control flags
     bool verbose = false;
-    bool validate_only = false;
+    bool gpu_acceleration = false;
+    bool list_profiles = false;
+    bool list_materials = false;
+    bool list_printers = false;
+    bool auto_recommend = false;
 };
 
-bool parse_arguments(int argc, char* argv[], CommandLineParameters& params) {
+void print_usage(const std::string& program_name) {
+    std::cout << "MakoSlicer v1.0.0 - Production-Grade Slicer for Makers\n\n";
+    std::cout << "Usage: " << program_name << " [OPTIONS] INPUT_FILE\n\n";
+    std::cout << "Arguments:\n";
+    std::cout << "  INPUT_FILE                   3D model file (STL, OBJ, 3MF, STEP, PLY)\n\n";
+    std::cout << "Profile Options:\n";
+    std::cout << "  -p, --preset NAME            Quality preset (default: 'PLA Standard - Standard')\n";
+    std::cout << "  -m, --material NAME          Material profile override\n";
+    std::cout << "  -P, --printer NAME           Printer profile override\n";
+    std::cout << "      --list-presets           List all available quality presets\n";
+    std::cout << "      --list-materials         List all available materials\n";
+    std::cout << "      --list-printers          List all available printers\n";
+    std::cout << "      --recommend              Auto-recommend optimal preset\n\n";
+    std::cout << "Manual Override Options:\n";
+    std::cout << "  -o, --output FILE            Output G-code file (default: INPUT_FILE.gcode)\n";
+    std::cout << "  -l, --layer-height HEIGHT    Layer height in mm (overrides preset)\n";
+    std::cout << "  -n, --nozzle DIAMETER        Nozzle diameter in mm (overrides preset)\n";
+    std::cout << "  -i, --infill DENSITY         Infill density 0.0-1.0 (overrides preset)\n";
+    std::cout << "  -s, --speed SPEED            Print speed in mm/s (overrides preset)\n";
+    std::cout << "  -f, --first-layer HEIGHT     First layer height in mm (overrides preset)\n\n";
+    std::cout << "Advanced Options:\n";
+    std::cout << "      --gpu                    Enable GPU acceleration\n";
+    std::cout << "  -v, --verbose                Enable verbose logging\n";
+    std::cout << "  -h, --help                   Show this help message\n\n";
+    std::cout << "Examples:\n";
+    std::cout << "  " << program_name << " model.stl\n";
+    std::cout << "  " << program_name << " --preset \"PLA Standard - Fine\" model.stl\n";
+    std::cout << "  " << program_name << " --material \"PETG Standard\" --printer \"Prusa i3\" model.stl\n";
+    std::cout << "  " << program_name << " --recommend --verbose complex_model.3mf\n";
+    std::cout << "  " << program_name << " --list-presets\n\n";
+}
+
+SlicerSettings parse_arguments(int argc, char* argv[]) {
+    SlicerSettings settings;
+    
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
         
         if (arg == "-h" || arg == "--help") {
-            print_usage();
-            return false;
-        }
-        else if (arg == "-v" || arg == "--verbose") {
-            params.verbose = true;
-        }
-        else if (arg == "--ai-optimize") {
-            params.ai_optimize = true;
-        }
-        else if (arg == "--validate-only") {
-            params.validate_only = true;
-        }
-        else if (arg == "-o" || arg == "--output") {
-            if (i + 1 < argc) {
-                params.output_file = argv[++i];
-            } else {
-                std::cerr << "Error: " << arg << " requires a filename\n";
-                return false;
-            }
-        }
-        else if (arg == "-p" || arg == "--profile") {
-            if (i + 1 < argc) {
-                params.printer_profile = argv[++i];
-            } else {
-                std::cerr << "Error: " << arg << " requires a profile file\n";
-                return false;
-            }
-        }
-        else if (arg == "-l" || arg == "--layer-height") {
-            if (i + 1 < argc) {
-                try {
-                    params.layer_height = std::stod(argv[++i]);
-                    if (params.layer_height <= 0) {
-                        std::cerr << "Error: Layer height must be positive\n";
-                        return false;
-                    }
-                } catch (...) {
-                    std::cerr << "Error: Invalid layer height value\n";
-                    return false;
-                }
-            } else {
-                std::cerr << "Error: " << arg << " requires a value\n";
-                return false;
-            }
-        }
-        else if (arg.front() == '-') {
-            std::cerr << "Error: Unknown option " << arg << "\n";
-            return false;
-        }
-        else {
-            if (params.input_file.empty()) {
-                params.input_file = arg;
-            } else {
-                std::cerr << "Error: Multiple input files specified\n";
-                return false;
-            }
-        }
-    }
-    
-    if (params.input_file.empty()) {
-        std::cerr << "Error: No input file specified\n";
-        print_usage();
-        return false;
-    }
-    
-    // Set default output file if not specified
-    if (params.output_file.empty()) {
-        size_t dot_pos = params.input_file.find_last_of('.');
-        if (dot_pos != std::string::npos) {
-            params.output_file = params.input_file.substr(0, dot_pos) + ".gcode";
+            print_usage(argv[0]);
+            exit(0);
+        } else if (arg == "-v" || arg == "--verbose") {
+            settings.verbose = true;
+        } else if (arg == "--gpu") {
+            settings.gpu_acceleration = true;
+        } else if (arg == "--list-presets") {
+            settings.list_profiles = true;
+        } else if (arg == "--list-materials") {
+            settings.list_materials = true;
+        } else if (arg == "--list-printers") {
+            settings.list_printers = true;
+        } else if (arg == "--recommend") {
+            settings.auto_recommend = true;
+        } else if ((arg == "-p" || arg == "--preset") && i + 1 < argc) {
+            settings.quality_preset = argv[++i];
+        } else if ((arg == "-m" || arg == "--material") && i + 1 < argc) {
+            settings.material_profile = argv[++i];
+        } else if ((arg == "-P" || arg == "--printer") && i + 1 < argc) {
+            settings.printer_profile = argv[++i];
+        } else if ((arg == "-o" || arg == "--output") && i + 1 < argc) {
+            settings.output_file = argv[++i];
+        } else if ((arg == "-l" || arg == "--layer-height") && i + 1 < argc) {
+            settings.layer_height = std::stod(argv[++i]);
+        } else if ((arg == "-n" || arg == "--nozzle") && i + 1 < argc) {
+            settings.nozzle_diameter = std::stod(argv[++i]);
+        } else if ((arg == "-i" || arg == "--infill") && i + 1 < argc) {
+            settings.infill_density = std::stod(argv[++i]);
+        } else if ((arg == "-s" || arg == "--speed") && i + 1 < argc) {
+            settings.print_speed = std::stod(argv[++i]);
+        } else if ((arg == "-f" || arg == "--first-layer") && i + 1 < argc) {
+            settings.first_layer_height = std::stod(argv[++i]);
+        } else if (arg[0] != '-') {
+            // Input file
+            settings.input_file = arg;
         } else {
-            params.output_file = params.input_file + ".gcode";
+            std::cerr << "Unknown option: " << arg << std::endl;
+            exit(1);
         }
     }
     
-    return true;
-}
-
-// Optional progress callback for real-time updates
-void show_progress(const std::string& stage, double progress, const std::string& message) {
-    int percentage = static_cast<int>(progress * 100);
-    std::cout << "[" << percentage << "%] " << stage << ": " << message << std::endl;
+    // Handle profile listing commands
+    if (settings.list_profiles || settings.list_materials || settings.list_printers) {
+        return settings; // Will be handled in main()
+    }
+    
+    if (settings.input_file.empty() && !settings.auto_recommend) {
+        std::cerr << "Error: No input file specified" << std::endl;
+        print_usage(argv[0]);
+        exit(1);
+    }
+    
+    // Generate output filename if not specified
+    if (settings.output_file.empty()) {
+        std::filesystem::path input_path(settings.input_file);
+        settings.output_file = input_path.stem().string() + ".gcode";
+    }
+    
+    return settings;
 }
 
 int main(int argc, char* argv[]) {
-    CommandLineParameters cmd_params;
-    
-    if (!parse_arguments(argc, argv, cmd_params)) {
-        return 1;
-    }
-    
-    // Create MakoSlicer instance
-    MakoSlicer slicer;
-    
-    // Configure slicer based on command line options
-    slicer.set_verbose(cmd_params.verbose);
-    slicer.enable_ai_optimization(cmd_params.ai_optimize);
-    
-    // Show version info in verbose mode
-    if (cmd_params.verbose) {
-        std::cout << slicer.get_version_info() << std::endl;
-    }
-    
-    // Validation-only mode
-    if (cmd_params.validate_only) {
-        std::cout << "🔍 Validating file: " << cmd_params.input_file << std::endl;
+    try {
+        // Parse command line arguments
+        auto settings = parse_arguments(argc, argv);
         
-        auto result = slicer.validate_file(cmd_params.input_file);
+        // Initialize logging
+        auto& logger = utils::Logger::instance();
+        if (settings.verbose) {
+            logger.set_level(utils::LogLevel::DEBUG);
+            logger.debug("Verbose logging enabled");
+        }
         
-        if (result.success) {
-            std::cout << "✅ File validation successful!" << std::endl;
-            std::cout << "   Format: " << format_to_string(result.input_format) << std::endl;
-            std::cout << "   Triangles: " << result.triangle_count << std::endl;
-            if (!result.model_name.empty()) {
-                std::cout << "   Model: " << result.model_name << std::endl;
+        // Handle profile listing commands
+        if (settings.list_profiles) {
+            std::cout << "📋 Available Quality Presets:\n\n";
+            auto categorized = config::QualityPresetManager::get_categorized_presets();
+            for (const auto& [category, presets] : categorized) {
+                std::cout << "  " << category << ":\n";
+                for (const auto& preset_name : presets) {
+                    auto preset = config::QualityPresetManager::get_quality_preset(preset_name);
+                    std::cout << "    • " << preset_name << "\n";
+                    std::cout << "      " << preset.description << "\n";
+                    std::cout << "      Layer: " << preset.layer_height << "mm, Speed: " << preset.print_speed << "mm/s\n\n";
+                }
             }
             return 0;
-        } else {
-            std::cout << "❌ Validation failed: " << result.error_message << std::endl;
+        }
+        
+        if (settings.list_materials) {
+            std::cout << "🧪 Available Materials:\n\n";
+            auto materials = config::MaterialProfileManager::load_material_database();
+            std::string current_type = "";
+            for (const auto& material : materials) {
+                if (material.material_type != current_type) {
+                    current_type = material.material_type;
+                    std::cout << "  " << current_type << ":\n";
+                }
+                std::cout << "    • " << material.name << " (" << material.manufacturer << ")\n";
+                std::cout << "      Temp: " << material.thermal.nozzle_temperature << "°C / " 
+                         << material.thermal.bed_temperature << "°C\n";
+            }
+            return 0;
+        }
+        
+        if (settings.list_printers) {
+            std::cout << "🖨️  Available Printers:\n\n";
+            auto printers = config::PrinterProfileManager::load_printer_database();
+            for (const auto& printer : printers) {
+                std::cout << "  • " << printer.name << " (" << printer.manufacturer << ")\n";
+                std::cout << "    Build Volume: " << printer.build_volume_x << " x " 
+                         << printer.build_volume_y << " x " << printer.build_volume_z << " mm\n";
+                std::cout << "    Firmware: " << printer.firmware_type << "\n\n";
+            }
+            return 0;
+        }
+        
+        logger.info("🚀 MakoSlicer v1.0.0 - Production-Grade Slicer for Makers");
+        logger.info("📁 Input file: " + settings.input_file);
+        logger.info("📄 Output file: " + settings.output_file);
+        
+        // Apply quality preset and resolve final settings
+        config::QualityPreset active_preset = config::QualityPresetManager::get_quality_preset(settings.quality_preset);
+        logger.info("⚙️  Using quality preset: " + active_preset.name);
+        
+        // Apply manual overrides if specified
+        if (settings.layer_height > 0) {
+            active_preset.layer_height = settings.layer_height;
+            logger.info("🔧 Override: Layer height = " + std::to_string(settings.layer_height) + "mm");
+        }
+        if (settings.infill_density > 0) {
+            active_preset.infill_density = settings.infill_density;
+            logger.info("🔧 Override: Infill density = " + std::to_string(settings.infill_density * 100) + "%");
+        }
+        if (settings.print_speed > 0) {
+            active_preset.print_speed = settings.print_speed;
+            logger.info("🔧 Override: Print speed = " + std::to_string(settings.print_speed) + "mm/s");
+        }
+        if (settings.first_layer_height > 0) {
+            active_preset.first_layer_height = settings.first_layer_height;
+            logger.info("🔧 Override: First layer height = " + std::to_string(settings.first_layer_height) + "mm");
+        }
+        
+        auto start_time = std::chrono::high_resolution_clock::now();
+        
+        // Load 3D model
+        logger.info("📥 Loading 3D model...");
+        io::MultiFormatLoader loader;
+        io::LoadingParameters load_params;
+        load_params.repair_mesh = true;
+        load_params.validate_normals = true;
+        load_params.scale_to_mm = true;
+        
+        auto loaded_model = loader.load_model(settings.input_file, load_params);
+        
+        if (!loaded_model.is_valid()) {
+            logger.error("❌ Failed to load model: " + loaded_model.stats.errors.front());
             return 1;
         }
-    }
-    
-    // Full slicing mode
-    std::cout << "🚀 Starting MakoSlicer..." << std::endl;
-    
-    // Convert command line parameters to slicing parameters
-    SlicingParameters slice_params;
-    slice_params.layer_height = cmd_params.layer_height;
-    slice_params.output_file = cmd_params.output_file;
-    slice_params.ai_optimize = cmd_params.ai_optimize;
-    slice_params.verbose_output = cmd_params.verbose;
-    slice_params.printer_profile = cmd_params.printer_profile;
-    
-    // Set default output file if not specified
-    if (slice_params.output_file.empty()) {
-        std::string input_without_ext = cmd_params.input_file;
-        size_t dot_pos = input_without_ext.find_last_of('.');
-        if (dot_pos != std::string::npos) {
-            input_without_ext = input_without_ext.substr(0, dot_pos);
-        }
-        slice_params.output_file = input_without_ext + ".gcode";
-    }
-    
-    // Show progress callback in non-verbose mode
-    ProgressCallback progress_cb = nullptr;
-    if (!cmd_params.verbose) {
-        progress_cb = show_progress;
-    }
-    
-    // Perform slicing
-    auto result = slicer.slice_file(cmd_params.input_file, slice_params, progress_cb);
-    
-    // Report results
-    if (result.success) {
-        std::cout << "✅ Slicing completed successfully!" << std::endl;
-        std::cout << std::endl;
-        std::cout << "📊 Results:" << std::endl;
-        std::cout << "   Input format: " << format_to_string(result.input_format) << std::endl;
-        std::cout << "   Triangles processed: " << result.triangle_count << std::endl;
-        std::cout << "   Layers generated: " << result.layer_count << std::endl;
-        std::cout << "   Total height: " << std::to_string(result.total_height) << "mm" << std::endl;
-        std::cout << "   Estimated print time: " << std::to_string(result.estimated_print_time) << " minutes" << std::endl;
-        std::cout << "   Filament used: " << std::to_string(result.filament_used) << " meters" << std::endl;
-        std::cout << "   Output file: " << result.gcode_file << std::endl;
-        std::cout << "   G-code lines: " << result.gcode_lines << std::endl;
         
-        if (!result.model_name.empty()) {
-            std::cout << "   Model name: " << result.model_name << std::endl;
+        logger.info("✅ Model loaded successfully");
+        logger.info("📊 Triangles: " + std::to_string(loaded_model.stats.triangles_loaded));
+        logger.info("📐 Dimensions: " + 
+                   std::to_string(loaded_model.stats.model_size.x) + " x " +
+                   std::to_string(loaded_model.stats.model_size.y) + " x " +
+                   std::to_string(loaded_model.stats.model_size.z) + " mm");
+        
+        // Apply AI-based orientation optimization
+        if (settings.verbose) {
+            logger.info("🧠 Analyzing model orientation...");
+            ai::OrientationParams orient_params;
+            orient_params.speed_priority = 0.4;
+            orient_params.quality_priority = 0.4; 
+            orient_params.material_priority = 0.2;
+            
+            auto optimal_orientation = ai::OrientationOptimizer::find_optimal_orientation(loaded_model.mesh, orient_params);
+            
+            logger.info("🎯 Orientation score: " + std::to_string(optimal_orientation.printability_score));
+            logger.info("💡 Support volume estimate: " + std::to_string(optimal_orientation.support_volume) + " mm³");
         }
         
-        std::cout << std::endl;
-        std::cout << "🎯 Quality:" << std::endl;
-        std::cout << "   Manifold mesh: " << (result.mesh_is_manifold ? "Yes" : "No") << std::endl;
-        std::cout << "   Watertight: " << (result.mesh_is_watertight ? "Yes" : "No") << std::endl;
+        // Calculate layer heights
+        auto bbox = loaded_model.mesh.get_bounding_box();
+        double model_height = bbox.max_point.z - bbox.min_point.z;
         
-        if (result.mesh_issues_fixed > 0) {
-            std::cout << "   Issues fixed: " << result.mesh_issues_fixed << std::endl;
+        std::vector<double> layer_heights;
+        double current_z = bbox.min_point.z + settings.first_layer_height;
+        layer_heights.push_back(current_z);
+        
+        while (current_z < bbox.max_point.z) {
+            current_z += settings.layer_height;
+            if (current_z <= bbox.max_point.z) {
+                layer_heights.push_back(current_z);
+            }
         }
+        
+        logger.info("🔪 Slicing into " + std::to_string(layer_heights.size()) + " layers");
+        
+        // Slice the mesh
+        logger.info("⚡ Slicing mesh...");
+        
+        geometry::MeshPlaneIntersector intersector;
+        geometry::IntersectionParameters slice_params;
+        slice_params.use_spatial_acceleration = true;
+        slice_params.parallel_processing = settings.gpu_acceleration;
+        slice_params.tolerance = 1e-6;
+        slice_params.merge_collinear = true;
+        slice_params.fix_intersection_gaps = true;
+        
+        auto slice_results = geometry::slice_mesh_at_heights(loaded_model.mesh, layer_heights);
+        
+        logger.info("✅ Slicing complete");
+        
+        // Count total contours and segments
+        size_t total_contours = 0;
+        for (const auto& layer_contours : slice_results) {
+            total_contours += layer_contours.size();
+        }
+        logger.info("📏 Generated " + std::to_string(total_contours) + " contours");
+        
+        // Generate G-code
+        logger.info("📝 Generating G-code...");
+        
+        output::GCodeGenerator gcode_gen;
+        output::GCodeSettings gcode_settings;
+        
+        // Apply preset settings to G-code generation
+        gcode_settings.layer_height = active_preset.layer_height;
+        gcode_settings.first_layer_height = active_preset.first_layer_height;
+        gcode_settings.nozzle_diameter = settings.nozzle_diameter > 0 ? settings.nozzle_diameter : 0.4;
+        gcode_settings.infill_density = active_preset.infill_density;
+        gcode_settings.print_speed = active_preset.print_speed;
+        gcode_settings.first_layer_speed = active_preset.first_layer_speed;
+        gcode_settings.travel_speed = active_preset.travel_speed;
+        gcode_settings.infill_speed = active_preset.infill_speed;
+        gcode_settings.perimeter_speed = active_preset.perimeter_speed;
+        
+        // Apply temperature overrides if specified in preset
+        if (active_preset.nozzle_temperature_override > 0) {
+            gcode_settings.nozzle_temperature = active_preset.nozzle_temperature_override;
+        }
+        if (active_preset.bed_temperature_override > 0) {
+            gcode_settings.bed_temperature = active_preset.bed_temperature_override;
+        }
+        
+        gcode_settings.perimeter_count = active_preset.perimeter_count;
+        gcode_settings.line_width = gcode_settings.nozzle_diameter;
+        gcode_settings.extrusion_multiplier = 1.0;
+        gcode_settings.retraction_distance = 1.0;
+        gcode_settings.retraction_speed = 35.0;
+        
+        // Support settings from preset
+        gcode_settings.generate_supports = active_preset.generate_supports;
+        gcode_settings.support_density = active_preset.support_density;
+        gcode_settings.support_overhang_threshold = active_preset.support_overhang_threshold;
+        
+        // Log final settings
+        if (settings.verbose) {
+            logger.debug("📊 Final Settings:");
+            logger.debug("   Layer height: " + std::to_string(gcode_settings.layer_height) + "mm");
+            logger.debug("   Print speed: " + std::to_string(gcode_settings.print_speed) + "mm/s");
+            logger.debug("   Infill density: " + std::to_string(gcode_settings.infill_density * 100) + "%");
+            logger.debug("   Perimeters: " + std::to_string(gcode_settings.perimeter_count));
+            logger.debug("   Nozzle temp: " + std::to_string(gcode_settings.nozzle_temperature) + "°C");
+            logger.debug("   Bed temp: " + std::to_string(gcode_settings.bed_temperature) + "°C");
+        }
+        
+        auto gcode_result = gcode_gen.generate_gcode(slice_results, layer_heights, gcode_settings);
+        
+        if (!gcode_result.success) {
+            logger.error("❌ G-code generation failed: " + gcode_result.error_message);
+            return 1;
+        }
+        
+        // Write G-code file
+        logger.info("💾 Writing G-code file...");
+        std::ofstream gcode_file(settings.output_file);
+        if (!gcode_file.is_open()) {
+            logger.error("❌ Failed to create output file: " + settings.output_file);
+            return 1;
+        }
+        
+        gcode_file << gcode_result.gcode;
+        gcode_file.close();
+        
+        // Calculate timing
+        auto end_time = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration<double>(end_time - start_time);
+        
+        // Print summary
+        logger.info("✅ Slicing completed successfully!");
+        logger.info("📊 G-code Statistics:");
+        logger.info("   Lines: " + std::to_string(gcode_result.total_lines));
+        logger.info("   Layers: " + std::to_string(layer_heights.size()));
+        logger.info("   Print time estimate: " + 
+                   std::to_string(static_cast<int>(gcode_result.estimated_print_time / 60)) + 
+                   " minutes");
+        logger.info("   Filament used: " + 
+                   std::to_string(static_cast<int>(gcode_result.filament_used)) + " mm");
+        logger.info("⏱️  Total slicing time: " + 
+                   std::to_string(duration.count()) + " seconds");
+        logger.info("📄 Output saved to: " + settings.output_file);
         
         return 0;
-    } else {
-        std::cout << "❌ Slicing failed: " << result.error_message << std::endl;
+        
+    } catch (const std::exception& e) {
+        auto& logger = utils::Logger::instance();
+        logger.error("💥 Fatal error: " + std::string(e.what()));
+        return 1;
+    } catch (...) {
+        auto& logger = utils::Logger::instance();
+        logger.error("💥 Unknown fatal error occurred");
         return 1;
     }
 }

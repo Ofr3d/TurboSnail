@@ -3,7 +3,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include "../supports/support_generator.hpp"
+// Note: support_generator.hpp removed during cleanup - placeholder comment
 #include "printer_profile.hpp"
 #include "material_profile.hpp"
 
@@ -116,7 +116,7 @@ struct PrintConfig {
     // Advanced support settings
     bool enable_support_generation = false;
     double support_overhang_angle = 45.0;
-    turbo_snail::supports::SupportType support_type = turbo_snail::supports::SupportType::TREE;
+    std::string support_type = "tree"; // Simplified support type (was supports::SupportType)
     bool enable_support_interface = true;
     
     // PRO-TIER: Enhanced support optimization

@@ -10,6 +10,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Use default runtime linkage to match ImGui
+# Removed explicit runtime library setting to avoid conflicts
+
 # Set default build type
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
@@ -41,6 +44,13 @@ else()
     message(STATUS "Clipper2 not found: Using basic polygon operations")
 endif()
 
+# Use vcpkg toolchain
+set(CMAKE_TOOLCHAIN_FILE ${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake CACHE STRING "Vcpkg toolchain file")
+
+# Find Dear ImGui (using proper vcpkg integration)
+find_package(imgui CONFIG REQUIRED)
+message(STATUS "Found Dear ImGui: Modern styled GUI available")
+
 # Build utilities
 add_library(turbo_snail_utils
     src/utils/logging.cpp
@@ -69,7 +79,7 @@ add_library(turbo_snail_algorithms
 
 # Build basic slicing system (minimal dependencies)
 add_library(turbo_snail_slicing
-    src/core/geometry/mesh_plane_intersection.cpp
+    src/core/slicing/mesh_plane_intersection.cpp
 )
 
 # Build performance systems
@@ -87,16 +97,17 @@ add_library(turbo_snail_config
     src/core/config/material_profile.cpp
     src/core/config/print_config.cpp
     src/core/config/printer_profile.cpp
+    src/core/config/quality_preset.cpp
 )
 
-# Test STL loading specifically
-add_executable(test-stl-loader
-    tests/test_stl_loader.cpp
+# Build output system (G-code generation)
+add_library(turbo_snail_output
+    src/output/gcode_generator.cpp
 )
 
-# Main slicer executable
+# Main command-line executable
 add_executable(turbo-snail
-    src/main_simple.cpp
+    src/main.cpp
 )
 
 # Link libraries  
@@ -107,8 +118,19 @@ target_link_libraries(turbo_snail_slicing turbo_snail_geometry turbo_snail_utils
 target_link_libraries(turbo_snail_performance turbo_snail_geometry turbo_snail_utils Threads::Threads)
 target_link_libraries(turbo_snail_gpu turbo_snail_geometry turbo_snail_utils turbo_snail_slicing Threads::Threads)
 target_link_libraries(turbo_snail_config turbo_snail_utils)
-target_link_libraries(test-stl-loader turbo_snail_io turbo_snail_config)
-target_link_libraries(turbo-snail turbo_snail_slicing turbo_snail_io turbo_snail_config turbo_snail_algorithms turbo_snail_performance turbo_snail_gpu)
+target_link_libraries(turbo_snail_output turbo_snail_geometry turbo_snail_algorithms turbo_snail_utils)
+
+# Link main executable with all required libraries
+target_link_libraries(turbo-snail
+    turbo_snail_utils
+    turbo_snail_geometry
+    turbo_snail_io
+    turbo_snail_algorithms
+    turbo_snail_slicing
+    turbo_snail_config
+    turbo_snail_output
+    Threads::Threads
+)
 
 # Link Clipper2 if available
 if(clipper2_FOUND)
@@ -124,124 +146,34 @@ target_include_directories(turbo_snail_slicing PUBLIC src)
 target_include_directories(turbo_snail_performance PUBLIC src)
 target_include_directories(turbo_snail_gpu PUBLIC src)
 target_include_directories(turbo_snail_config PUBLIC src)
-target_include_directories(test-stl-loader PRIVATE src)
+target_include_directories(turbo_snail_output PUBLIC src)
 target_include_directories(turbo-snail PRIVATE src)
 
 # Add tests subdirectory
 add_subdirectory(tests)
 
-# Optional GUI build
-option(TURBO_SNAIL_BUILD_GUI "Build Turbo Snail GUI application" OFF)
-
-if(TURBO_SNAIL_BUILD_GUI)
-    # Find GUI dependencies
-    find_package(glfw3 CONFIG QUIET)
-    find_package(imgui CONFIG QUIET)
-    find_package(OpenGL REQUIRED)
-    
-    if(glfw3_FOUND AND imgui_FOUND)
-        message(STATUS "Building Turbo Snail GUI with ImGui")
-        
-        # GUI library
-        add_library(turbo_snail_gui
-            src/gui/turbo_snail_gui.cpp
-        )
-        
-        target_include_directories(turbo_snail_gui PUBLIC src)
-        
-        target_link_libraries(turbo_snail_gui
-            PUBLIC
-                turbo_snail_utils
-                turbo_snail_io
-                turbo_snail_slicing
-                turbo_snail_algorithms
-                turbo_snail_gpu
-                glfw
-                imgui::imgui
-                OpenGL::GL
-        )
-        
-        # GUI executable
-        add_executable(turbo-snail-gui
-            src/turbo_snail_gui_main.cpp
-        )
-        
-        target_link_libraries(turbo-snail-gui
-            PRIVATE
-                turbo_snail_gui
-        )
-        
-    else()
-        message(WARNING "GUI dependencies not found. Install via vcpkg: vcpkg install glfw3 imgui[glfw-binding,opengl3-binding]")
-    endif()
-else()
-    message(STATUS "GUI build disabled. Use -DTURBO_SNAIL_BUILD_GUI=ON to enable")
-endif()
-
-# Always build console GUI (no external dependencies)
-add_library(turbo_snail_console_gui
-    src/gui/simple_console_gui.cpp
-)
-
-target_include_directories(turbo_snail_console_gui PUBLIC src)
-
-target_link_libraries(turbo_snail_console_gui
-    PUBLIC
-        turbo_snail_utils
-        turbo_snail_io
-        turbo_snail_slicing
-        turbo_snail_algorithms
-        turbo_snail_gpu
-)
-
-# Console GUI executable
-add_executable(turbo-snail-console-gui
-    src/turbo_snail_console_gui.cpp
-)
-
-target_link_libraries(turbo-snail-console-gui
-    PRIVATE
-        turbo_snail_console_gui
-)
-
-# Windows Launcher (Windows only)
+# Dear ImGui GUI application
 if(WIN32)
-    # Simple test launcher
-    add_executable(turbo-snail-launcher-simple
-        src/gui/simple_windows_launcher.cpp
+    message(STATUS "Building Dear ImGui modern styled GUI")
+    
+    # Dear ImGui GUI application
+    add_executable(turbo-snail-gui
+        WIN32
+        src/gui/imgui/orca_slicer_gui.cpp
     )
     
-    target_link_libraries(turbo-snail-launcher-simple
+    target_link_libraries(turbo-snail-gui
         PRIVATE
-            user32
-            kernel32
+            imgui::imgui
+            turbo_snail_utils
+            d3d11
+            dxgi
     )
     
-    set_target_properties(turbo-snail-launcher-simple PROPERTIES
+    # Set as Windows GUI application (not console)
+    set_target_properties(turbo-snail-gui PROPERTIES
         WIN32_EXECUTABLE TRUE
     )
-    
-    # Full launcher
-    add_executable(turbo-snail-launcher
-        src/gui/windows_launcher.cpp
-    )
-    
-    # Link Windows libraries
-    target_link_libraries(turbo-snail-launcher
-        PRIVATE
-            user32
-            kernel32
-            shell32
-            comctl32
-            comdlg32
-    )
-    
-    # Set as Windows application (not console)
-    set_target_properties(turbo-snail-launcher PROPERTIES
-        WIN32_EXECUTABLE TRUE
-    )
-    
-    message(STATUS "Windows launcher will be built as turbo-snail-launcher.exe")
 else()
-    message(STATUS "Windows launcher skipped on non-Windows platform")
+    message(STATUS "Dear ImGui GUI requires Windows platform")
 endif()
