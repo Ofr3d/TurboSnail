@@ -44,6 +44,32 @@ else()
     message(STATUS "Clipper2 not found: Using basic polygon operations")
 endif()
 
+# Find Boost.Geometry
+find_package(Boost QUIET COMPONENTS system filesystem)
+if(Boost_FOUND)
+    message(STATUS "Found Boost: Advanced geometry algorithms available")
+    add_definitions(-DHAVE_BOOST_GEOMETRY)
+else()
+    # Try header-only Boost
+    find_path(BOOST_INCLUDE_DIR boost/geometry.hpp)
+    if(BOOST_INCLUDE_DIR)
+        message(STATUS "Found Boost headers: Advanced geometry algorithms available")
+        add_definitions(-DHAVE_BOOST_GEOMETRY)
+        include_directories(${BOOST_INCLUDE_DIR})
+    else()
+        message(STATUS "Boost not found: Using basic geometry operations")
+    endif()
+endif()
+
+# Find Assimp 
+find_package(assimp CONFIG QUIET)
+if(assimp_FOUND)
+    message(STATUS "Found Assimp: Multi-format 3D loading available")
+    add_definitions(-DHAVE_ASSIMP)
+else()
+    message(STATUS "Assimp not found: Using basic format loaders")
+endif()
+
 # Use vcpkg toolchain
 set(CMAKE_TOOLCHAIN_FILE ${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake CACHE STRING "Vcpkg toolchain file")
 
@@ -132,9 +158,19 @@ target_link_libraries(turbo-snail
     Threads::Threads
 )
 
-# Link Clipper2 if available
+# Link advanced libraries if available
 if(clipper2_FOUND)
     target_link_libraries(turbo_snail_algorithms Clipper2::Clipper2)
+endif()
+
+if(Boost_FOUND)
+    target_link_libraries(turbo_snail_geometry ${Boost_LIBRARIES})
+    target_link_libraries(turbo_snail_algorithms ${Boost_LIBRARIES})
+    target_link_libraries(turbo_snail_performance ${Boost_LIBRARIES})
+endif()
+
+if(assimp_FOUND)
+    target_link_libraries(turbo_snail_io assimp::assimp)
 endif()
 
 # Include directories
@@ -151,6 +187,19 @@ target_include_directories(turbo-snail PRIVATE src)
 
 # Add tests subdirectory
 add_subdirectory(tests)
+
+# Clipper2 integration test
+add_executable(test-clipper2-integration
+    test_clipper2.cpp
+)
+
+target_link_libraries(test-clipper2-integration
+    turbo_snail_algorithms
+    turbo_snail_geometry
+    turbo_snail_utils
+)
+
+target_include_directories(test-clipper2-integration PRIVATE src)
 
 # Dear ImGui GUI application
 if(WIN32)

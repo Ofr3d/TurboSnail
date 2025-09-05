@@ -13,6 +13,12 @@
 #include <map>
 #include <cmath>
 
+#ifdef HAVE_ASSIMP
+#include <assimp/Importer.hpp>
+#include <assimp/scene.h>
+#include <assimp/postprocess.h>
+#endif
+
 #define _USE_MATH_DEFINES
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -313,6 +319,25 @@ LoadedModel MultiFormatLoader::load_obj(const std::string& filename, const Loadi
     LoadedModel model;
     model.detected_format = FileFormat::OBJ;
     
+#ifdef HAVE_ASSIMP
+    // Use Assimp for robust OBJ loading
+    Assimp::Importer importer;
+    const aiScene* scene = importer.ReadFile(filename, 
+        aiProcess_Triangulate | 
+        aiProcess_GenSmoothNormals | 
+        aiProcess_FixInfacingNormals |
+        aiProcess_RemoveRedundantMaterials |
+        aiProcess_OptimizeMeshes);
+    
+    if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
+        add_warning(model, "Assimp failed, falling back to basic OBJ parser: " + std::string(importer.GetErrorString()));
+    } else {
+        // Process Assimp scene
+        return load_from_assimp_scene(static_cast<const void*>(scene), filename, params);
+    }
+#endif
+    
+    // Fallback to basic OBJ parser
     std::ifstream file(filename);
     if (!file.is_open()) {
         add_error(model, "Could not open file: " + filename);
@@ -1180,6 +1205,51 @@ void MultiFormatLoader::create_step_demo_geometry(LoadedModel& model) {
     add_warning(model, "Features: base plate, cylindrical boss, mounting hole locations");
     add_warning(model, "" + std::to_string(vertices.size()) + " vertices, " + std::to_string(mesh.triangles.size()) + " triangles");
 }
+
+#ifdef HAVE_ASSIMP
+LoadedModel MultiFormatLoader::load_from_assimp_scene(const void* scene_ptr, 
+                                                     const std::string& filename,
+                                                     const LoadingParameters& params) {
+    LoadedModel model;
+    model.filename = filename;
+    
+    const aiScene* scene = static_cast<const aiScene*>(scene_ptr);
+    
+    for (unsigned int m = 0; m < scene->mNumMeshes; m++) {
+        const aiMesh* mesh = scene->mMeshes[m];
+        
+        // Process vertices and faces
+        for (unsigned int i = 0; i < mesh->mNumFaces; i++) {
+            const aiFace& face = mesh->mFaces[i];
+            
+            if (face.mNumIndices == 3) {
+                // Triangle
+                geometry::Point3D v1(
+                    mesh->mVertices[face.mIndices[0]].x,
+                    mesh->mVertices[face.mIndices[0]].y,
+                    mesh->mVertices[face.mIndices[0]].z
+                );
+                geometry::Point3D v2(
+                    mesh->mVertices[face.mIndices[1]].x,
+                    mesh->mVertices[face.mIndices[1]].y,
+                    mesh->mVertices[face.mIndices[1]].z
+                );
+                geometry::Point3D v3(
+                    mesh->mVertices[face.mIndices[2]].x,
+                    mesh->mVertices[face.mIndices[2]].y,
+                    mesh->mVertices[face.mIndices[2]].z
+                );
+                
+                geometry::Triangle triangle(v1, v2, v3);
+                model.mesh.triangles.push_back(triangle);
+            }
+        }
+    }
+    
+    add_warning(model, "Loaded with Assimp: " + std::to_string(model.mesh.triangles.size()) + " triangles");
+    return model;
+}
+#endif
 
 // Convenience functions
 geometry::Mesh load_mesh_simple(const std::string& filename) {

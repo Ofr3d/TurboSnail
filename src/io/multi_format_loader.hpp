@@ -236,6 +236,11 @@ private:
     LoadedModel parse_step_basic(const std::string& filename, const LoadingParameters& params);
     void create_step_demo_geometry(LoadedModel& model);
     
+#ifdef HAVE_ASSIMP
+    // Assimp integration method (implementation only, no forward declaration needed)
+    LoadedModel load_from_assimp_scene(const void* scene, const std::string& filename, const LoadingParameters& params);
+#endif
+    
     // Internal state
     bool verbose_logging_ = false;
     std::string last_error_;
