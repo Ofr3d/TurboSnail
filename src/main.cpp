@@ -273,11 +273,11 @@ int main(int argc, char* argv[]) {
         double model_height = bbox.max_point.z - bbox.min_point.z;
         
         std::vector<double> layer_heights;
-        double current_z = bbox.min_point.z + settings.first_layer_height;
+        double current_z = bbox.min_point.z + active_preset.first_layer_height;
         layer_heights.push_back(current_z);
         
         while (current_z < bbox.max_point.z) {
-            current_z += settings.layer_height;
+            current_z += active_preset.layer_height;
             if (current_z <= bbox.max_point.z) {
                 layer_heights.push_back(current_z);
             }

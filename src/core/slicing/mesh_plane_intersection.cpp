@@ -644,7 +644,26 @@ std::vector<Polygons> slice_mesh_at_heights(const Mesh& mesh,
         return std::vector<Polygons>(z_heights.size());
     }
     
-    // ULTRA-OPTIMIZATION 1: Smart triangle culling - pre-filter triangles
+    // SIMPLE PATH: For small models, use straightforward processing
+    if (mesh.triangles.size() < 1000) {
+        std::vector<Polygons> results(z_heights.size());
+        MeshPlaneIntersector simple_intersector;
+        
+        // Use minimal parameters to avoid memory allocation issues
+        IntersectionParameters simple_params;
+        simple_params.use_spatial_acceleration = false;
+        simple_params.parallel_processing = false;
+        simple_params.tolerance = 1e-6;
+        
+        for (size_t i = 0; i < z_heights.size(); ++i) {
+            auto result = simple_intersector.intersect_mesh(mesh, z_heights[i], simple_params);
+            results[i] = result.extracted_contours;
+        }
+        
+        return results;
+    }
+    
+    // ULTRA-OPTIMIZATION 1: Smart triangle culling - pre-filter triangles (for large models)
     double min_z = *std::min_element(z_heights.begin(), z_heights.end());
     double max_z = *std::max_element(z_heights.begin(), z_heights.end());
     

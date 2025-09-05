@@ -186,6 +186,17 @@ private:
         int layer_index
     );
     
+    // OpenCL processing methods
+    bool load_opencl_kernels();
+    std::vector<GPULayerResult> process_with_opencl(
+        const geometry::Mesh& mesh,
+        const std::vector<double>& layer_heights
+    );
+    std::vector<GPULayerResult> process_with_cpu_simulation(
+        const geometry::Mesh& mesh,
+        const std::vector<double>& layer_heights
+    );
+    
     // GPU processing simulation helpers
     void simulate_gpu_layer_processing(
         const geometry::Mesh& mesh,

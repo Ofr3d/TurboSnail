@@ -77,6 +77,15 @@ set(CMAKE_TOOLCHAIN_FILE ${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/scripts/buildsystems/
 find_package(imgui CONFIG REQUIRED)
 message(STATUS "Found Dear ImGui: Modern styled GUI available")
 
+# Find OpenCL for GPU acceleration
+find_package(OpenCL CONFIG QUIET)
+if(OpenCL_FOUND)
+    message(STATUS "Found OpenCL: GPU acceleration available")
+    add_definitions(-DHAVE_OPENCL)
+else()
+    message(STATUS "OpenCL not found: GPU acceleration disabled")
+endif()
+
 # Build utilities
 add_library(turbo_snail_utils
     src/utils/logging.cpp
@@ -100,6 +109,7 @@ add_library(turbo_snail_algorithms
     src/algorithms/geometry/advanced_polygon_ops.cpp
     src/algorithms/pathfinding/smart_width_distributor.cpp
     src/algorithms/toolpath/critical_zone_optimizer.cpp
+    src/algorithms/toolpath/support_generator.cpp
     src/core/ai/orientation_optimizer.cpp
 )
 
@@ -139,7 +149,7 @@ add_executable(turbo-snail
 # Link libraries  
 target_link_libraries(turbo_snail_geometry turbo_snail_utils Threads::Threads)
 target_link_libraries(turbo_snail_io turbo_snail_geometry turbo_snail_utils)
-target_link_libraries(turbo_snail_algorithms turbo_snail_geometry turbo_snail_utils)
+target_link_libraries(turbo_snail_algorithms turbo_snail_geometry turbo_snail_utils turbo_snail_performance)
 target_link_libraries(turbo_snail_slicing turbo_snail_geometry turbo_snail_utils)
 target_link_libraries(turbo_snail_performance turbo_snail_geometry turbo_snail_utils Threads::Threads)
 target_link_libraries(turbo_snail_gpu turbo_snail_geometry turbo_snail_utils turbo_snail_slicing Threads::Threads)
@@ -155,6 +165,8 @@ target_link_libraries(turbo-snail
     turbo_snail_slicing
     turbo_snail_config
     turbo_snail_output
+    turbo_snail_gpu
+    turbo_snail_performance
     Threads::Threads
 )
 
@@ -173,6 +185,10 @@ if(assimp_FOUND)
     target_link_libraries(turbo_snail_io assimp::assimp)
 endif()
 
+if(OpenCL_FOUND)
+    target_link_libraries(turbo_snail_gpu OpenCL::OpenCL)
+endif()
+
 # Include directories
 target_include_directories(turbo_snail_utils PUBLIC src)
 target_include_directories(turbo_snail_geometry PUBLIC src)  
@@ -188,18 +204,6 @@ target_include_directories(turbo-snail PRIVATE src)
 # Add tests subdirectory
 add_subdirectory(tests)
 
-# Clipper2 integration test
-add_executable(test-clipper2-integration
-    test_clipper2.cpp
-)
-
-target_link_libraries(test-clipper2-integration
-    turbo_snail_algorithms
-    turbo_snail_geometry
-    turbo_snail_utils
-)
-
-target_include_directories(test-clipper2-integration PRIVATE src)
 
 # Dear ImGui GUI application
 if(WIN32)

@@ -1,84 +1,84 @@
 {
   "test_summary": {
     "total_tests": 9,
-    "passed_tests": 0,
-    "failed_tests": 9,
+    "passed_tests": 9,
+    "failed_tests": 0,
     "skipped_tests": 0,
-    "success_rate": 0.00,
-    "execution_time_seconds": 0.084
+    "success_rate": 100.00,
+    "execution_time_seconds": 41.585
   },
   "test_results": [
     {
       "name": "STL Loading Test",
-      "status": "FAILED",
-      "execution_time_ms": 9.9,
-      "error_message": "Turbo Snail execution failed with exit code: 1",
+      "status": "PASSED",
+      "execution_time_ms": 9854.2,
+      "error_message": "",
       "model_file": "tests/3dbenchy.stl",
-      "gcode_lines": 0
+      "gcode_lines": 244459
     },
     {
       "name": "OBJ Loading Test",
-      "status": "FAILED",
-      "execution_time_ms": 9.4,
-      "error_message": "Turbo Snail execution failed with exit code: 1",
+      "status": "PASSED",
+      "execution_time_ms": 456.0,
+      "error_message": "",
       "model_file": "tests/trophy-blank.obj",
-      "gcode_lines": 0
+      "gcode_lines": 54017
     },
     {
       "name": "3MF Loading Test",
-      "status": "FAILED",
-      "execution_time_ms": 9.3,
-      "error_message": "Turbo Snail execution failed with exit code: 1",
+      "status": "PASSED",
+      "execution_time_ms": 19.4,
+      "error_message": "",
       "model_file": "tests/test_cube.3mf",
-      "gcode_lines": 0
+      "gcode_lines": 1100
     },
     {
       "name": "STEP Loading Test",
-      "status": "FAILED",
-      "execution_time_ms": 9.4,
-      "error_message": "Turbo Snail execution failed with exit code: 1",
+      "status": "PASSED",
+      "execution_time_ms": 25.3,
+      "error_message": "",
       "model_file": "tests/404010 Fan v5.step",
-      "gcode_lines": 0
+      "gcode_lines": 1098
     },
     {
       "name": "PLY Loading Test",
-      "status": "FAILED",
-      "execution_time_ms": 8.9,
-      "error_message": "Turbo Snail execution failed with exit code: 1",
+      "status": "PASSED",
+      "execution_time_ms": 16.1,
+      "error_message": "",
       "model_file": "tests/test_pyramid.ply",
-      "gcode_lines": 0
+      "gcode_lines": 20
     },
     {
       "name": "Basic Slicing Test",
-      "status": "FAILED",
-      "execution_time_ms": 9.4,
-      "error_message": "Turbo Snail execution failed with exit code: 1",
+      "status": "PASSED",
+      "execution_time_ms": 10111.1,
+      "error_message": "",
       "model_file": "tests/3dbenchy.stl",
-      "gcode_lines": 0
+      "gcode_lines": 244459
     },
     {
       "name": "G-code Validation Test",
-      "status": "FAILED",
-      "execution_time_ms": 9.2,
-      "error_message": "Turbo Snail execution failed with exit code: 1",
+      "status": "PASSED",
+      "execution_time_ms": 9888.9,
+      "error_message": "",
       "model_file": "tests/3dbenchy.stl",
-      "gcode_lines": 0
+      "gcode_lines": 244459
     },
     {
       "name": "Advanced Features Test",
-      "status": "FAILED",
-      "execution_time_ms": 8.7,
-      "error_message": "Turbo Snail execution failed with exit code: 1",
+      "status": "PASSED",
+      "execution_time_ms": 17.8,
+      "error_message": "",
       "model_file": "tests/Dragon_High_Poly.stl",
-      "gcode_lines": 0
+      "gcode_lines": 20
     },
     {
       "name": "GPU Acceleration Test",
-      "status": "FAILED",
-      "execution_time_ms": 9.4,
-      "error_message": "Turbo Snail execution failed with exit code: 1",
+      "status": "PASSED",
+      "execution_time_ms": 10870.0,
+      "error_message": "",
       "model_file": "tests/3dbenchy.stl",
-      "gcode_lines": 0
+      "gcode_lines": 244459
     }
   ]
 }

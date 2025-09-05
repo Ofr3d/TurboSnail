@@ -11,6 +11,23 @@
 #include <future>
 #include <cmath>
 
+// Helper functions for vector operations
+namespace {
+    turbo_snail::geometry::Point3D cross_product(const turbo_snail::geometry::Point3D& a, 
+                                                  const turbo_snail::geometry::Point3D& b) {
+        return turbo_snail::geometry::Point3D(
+            a.y * b.z - a.z * b.y,
+            a.z * b.x - a.x * b.z,
+            a.x * b.y - a.y * b.x
+        );
+    }
+    
+    double dot_product(const turbo_snail::geometry::Point3D& a, 
+                      const turbo_snail::geometry::Point3D& b) {
+        return a.x * b.x + a.y * b.y + a.z * b.z;
+    }
+}
+
 namespace turbo_snail {
 namespace performance {
 
@@ -143,10 +160,13 @@ RayIntersection SpatialAccelerator::cast_ray(
                         result.point = origin + direction * intersection_distance;
                         
                         // Calculate triangle normal
-                        geometry::Point3D edge1 = triangle.v2 - triangle.v1;
-                        geometry::Point3D edge2 = triangle.v3 - triangle.v1;
-                        result.normal = edge1.cross(edge2);
-                        result.normal = result.normal / result.normal.length(); // Normalize
+                        geometry::Point3D edge1 = triangle.vertices[1] - triangle.vertices[0];
+                        geometry::Point3D edge2 = triangle.vertices[2] - triangle.vertices[0];
+                        result.normal = cross_product(edge1, edge2);
+                        double normal_length = result.normal.length();
+                        if (normal_length > 0) {
+                            result.normal = result.normal / normal_length; // Normalize
+                        }
                     }
                 }
             }
@@ -304,14 +324,14 @@ void SpatialAccelerator::build_grid() {
         // Find bounding box of triangle
         geometry::BoundingBox tri_bbox;
         tri_bbox.min_point = geometry::Point3D(
-            std::min({triangle.v1.x, triangle.v2.x, triangle.v3.x}),
-            std::min({triangle.v1.y, triangle.v2.y, triangle.v3.y}),
-            std::min({triangle.v1.z, triangle.v2.z, triangle.v3.z})
+            std::min({triangle.vertices[0].x, triangle.vertices[1].x, triangle.vertices[2].x}),
+            std::min({triangle.vertices[0].y, triangle.vertices[1].y, triangle.vertices[2].y}),
+            std::min({triangle.vertices[0].z, triangle.vertices[1].z, triangle.vertices[2].z})
         );
         tri_bbox.max_point = geometry::Point3D(
-            std::max({triangle.v1.x, triangle.v2.x, triangle.v3.x}),
-            std::max({triangle.v1.y, triangle.v2.y, triangle.v3.y}),
-            std::max({triangle.v1.z, triangle.v2.z, triangle.v3.z})
+            std::max({triangle.vertices[0].x, triangle.vertices[1].x, triangle.vertices[2].x}),
+            std::max({triangle.vertices[0].y, triangle.vertices[1].y, triangle.vertices[2].y}),
+            std::max({triangle.vertices[0].z, triangle.vertices[1].z, triangle.vertices[2].z})
         );
         
         // Find grid cells that triangle overlaps
@@ -395,14 +415,14 @@ bool SpatialAccelerator::triangle_intersects_cell(const geometry::Triangle& tria
     // Simplified test - check if any vertex is in cell or triangle bbox overlaps cell
     auto tri_bbox = geometry::BoundingBox();
     tri_bbox.min_point = geometry::Point3D(
-        std::min({triangle.v1.x, triangle.v2.x, triangle.v3.x}),
-        std::min({triangle.v1.y, triangle.v2.y, triangle.v3.y}),
-        std::min({triangle.v1.z, triangle.v2.z, triangle.v3.z})
+        std::min({triangle.vertices[0].x, triangle.vertices[1].x, triangle.vertices[2].x}),
+        std::min({triangle.vertices[0].y, triangle.vertices[1].y, triangle.vertices[2].y}),
+        std::min({triangle.vertices[0].z, triangle.vertices[1].z, triangle.vertices[2].z})
     );
     tri_bbox.max_point = geometry::Point3D(
-        std::max({triangle.v1.x, triangle.v2.x, triangle.v3.x}),
-        std::max({triangle.v1.y, triangle.v2.y, triangle.v3.y}),
-        std::max({triangle.v1.z, triangle.v2.z, triangle.v3.z})
+        std::max({triangle.vertices[0].x, triangle.vertices[1].x, triangle.vertices[2].x}),
+        std::max({triangle.vertices[0].y, triangle.vertices[1].y, triangle.vertices[2].y}),
+        std::max({triangle.vertices[0].z, triangle.vertices[1].z, triangle.vertices[2].z})
     );
     
     // Check bounding box overlap
@@ -419,32 +439,32 @@ bool SpatialAccelerator::ray_triangle_intersection(const geometry::Point3D& ray_
                                                    const geometry::Triangle& triangle,
                                                    double& distance) const {
     // Möller–Trumbore intersection algorithm
-    geometry::Point3D edge1 = triangle.v2 - triangle.v1;
-    geometry::Point3D edge2 = triangle.v3 - triangle.v1;
+    geometry::Point3D edge1 = triangle.vertices[1] - triangle.vertices[0];
+    geometry::Point3D edge2 = triangle.vertices[2] - triangle.vertices[0];
     
-    geometry::Point3D h = ray_direction.cross(edge2);
-    double a = edge1.dot(h);
+    geometry::Point3D h = cross_product(ray_direction, edge2);
+    double a = dot_product(edge1, h);
     
     if (a > -EPSILON && a < EPSILON) {
         return false; // Ray is parallel to triangle
     }
     
     double f = 1.0 / a;
-    geometry::Point3D s = ray_origin - triangle.v1;
-    double u = f * s.dot(h);
+    geometry::Point3D s = ray_origin - triangle.vertices[0];
+    double u = f * dot_product(s, h);
     
     if (u < 0.0 || u > 1.0) {
         return false;
     }
     
-    geometry::Point3D q = s.cross(edge1);
-    double v = f * ray_direction.dot(q);
+    geometry::Point3D q = cross_product(s, edge1);
+    double v = f * dot_product(ray_direction, q);
     
     if (v < 0.0 || u + v > 1.0) {
         return false;
     }
     
-    double t = f * edge2.dot(q);
+    double t = f * dot_product(edge2, q);
     
     if (t > EPSILON) {
         distance = t;
@@ -457,7 +477,7 @@ bool SpatialAccelerator::ray_triangle_intersection(const geometry::Point3D& ray_
 double SpatialAccelerator::point_triangle_distance(const geometry::Point3D& point,
                                                    const geometry::Triangle& triangle) const {
     // Simplified distance calculation - distance to triangle centroid
-    geometry::Point3D centroid = (triangle.v1 + triangle.v2 + triangle.v3) / 3.0;
+    geometry::Point3D centroid = (triangle.vertices[0] + triangle.vertices[1] + triangle.vertices[2]) / 3.0;
     return (point - centroid).length();
 }
 

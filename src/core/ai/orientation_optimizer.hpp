@@ -13,6 +13,16 @@ namespace turbo_snail {
 namespace ai {
 
 /**
+ * @brief Printer type enumeration
+ */
+enum class PrinterType {
+    BED_SLINGER,    // Moving bed in Y axis (Ender 3, Prusa i3)
+    COREXY,         // Fixed bed, moving gantry (Voron, Hypercube)
+    DELTA,          // Delta kinematics (Kossel, Rostock)
+    CARTESIAN       // Basic XYZ movement
+};
+
+/**
  * @brief Orientation analysis parameters
  */
 struct OrientationParams {
@@ -25,13 +35,20 @@ struct OrientationParams {
     double overhang_angle_threshold = 45.0;  // Degrees
     double support_angle_threshold = 60.0;   // Degrees
     double min_feature_size = 0.1;           // mm
+    double bridge_length_threshold = 5.0;    // mm maximum unsupported bridge
     
     // Printer-specific settings
-    bool is_bed_slinger = false;             // Y-axis limitations
+    PrinterType printer_type = PrinterType::BED_SLINGER;
     bool has_enclosure = true;               // Warping considerations
     double build_volume_x = 200.0;           // mm
     double build_volume_y = 200.0;           // mm
     double build_volume_z = 200.0;           // mm
+    
+    // Advanced parameters
+    bool consider_visible_surfaces = true;   // Prioritize quality on visible faces
+    bool minimize_supports_on_visible = true; // Avoid supports touching visible surfaces
+    double layer_height = 0.2;              // mm for time estimates
+    double print_speed = 50.0;               // mm/s for time estimates
 };
 
 /**
@@ -62,6 +79,7 @@ struct GeometricFeatures {
  */
 struct OrientationCandidate {
     geometry::Matrix3x3 rotation_matrix;
+    geometry::Point3D rotation_angles;    // Degrees for debugging
     double total_score = 0.0;
     
     // Individual scores (0-1, higher is better)
@@ -69,13 +87,21 @@ struct OrientationCandidate {
     double quality_score = 0.0;      // Based on overhang minimization
     double material_score = 0.0;     // Based on support requirements
     double printability_score = 0.0; // Physics-based constraints
+    double stability_score = 0.0;    // Base adhesion and warping risk
     
     // Detailed metrics
     double z_height = 0.0;
     double overhang_area = 0.0;
     double support_volume = 0.0;
     double estimated_print_time = 0.0;  // hours
+    double base_contact_area = 0.0;     // mm² first layer adhesion
+    double unsupported_bridge_length = 0.0; // mm longest bridge
     bool fits_build_volume = true;
+    
+    // Risk factors
+    double warping_risk = 0.0;       // 0-1, thermal stress probability
+    double support_difficulty = 0.0; // 0-1, support removal complexity
+    double surface_quality_risk = 0.0; // 0-1, visible surface defect risk
 };
 
 /**
@@ -127,6 +153,15 @@ public:
 
 private:
     /**
+     * @brief Create orientation candidate from Euler angles
+     * @param angle_x Rotation around X axis (degrees)
+     * @param angle_y Rotation around Y axis (degrees) 
+     * @param angle_z Rotation around Z axis (degrees)
+     * @return Orientation candidate with rotation matrix
+     */
+    static OrientationCandidate create_candidate(double angle_x, double angle_y, double angle_z);
+    
+    /**
      * @brief Calculate support volume for given orientation
      * @param mesh Input mesh (transformed)
      * @param params Optimization parameters
@@ -145,6 +180,37 @@ private:
      */
     static double calculate_overhang_area(
         const geometry::Mesh& mesh,
+        const OrientationParams& params
+    );
+    
+    /**
+     * @brief Calculate base contact area for first layer adhesion
+     * @param mesh Input mesh (transformed)
+     * @return Base contact area in mm²
+     */
+    static double calculate_base_contact_area(const geometry::Mesh& mesh);
+    
+    /**
+     * @brief Calculate longest unsupported bridge length
+     * @param mesh Input mesh (transformed)
+     * @param params Optimization parameters
+     * @return Longest bridge length in mm
+     */
+    static double calculate_bridge_length(
+        const geometry::Mesh& mesh,
+        const OrientationParams& params
+    );
+    
+    /**
+     * @brief Estimate warping risk based on geometry and orientation
+     * @param features Geometric features
+     * @param candidate Orientation candidate
+     * @param params Optimization parameters
+     * @return Warping risk factor (0-1)
+     */
+    static double calculate_warping_risk(
+        const GeometricFeatures& features,
+        const OrientationCandidate& candidate,
         const OrientationParams& params
     );
     

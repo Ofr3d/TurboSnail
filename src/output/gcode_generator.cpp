@@ -6,6 +6,10 @@
 #include "gcode_generator.hpp"
 #include "utils/logging.hpp"
 
+#ifdef HAVE_CLIPPER2
+#include <clipper2/clipper.h>
+#endif
+
 // Advanced modules integration
 #include "../algorithms/pathfinding/smart_width_distributor.hpp"
 #include "../algorithms/toolpath/critical_zone_optimizer.hpp"
@@ -23,6 +27,22 @@
 
 namespace turbo_snail {
 namespace output {
+
+// Helper function for polygon area calculation (shoelace formula)
+double calculate_polygon_area(const geometry::Polygon& polygon) {
+    if (polygon.size() < 3) return 0.0;
+    
+    double area = 0.0;
+    size_t n = polygon.size();
+    
+    for (size_t i = 0; i < n; ++i) {
+        size_t j = (i + 1) % n;
+        area += (polygon[i].x * polygon[j].y);
+        area -= (polygon[j].x * polygon[i].y);
+    }
+    
+    return area * 0.5;
+}
 
 GCodeGenerator::GCodeGenerator() {
     current_position_ = geometry::Point3D(0, 0, 0);
@@ -286,17 +306,90 @@ geometry::Polygons GCodeGenerator::generate_perimeters(const geometry::Polygons&
                                                        double line_width) {
     geometry::Polygons all_perimeters;
     
+    if (perimeter_count <= 0) return all_perimeters;
+
+#ifdef HAVE_CLIPPER2
+    // Production-quality perimeter generation using Clipper2
     for (const auto& contour : contours) {
         if (contour.size() < 3) continue;
         
-        // For now, just use the original contour as the outer perimeter
-        // In a full implementation, would use Clipper2 for proper offsetting
+        try {
+            // Convert to Clipper2 format
+            Clipper2Lib::PathD path;
+            for (const auto& pt : contour) {
+                path.push_back({pt.x, pt.y});
+            }
+            
+            // Add outer perimeter (original contour)
+            all_perimeters.push_back(contour);
+            
+            // Generate inner perimeters using accurate offsetting
+            double current_offset = -line_width * 0.5; // Start with half line width inward
+            
+            for (int i = 1; i < perimeter_count; ++i) {
+                current_offset -= line_width; // Move inward by one line width
+                
+                // Perform inward offset
+                Clipper2Lib::PathsD solution = Clipper2Lib::InflatePaths(
+                    {path}, current_offset, 
+                    Clipper2Lib::JoinType::Round, 
+                    Clipper2Lib::EndType::Polygon,
+                    2.0 // miter limit
+                );
+                
+                // Convert back and add valid perimeters
+                for (const auto& sol_path : solution) {
+                    if (sol_path.size() >= 3) {
+                        geometry::Polygon perimeter;
+                        for (const auto& pt : sol_path) {
+                            perimeter.push_back(geometry::Point2D(pt.x, pt.y));
+                        }
+                        
+                        // Check minimum area to avoid tiny perimeters
+                        double area = calculate_polygon_area(perimeter);
+                        if (std::abs(area) > line_width * line_width * 4.0) {
+                            all_perimeters.push_back(perimeter);
+                        }
+                    }
+                }
+                
+                // If no valid perimeters were generated, stop
+                if (solution.empty()) {
+                    break;
+                }
+                
+                // Update path for next iteration if we got valid results
+                if (!solution.empty() && solution[0].size() >= 3) {
+                    path = solution[0]; // Use largest perimeter for next offset
+                }
+            }
+            
+        } catch (const std::exception& e) {
+            utils::Logger::instance().error("Clipper2 perimeter generation failed: " + std::string(e.what()));
+            // Fall through to simple method
+        }
+    }
+    
+    if (!all_perimeters.empty()) {
+        utils::Logger::instance().debug("Generated " + std::to_string(all_perimeters.size()) + 
+                                      " perimeters using Clipper2");
+        return all_perimeters;
+    }
+#endif
+    
+    // Fallback: Simple scaling method (original algorithm)
+    utils::Logger::instance().warn("Using fallback perimeter generation (Clipper2 not available)");
+    
+    for (const auto& contour : contours) {
+        if (contour.size() < 3) continue;
+        
+        // Add outer perimeter
         all_perimeters.push_back(contour);
         
-        // Generate inner perimeters by simple scaling (placeholder)
+        // Generate inner perimeters by simple scaling
         for (int i = 1; i < perimeter_count; ++i) {
             geometry::Polygon inner_perimeter;
-            double scale_factor = 1.0 - (i * line_width * 2.0 / 100.0); // Rough approximation
+            double scale_factor = 1.0 - (i * line_width * 2.0 / 100.0);
             
             if (scale_factor > 0.3) { // Don't make perimeters too small
                 // Calculate centroid
@@ -339,6 +432,12 @@ geometry::Polygons GCodeGenerator::generate_infill(const geometry::Polygons& con
             return generate_grid_infill(contours, line_spacing);
         case 2: // Cubic - for now use lines at 45°
             return generate_line_infill(contours, line_spacing, M_PI / 4);
+        case 3: // Honeycomb (Hexagonal)
+            return generate_honeycomb_infill(contours, line_spacing);
+        case 4: // Gyroid (Mathematical surface)
+            return generate_gyroid_infill(contours, line_spacing);
+        case 5: // Triangular
+            return generate_triangular_infill(contours, line_spacing);
         default: // Lines
             return generate_line_infill(contours, line_spacing);
     }
@@ -422,6 +521,105 @@ geometry::Polygons GCodeGenerator::generate_grid_infill(const geometry::Polygons
     grid_lines.insert(grid_lines.end(), vertical_lines.begin(), vertical_lines.end());
     
     return grid_lines;
+}
+
+geometry::Polygons GCodeGenerator::generate_honeycomb_infill(const geometry::Polygons& contours,
+                                                            double spacing) {
+    geometry::Polygons honeycomb_lines;
+    
+    if (contours.empty()) return honeycomb_lines;
+    
+    // Calculate bounding box
+    double min_x = std::numeric_limits<double>::max();
+    double max_x = std::numeric_limits<double>::min();
+    double min_y = std::numeric_limits<double>::max();
+    double max_y = std::numeric_limits<double>::min();
+    
+    for (const auto& contour : contours) {
+        for (const auto& point : contour) {
+            min_x = std::min(min_x, point.x);
+            max_x = std::max(max_x, point.x);
+            min_y = std::min(min_y, point.y);
+            max_y = std::max(max_y, point.y);
+        }
+    }
+    
+    // Honeycomb pattern: three sets of parallel lines at 60° angles
+    double hex_spacing = spacing * 1.732; // sqrt(3) for proper hexagonal spacing
+    
+    auto lines_0 = generate_line_infill(contours, hex_spacing, 0.0);          // 0°
+    auto lines_60 = generate_line_infill(contours, hex_spacing, M_PI / 3.0);  // 60°
+    auto lines_120 = generate_line_infill(contours, hex_spacing, 2.0 * M_PI / 3.0); // 120°
+    
+    honeycomb_lines.insert(honeycomb_lines.end(), lines_0.begin(), lines_0.end());
+    honeycomb_lines.insert(honeycomb_lines.end(), lines_60.begin(), lines_60.end());
+    honeycomb_lines.insert(honeycomb_lines.end(), lines_120.begin(), lines_120.end());
+    
+    return honeycomb_lines;
+}
+
+geometry::Polygons GCodeGenerator::generate_gyroid_infill(const geometry::Polygons& contours,
+                                                         double spacing) {
+    geometry::Polygons gyroid_lines;
+    
+    if (contours.empty()) return gyroid_lines;
+    
+    // Calculate bounding box
+    double min_x = std::numeric_limits<double>::max();
+    double max_x = std::numeric_limits<double>::min();
+    double min_y = std::numeric_limits<double>::max();
+    double max_y = std::numeric_limits<double>::min();
+    
+    for (const auto& contour : contours) {
+        for (const auto& point : contour) {
+            min_x = std::min(min_x, point.x);
+            max_x = std::max(max_x, point.x);
+            min_y = std::min(min_y, point.y);
+            max_y = std::max(max_y, point.y);
+        }
+    }
+    
+    // Gyroid mathematical surface approximation using sine waves
+    double wavelength = spacing * 4.0; // Gyroid wavelength
+    double amplitude = spacing * 0.5;   // Wave amplitude
+    int num_lines = static_cast<int>((max_y - min_y) / spacing);
+    
+    for (int i = 0; i < num_lines; ++i) {
+        geometry::Polygon gyroid_line;
+        double y = min_y + i * spacing;
+        
+        // Generate gyroid curve points with reasonable density
+        for (double x = min_x; x <= max_x; x += spacing * 0.5) { // Much larger step for reasonable point count
+            // Gyroid equation approximation: cos(x)sin(y) + cos(y)sin(z) + cos(z)sin(x) = 0
+            // Simplified 2D version using sine waves
+            double gyroid_y = y + amplitude * std::sin(2.0 * M_PI * x / wavelength);
+            gyroid_line.push_back(geometry::Point2D(x, gyroid_y));
+        }
+        
+        if (gyroid_line.size() >= 2) {
+            gyroid_lines.push_back(gyroid_line);
+        }
+    }
+    
+    return gyroid_lines;
+}
+
+geometry::Polygons GCodeGenerator::generate_triangular_infill(const geometry::Polygons& contours,
+                                                             double spacing) {
+    geometry::Polygons triangular_lines;
+    
+    // Triangular infill: three sets of parallel lines at 120° angles
+    double tri_spacing = spacing * 1.155; // Adjustment for proper triangular tessellation
+    
+    auto lines_0 = generate_line_infill(contours, tri_spacing, 0.0);              // 0°
+    auto lines_60 = generate_line_infill(contours, tri_spacing, M_PI / 3.0);      // 60°
+    auto lines_120 = generate_line_infill(contours, tri_spacing, 2.0 * M_PI / 3.0); // 120°
+    
+    triangular_lines.insert(triangular_lines.end(), lines_0.begin(), lines_0.end());
+    triangular_lines.insert(triangular_lines.end(), lines_60.begin(), lines_60.end());
+    triangular_lines.insert(triangular_lines.end(), lines_120.begin(), lines_120.end());
+    
+    return triangular_lines;
 }
 
 void GCodeGenerator::optimize_path_order(geometry::Polygons& contours) {

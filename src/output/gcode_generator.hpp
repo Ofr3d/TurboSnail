@@ -41,7 +41,7 @@ struct GCodeSettings {
     
     // Infill settings
     double infill_density = 0.15;
-    int infill_pattern = 0; // 0=lines, 1=grid, 2=cubic
+    int infill_pattern = 0; // 0=lines, 1=grid, 2=cubic, 3=honeycomb, 4=gyroid, 5=triangular
     
     // Retraction settings
     double retraction_distance = 1.0;
@@ -173,6 +173,12 @@ private:
                                            double angle = 0.0);
     geometry::Polygons generate_grid_infill(const geometry::Polygons& contours,
                                            double spacing);
+    geometry::Polygons generate_honeycomb_infill(const geometry::Polygons& contours,
+                                                double spacing);
+    geometry::Polygons generate_gyroid_infill(const geometry::Polygons& contours,
+                                             double spacing);
+    geometry::Polygons generate_triangular_infill(const geometry::Polygons& contours,
+                                                 double spacing);
     
     // Perimeter generation
     geometry::Polygons generate_perimeters(const geometry::Polygons& contours,
