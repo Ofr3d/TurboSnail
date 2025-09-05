@@ -1,188 +1,238 @@
-; Turbo Snail - Professional 3D Slicer Installer
-; NSIS Installation Script
+;NSIS Modern User Interface
+;TurboSnail Production Installer
+;Written by Claude Code
 
-!define APP_NAME "Turbo Snail"
-!define APP_VERSION "1.0.0"
-!define APP_PUBLISHER "Mako Technologies"
-!define APP_URL "https://github.com/MakoTechnologies/TurboSnail"
-!define APP_DESCRIPTION "Professional GPU-Accelerated 3D Slicer"
+;--------------------------------
+;Include Modern UI
 
-; Installer properties
-Name "${APP_NAME} ${APP_VERSION}"
-OutFile "TurboSnail_Setup_v${APP_VERSION}.exe"
-InstallDir "$PROGRAMFILES64\${APP_NAME}"
-InstallDirRegKey HKLM "Software\${APP_NAME}" "InstallLocation"
+  !include "MUI2.nsh"
 
-; Request administrator privileges
-RequestExecutionLevel admin
+;--------------------------------
+;General
 
-; Modern UI
-!include "MUI2.nsh"
-!include "x64.nsh"
+  ;Name and file  
+  Name "TurboSnail"
+  OutFile "TurboSnail_Setup_v1.0.0.exe"
+  Unicode True
 
-; Interface Configuration
-!define MUI_HEADERIMAGE
-; Optional assets - comment out if files don't exist
-; !define MUI_HEADERIMAGE_BITMAP "assets\header.bmp"
-; !define MUI_WELCOMEFINISHPAGE_BITMAP "assets\welcome.bmp"
-; !define MUI_ICON "assets\turbo_snail.ico"
-; !define MUI_UNICON "assets\turbo_snail.ico"
+  ;Default installation folder
+  InstallDir "$PROGRAMFILES64\TurboSnail"
+  
+  ;Get installation folder from registry if available
+  InstallDirRegKey HKCU "Software\TurboSnail" ""
 
-; Pages
-!insertmacro MUI_PAGE_WELCOME
-; !insertmacro MUI_PAGE_LICENSE "LICENSE.txt"
-!insertmacro MUI_PAGE_COMPONENTS
-!insertmacro MUI_PAGE_DIRECTORY
-!insertmacro MUI_PAGE_INSTFILES
-!insertmacro MUI_PAGE_FINISH
+  ;Request application privileges for Windows Vista
+  RequestExecutionLevel admin
 
-; Uninstaller pages
-!insertmacro MUI_UNPAGE_WELCOME
-!insertmacro MUI_UNPAGE_CONFIRM
-!insertmacro MUI_UNPAGE_INSTFILES
-!insertmacro MUI_UNPAGE_FINISH
+;--------------------------------
+;Variables
 
-; Languages
-!insertmacro MUI_LANGUAGE "English"
+  Var StartMenuFolder
 
-; Installation Types
-InstType "Full Installation"
-InstType "Minimal Installation"
+;--------------------------------
+;Interface Settings
 
-; Components
-Section "Core Application" SEC_CORE
-    SectionIn RO 1 2  ; Required in all installation types
-    
-    SetOutPath "$INSTDIR"
-    
-    ; Main executable and libraries
-    File "..\build\Release\turbo-snail.exe"
-    File /nonfatal "..\build\Release\*.dll"
-    
-    ; GUI files (optional)
-    File /nonfatal "..\turbo_snail_professional_slicer_gui.html"
-    ; File /r /x ".svn" "..\art"
-    
-    ; Documentation (optional)
-    File /nonfatal "..\README.md"
-    ; File "LICENSE.txt"
-    
-    ; Create uninstaller
-    WriteUninstaller "$INSTDIR\Uninstall.exe"
-    
-    ; Registry entries
-    WriteRegStr HKLM "Software\${APP_NAME}" "InstallLocation" "$INSTDIR"
-    WriteRegStr HKLM "Software\${APP_NAME}" "Version" "${APP_VERSION}"
-    
-    ; Add/Remove Programs entry
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "DisplayName" "${APP_NAME}"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "DisplayVersion" "${APP_VERSION}"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "Publisher" "${APP_PUBLISHER}"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "URLInfoAbout" "${APP_URL}"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "DisplayIcon" "$INSTDIR\turbo-snail.exe"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "UninstallString" "$INSTDIR\Uninstall.exe"
-    WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "NoModify" 1
-    WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}" "NoRepair" 1
-    
+  !define MUI_ABORTWARNING
+  !define MUI_ICON "installer\icon.ico"
+  !define MUI_UNICON "installer\icon.ico"
+
+;--------------------------------
+;Pages
+
+  !insertmacro MUI_PAGE_LICENSE "LICENSE.txt"
+  !insertmacro MUI_PAGE_COMPONENTS
+  !insertmacro MUI_PAGE_DIRECTORY
+  
+  ;Start Menu Folder Page Configuration
+  !define MUI_STARTMENUPAGE_REGISTRY_ROOT "HKCU" 
+  !define MUI_STARTMENUPAGE_REGISTRY_KEY "Software\MakoSlicer" 
+  !define MUI_STARTMENUPAGE_REGISTRY_VALUENAME "Start Menu Folder"
+  
+  !insertmacro MUI_PAGE_STARTMENU Application $StartMenuFolder
+  
+  !insertmacro MUI_PAGE_INSTFILES
+  !insertmacro MUI_PAGE_FINISH
+  
+  !insertmacro MUI_UNPAGE_CONFIRM
+  !insertmacro MUI_UNPAGE_INSTFILES
+
+;--------------------------------
+;Languages
+ 
+  !insertmacro MUI_LANGUAGE "English"
+
+;--------------------------------
+;Installer Sections
+
+Section "MakoSlicer Core" SecCore
+
+  SetOutPath "$INSTDIR"
+  
+  ;Core executable and libraries
+  File "build\Release\turbo-snail.exe"
+  File "build\Release\*.dll"
+  File "build\Release\*.lib"
+  
+  ;Documentation
+  File "README.md"
+  File "CLAUDE.md"
+  
+  ;Store installation folder
+  WriteRegStr HKCU "Software\MakoSlicer" "" $INSTDIR
+  
+  ;Create uninstaller
+  WriteUninstaller "$INSTDIR\Uninstall.exe"
+  
+  ;Add to Add/Remove Programs
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MakoSlicer" \
+                 "DisplayName" "Turbo Snail - MakoSlicer (Lightning-Fast 3D Slicer)"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MakoSlicer" \
+                 "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MakoSlicer" \
+                 "DisplayVersion" "1.0.0"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MakoSlicer" \
+                 "Publisher" "MakoSlicer Development Team"
+  WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MakoSlicer" \
+                 "NoModify" 1
+  WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MakoSlicer" \
+                 "NoRepair" 1
+
 SectionEnd
 
-Section "Desktop Shortcut" SEC_DESKTOP
-    SectionIn 1  ; Full installation only
-    
-    CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\turbo-snail.exe" "" "$INSTDIR\turbo-snail.exe" 0
-    
+Section "Dashboard Applications" SecDashboard
+
+  SetOutPath "$INSTDIR"
+  
+  ;Dashboard executables
+  File "build\Release\turbo-snail-dashboard-console.exe"
+  File "build\Release\turbo-snail-auto-demo.exe"
+  File "build\Release\turbo-snail-benchmark.exe"
+  
 SectionEnd
 
-Section "Start Menu Shortcuts" SEC_STARTMENU
-    SectionIn 1 2  ; Full and Minimal installations
-    
-    CreateDirectory "$SMPROGRAMS\${APP_NAME}"
-    CreateShortCut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\turbo-snail.exe" "" "$INSTDIR\turbo-snail.exe" 0
-    CreateShortCut "$SMPROGRAMS\${APP_NAME}\GUI Interface.lnk" "$INSTDIR\turbo_snail_professional_slicer_gui.html" "" "$INSTDIR\turbo-snail.exe" 1
-    CreateShortCut "$SMPROGRAMS\${APP_NAME}\Uninstall.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\Uninstall.exe" 0
-    
+Section "Test Models" SecModels
+
+  SetOutPath "$INSTDIR\models"
+  
+  ;Test models for validation
+  File "tests\3dbenchy.stl"
+  File "tests\test_cube.3mf"
+  File "tests\trophy-blank.stl"
+  
 SectionEnd
 
-Section "File Associations" SEC_FILEASSOC
-    SectionIn 1  ; Only in Full installation
+Section "Start Menu Shortcuts" SecStartMenu
+
+  !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
     
-    ; STL files
-    WriteRegStr HKCR ".stl" "" "TurboSnail.STLFile"
-    WriteRegStr HKCR "TurboSnail.STLFile" "" "STL 3D Model"
-    WriteRegStr HKCR "TurboSnail.STLFile\DefaultIcon" "" "$INSTDIR\turbo-snail.exe,0"
-    WriteRegStr HKCR "TurboSnail.STLFile\shell\open\command" "" '"$INSTDIR\turbo-snail.exe" "%1"'
-    
-    ; 3MF files
-    WriteRegStr HKCR ".3mf" "" "TurboSnail.3MFFile"
-    WriteRegStr HKCR "TurboSnail.3MFFile" "" "3MF 3D Model"
-    WriteRegStr HKCR "TurboSnail.3MFFile\DefaultIcon" "" "$INSTDIR\turbo-snail.exe,1"
-    WriteRegStr HKCR "TurboSnail.3MFFile\shell\open\command" "" '"$INSTDIR\turbo-snail.exe" "%1"'
-    
-    ; Refresh shell
-    System::Call 'shell32.dll::SHChangeNotify(i, i, i, i) v (0x08000000, 0, 0, 0)'
-    
+    ;Create shortcuts
+    CreateDirectory "$SMPROGRAMS\$StartMenuFolder"
+    CreateShortcut "$SMPROGRAMS\$StartMenuFolder\Turbo Snail.lnk" "$INSTDIR\turbo-snail.exe"
+    CreateShortcut "$SMPROGRAMS\$StartMenuFolder\Turbo Snail Dashboard.lnk" "$INSTDIR\turbo-snail-dashboard-console.exe"  
+    CreateShortcut "$SMPROGRAMS\$StartMenuFolder\Turbo Snail Demo.lnk" "$INSTDIR\turbo-snail-auto-demo.exe"
+    CreateShortcut "$SMPROGRAMS\$StartMenuFolder\Turbo Snail Benchmark.lnk" "$INSTDIR\turbo-snail-benchmark.exe"
+    CreateShortcut "$SMPROGRAMS\$StartMenuFolder\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
+  
+  !insertmacro MUI_STARTMENU_WRITE_END
+
 SectionEnd
 
-Section "Sample Models" SEC_SAMPLES
-    SectionIn 1  ; Only in Full installation
-    
-    SetOutPath "$INSTDIR\samples"
-    File /nonfatal "..\tests\3dbenchy.stl"
-    File /nonfatal "..\tests\*.stl"
-    File /nonfatal "..\tests\*.3mf"
-    
+Section "Desktop Shortcuts" SecDesktop
+
+  CreateShortcut "$DESKTOP\Turbo Snail.lnk" "$INSTDIR\turbo-snail.exe"
+  CreateShortcut "$DESKTOP\Turbo Snail Dashboard.lnk" "$INSTDIR\turbo-snail-dashboard-console.exe"
+
 SectionEnd
 
-; Component descriptions
-!insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-    !insertmacro MUI_DESCRIPTION_TEXT ${SEC_CORE} "Core Turbo Snail application and essential files (Required)"
-    !insertmacro MUI_DESCRIPTION_TEXT ${SEC_DESKTOP} "Creates a desktop shortcut for easy access"
-    !insertmacro MUI_DESCRIPTION_TEXT ${SEC_STARTMENU} "Adds shortcuts to the Start Menu"
-    !insertmacro MUI_DESCRIPTION_TEXT ${SEC_FILEASSOC} "Associates STL and 3MF files with Turbo Snail"
-    !insertmacro MUI_DESCRIPTION_TEXT ${SEC_SAMPLES} "Sample 3D models for testing and demonstration"
-!insertmacro MUI_FUNCTION_DESCRIPTION_END
+Section "File Associations" SecFileAssoc
 
-; Installation complete callback
-Function .onInstSuccess
-    
-    MessageBox MB_YESNO "Installation completed successfully!$\r$\n$\r$\nWould you like to launch Turbo Snail GUI now?" /SD IDYES IDNO NoLaunch
-        Exec '"$INSTDIR\turbo-snail-console-gui.exe"'
-    NoLaunch:
-    
-FunctionEnd
+  ;Register .stl files
+  WriteRegStr HKCR ".stl" "" "MakoSlicer.STL"
+  WriteRegStr HKCR "MakoSlicer.STL" "" "STL 3D Model"
+  WriteRegStr HKCR "MakoSlicer.STL\DefaultIcon" "" "$INSTDIR\turbo-snail.exe,0"
+  WriteRegStr HKCR "MakoSlicer.STL\shell\open\command" "" "$\"$INSTDIR\turbo-snail.exe$\" $\"%1$\""
+  
+  ;Register .obj files
+  WriteRegStr HKCR ".obj" "" "MakoSlicer.OBJ"
+  WriteRegStr HKCR "MakoSlicer.OBJ" "" "OBJ 3D Model"
+  WriteRegStr HKCR "MakoSlicer.OBJ\DefaultIcon" "" "$INSTDIR\turbo-snail.exe,0"
+  WriteRegStr HKCR "MakoSlicer.OBJ\shell\open\command" "" "$\"$INSTDIR\turbo-snail.exe$\" $\"%1$\""
+  
+  ;Register .3mf files
+  WriteRegStr HKCR ".3mf" "" "MakoSlicer.3MF"
+  WriteRegStr HKCR "MakoSlicer.3MF" "" "3MF 3D Model"
+  WriteRegStr HKCR "MakoSlicer.3MF\DefaultIcon" "" "$INSTDIR\turbo-snail.exe,0"
+  WriteRegStr HKCR "MakoSlicer.3MF\shell\open\command" "" "$\"$INSTDIR\turbo-snail.exe$\" $\"%1$\""
 
-; Uninstaller
+SectionEnd
+
+;--------------------------------
+;Descriptions
+
+  ;Language strings
+  LangString DESC_SecCore ${LANG_ENGLISH} "MakoSlicer core application and libraries."
+  LangString DESC_SecDashboard ${LANG_ENGLISH} "Dashboard applications for advanced control and monitoring."
+  LangString DESC_SecModels ${LANG_ENGLISH} "Test models for validation and demonstration."
+  LangString DESC_SecStartMenu ${LANG_ENGLISH} "Add shortcuts to the Start Menu."
+  LangString DESC_SecDesktop ${LANG_ENGLISH} "Add shortcuts to the Desktop."
+  LangString DESC_SecFileAssoc ${LANG_ENGLISH} "Associate 3D model files with MakoSlicer."
+
+  ;Assign language strings to sections
+  !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
+    !insertmacro MUI_DESCRIPTION_TEXT ${SecCore} $(DESC_SecCore)
+    !insertmacro MUI_DESCRIPTION_TEXT ${SecDashboard} $(DESC_SecDashboard)
+    !insertmacro MUI_DESCRIPTION_TEXT ${SecModels} $(DESC_SecModels)
+    !insertmacro MUI_DESCRIPTION_TEXT ${SecStartMenu} $(DESC_SecStartMenu)
+    !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} $(DESC_SecDesktop)
+    !insertmacro MUI_DESCRIPTION_TEXT ${SecFileAssoc} $(DESC_SecFileAssoc)
+  !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
+
+;--------------------------------
+;Uninstaller Section
+
 Section "Uninstall"
+
+  ;Remove files
+  Delete "$INSTDIR\turbo-snail.exe"
+  Delete "$INSTDIR\turbo-snail-dashboard-console.exe"
+  Delete "$INSTDIR\turbo-snail-auto-demo.exe"
+  Delete "$INSTDIR\turbo-snail-benchmark.exe"
+  Delete "$INSTDIR\*.dll"
+  Delete "$INSTDIR\*.lib"
+  Delete "$INSTDIR\README.md"
+  Delete "$INSTDIR\CLAUDE.md"
+  Delete "$INSTDIR\Uninstall.exe"
+  
+  ;Remove model files
+  Delete "$INSTDIR\models\*.*"
+  RMDir "$INSTDIR\models"
+
+  ;Remove shortcuts
+  Delete "$DESKTOP\MakoSlicer.lnk"
+  Delete "$DESKTOP\MakoSlicer Dashboard.lnk"
+  
+  !insertmacro MUI_STARTMENU_GETFOLDER Application $StartMenuFolder
     
-    ; Remove files
-    Delete "$INSTDIR\turbo-snail.exe"
-    Delete "$INSTDIR\*.dll"
-    Delete "$INSTDIR\*.html"
-    Delete "$INSTDIR\*.md"
-    Delete "$INSTDIR\*.txt"
-    Delete "$INSTDIR\Uninstall.exe"
-    
-    RMDir /r "$INSTDIR\art"
-    RMDir /r "$INSTDIR\samples"
-    RMDir "$INSTDIR"
-    
-    ; Remove shortcuts
-    Delete "$DESKTOP\${APP_NAME}.lnk"
-    RMDir /r "$SMPROGRAMS\${APP_NAME}"
-    
-    ; Remove registry entries
-    DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
-    DeleteRegKey HKLM "Software\${APP_NAME}"
-    
-    ; Remove file associations
-    DeleteRegKey HKCR "TurboSnail.STLFile"
-    DeleteRegKey HKCR "TurboSnail.3MFFile"
-    DeleteRegValue HKCR ".stl" ""
-    DeleteRegValue HKCR ".3mf" ""
-    
-    ; Refresh shell
-    System::Call 'shell32.dll::SHChangeNotify(i, i, i, i) v (0x08000000, 0, 0, 0)'
-    
-    MessageBox MB_OK "Turbo Snail has been successfully removed from your computer."
-    
+  Delete "$SMPROGRAMS\$StartMenuFolder\MakoSlicer.lnk"
+  Delete "$SMPROGRAMS\$StartMenuFolder\MakoSlicer Dashboard.lnk"
+  Delete "$SMPROGRAMS\$StartMenuFolder\MakoSlicer Demo.lnk"
+  Delete "$SMPROGRAMS\$StartMenuFolder\MakoSlicer Benchmark.lnk"
+  Delete "$SMPROGRAMS\$StartMenuFolder\Uninstall.lnk"
+  RMDir "$SMPROGRAMS\$StartMenuFolder"
+  
+  ;Remove file associations
+  DeleteRegKey HKCR "MakoSlicer.STL"
+  DeleteRegKey HKCR "MakoSlicer.OBJ"
+  DeleteRegKey HKCR "MakoSlicer.3MF"
+  DeleteRegValue HKCR ".stl" ""
+  DeleteRegValue HKCR ".obj" ""
+  DeleteRegValue HKCR ".3mf" ""
+  
+  ;Remove registry keys
+  DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MakoSlicer"
+  DeleteRegKey HKCU "Software\MakoSlicer"
+
+  ;Remove installation directory if empty
+  RMDir "$INSTDIR"
+
 SectionEnd

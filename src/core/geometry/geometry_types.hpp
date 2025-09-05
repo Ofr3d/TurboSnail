@@ -4,6 +4,7 @@
 #include <array>
 #include <memory>
 #include <cmath>
+#include <stdexcept>
 
 namespace turbo_snail {
 namespace geometry {
@@ -28,6 +29,9 @@ struct Point3D {
     }
     
     Point3D operator/(double scalar) const {
+        if (std::abs(scalar) < 1e-15) {
+            throw std::runtime_error("Division by zero in Point3D operator/");
+        }
         return Point3D(x / scalar, y / scalar, z / scalar);
     }
     
@@ -44,7 +48,7 @@ struct Point3D {
     
     Point3D normalized() const {
         double len = length();
-        if (len == 0) return Point3D(0, 0, 0);
+        if (len < 1e-15) return Point3D(0, 0, 0);
         return Point3D(x/len, y/len, z/len);
     }
     
@@ -83,6 +87,9 @@ struct Point2D {
     }
     
     Point2D operator/(double scalar) const {
+        if (std::abs(scalar) < 1e-15) {
+            throw std::runtime_error("Division by zero in Point2D operator/");
+        }
         return Point2D(x / scalar, y / scalar);
     }
     
@@ -94,6 +101,20 @@ struct Point2D {
     
     double length() const {
         return std::sqrt(x*x + y*y);
+    }
+    
+    double length_squared() const {
+        return x*x + y*y;
+    }
+    
+    Point2D normalized() const {
+        double len = length();
+        if (len < 1e-10) return Point2D(0, 0);
+        return Point2D(x / len, y / len);
+    }
+    
+    double dot(const Point2D& other) const {
+        return x * other.x + y * other.y;
     }
     
     // Comparison operators for map/set usage
@@ -275,7 +296,7 @@ public:
     void rotate_z(double angle_radians);
     void apply_transformation(const Matrix3x3& transform);
     
-    // Additional methods needed by mako_slicer
+    // Additional methods needed by turbo_snail
     double get_surface_area() const;
     std::vector<Point3D> vertices; // For compatibility
 };
