@@ -237,8 +237,9 @@ private:
     void create_step_demo_geometry(LoadedModel& model);
     
 #ifdef HAVE_ASSIMP
-    // Assimp integration method (implementation only, no forward declaration needed)
+    // Assimp integration methods
     LoadedModel load_from_assimp_scene(const void* scene, const std::string& filename, const LoadingParameters& params);
+    LoadedModel load_via_assimp(const std::string& filename, const LoadingParameters& params);
 #endif
     
     // Internal state

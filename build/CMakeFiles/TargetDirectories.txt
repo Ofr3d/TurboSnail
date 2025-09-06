@@ -1,19 +1,15 @@
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/turbo_snail_utils.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/turbo_snail_geometry.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/turbo_snail_io.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/turbo_snail_algorithms.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/turbo_snail_slicing.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/turbo_snail_performance.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/turbo_snail_gpu.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/turbo_snail_config.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/test-stl-loader.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/turbo-snail.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/turbo_snail_console_gui.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/turbo-snail-console-gui.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/turbo-snail-launcher-simple.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/turbo-snail-launcher.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/PACKAGE.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/ALL_BUILD.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/CMakeFiles/ZERO_CHECK.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/CMakeFiles/turbo-snail-test-suite.dir
-C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/CMakeFiles/PACKAGE.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/turbo_snail_utils.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/turbo_snail_geometry.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/turbo_snail_io.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/turbo_snail_algorithms.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/turbo_snail_slicing.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/turbo_snail_performance.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/turbo_snail_gpu.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/turbo_snail_config.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/turbo_snail_output.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/turbo_snail_interop.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/turbo-snail.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/turbo-snail-modern-gui.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/ALL_BUILD.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/CMakeFiles/ZERO_CHECK.dir
+C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/CMakeFiles/turbo-snail-test-suite.dir

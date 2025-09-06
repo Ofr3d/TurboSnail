@@ -40,7 +40,12 @@ public:
     // Map value from one range to another
     static double map_range(double value, double from_min, double from_max, 
                            double to_min, double to_max) {
-        double ratio = (value - from_min) / (from_max - from_min);
+        double from_range = from_max - from_min;
+        if (std::abs(from_range) < 1e-15) {
+            // If input range is zero, return middle of output range
+            return (to_min + to_max) * 0.5;
+        }
+        double ratio = (value - from_min) / from_range;
         return to_min + ratio * (to_max - to_min);
     }
     

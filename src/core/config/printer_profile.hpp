@@ -64,6 +64,37 @@ struct PrinterProfile {
     std::string end_gcode;
     std::string layer_change_gcode;
     
+    // Turbo Snail Purging System
+    struct PurgingSystem {
+        enum PurgeType {
+            TURBO_SNAIL_TRAIL,   // Use Turbo Snail spiral + trail design
+            OEM_ORIGINAL,        // Use manufacturer's original purge
+            CUSTOM_USER          // User-defined custom purge
+        };
+        
+        PurgeType type = TURBO_SNAIL_TRAIL;
+        std::string custom_purge_gcode;        // For CUSTOM_USER type
+        std::string oem_purge_gcode;           // Original manufacturer purge
+        
+        // Turbo Snail trail configuration (auto-calculated per printer)
+        struct SnailTrailConfig {
+            double start_x = 10.0;             // Starting X position
+            double start_y = 10.0;             // Starting Y position
+            double spiral_diameter = 8.0;      // Snail shell diameter
+            double trail_length = 40.0;        // Length of purge trail
+            double purge_amount = 15.0;        // Total filament to purge (mm)
+            bool adapt_to_bed_size = true;     // Auto-adapt to printer bed
+            std::string orientation = "left";  // left/right/center
+        } snail_config;
+        
+        bool enabled = true;
+        std::string user_preference_note;      // Why user chose this option
+    } purging_system;
+    
+    // Macro system integration
+    std::string macro_profile_name;            // Associated macro profile
+    bool use_advanced_macros = true;          // Enable comprehensive macro system
+    
     // Printer-specific features
     bool supports_multi_material = false;
     bool supports_auto_bed_leveling = false;

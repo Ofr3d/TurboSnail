@@ -335,31 +335,83 @@ std::vector<std::pair<geometry::Point2D, double>> SmartWidthDistributor::calcula
         return medial_axis;
     }
     
-    // Simplified medial axis calculation
-    // In production, this would use CGAL straight_skeleton for robustness
-    for (size_t i = 0; i < segments.size(); i++) {
-        const auto& segment = segments[i];
-        geometry::Point2D midpoint = segment.midpoint();
+    // Improved medial axis calculation using proper distance-to-line calculations
+    // Sample points along polygon perimeter at regular intervals
+    const double sample_spacing = params.nozzle_diameter * 0.5; // Fine sampling
+    std::vector<geometry::Point2D> sample_points;
+    
+    for (const auto& segment : segments) {
+        double length = segment.length();
         
-        // Calculate distance to nearest boundary
-        double min_distance = std::numeric_limits<double>::max();
-        for (const auto& other : segments) {
-            if (&other == &segment) continue;
-            
-            // Distance from midpoint to other segment
-            geometry::Point2D other_mid = other.midpoint();
-            double dist = midpoint.distance_to(other_mid);
-            min_distance = std::min(min_distance, dist);
+        // Skip zero-length segments to avoid division by zero
+        if (length < 1e-10) {
+            continue;
         }
         
-        // Medial axis width is twice the distance to boundary
-        double medial_width = std::min(min_distance * 1.8, params.nozzle_diameter * params.max_width_factor);
-        medial_width = std::max(medial_width, params.nozzle_diameter * params.min_width_factor);
+        geometry::Point2D dir = (segment.end - segment.start).normalized();
         
-        medial_axis.push_back(std::make_pair(midpoint, medial_width));
+        for (double t = 0; t < length; t += sample_spacing) {
+            sample_points.push_back(segment.start + dir * t);
+        }
+    }
+    
+    // For each sample point, find the two nearest boundary segments
+    for (const auto& point : sample_points) {
+        std::vector<std::pair<double, size_t>> distances;
+        
+        // Calculate distance to each boundary segment
+        for (size_t i = 0; i < segments.size(); i++) {
+            double dist = point_to_line_distance(point, segments[i]);
+            distances.push_back({dist, i});
+        }
+        
+        // Sort by distance
+        std::sort(distances.begin(), distances.end());
+        
+        // Consider only points that are roughly equidistant from two boundaries
+        if (distances.size() >= 2) {
+            double closest_dist = distances[0].first;
+            double second_dist = distances[1].first;
+            
+            // If distances are similar (medial axis property), this is a good medial point
+            if (std::abs(closest_dist - second_dist) < closest_dist * 0.3) {
+                // Width is twice the distance to nearest boundary
+                double medial_width = closest_dist * 2.0;
+                medial_width = std::min(medial_width, params.nozzle_diameter * params.max_width_factor);
+                medial_width = std::max(medial_width, params.nozzle_diameter * params.min_width_factor);
+                
+                medial_axis.push_back(std::make_pair(point, medial_width));
+            }
+        }
     }
     
     return medial_axis;
+}
+
+// Helper function for point-to-line distance calculation
+double SmartWidthDistributor::point_to_line_distance(
+    const geometry::Point2D& point, 
+    const geometry::LineSegment2D& segment
+) {
+    geometry::Point2D line_vec = segment.end - segment.start;
+    geometry::Point2D point_vec = point - segment.start;
+    
+    // Check if line has zero length
+    double line_length_sq = line_vec.length_squared();
+    if (line_length_sq < 1e-10) {
+        return point.distance_to(segment.start);
+    }
+    
+    // Project point onto line
+    double t = point_vec.dot(line_vec) / line_length_sq;
+    
+    // Clamp to segment bounds
+    t = std::max(0.0, std::min(1.0, t));
+    
+    // Find closest point on segment
+    geometry::Point2D closest = segment.start + line_vec * t;
+    
+    return point.distance_to(closest);
 }
 
 std::vector<double> SmartWidthDistributor::apply_visibility_weighting(

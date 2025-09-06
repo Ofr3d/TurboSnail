@@ -8,13 +8,14 @@
 #include <iomanip>
 #include <sstream>
 
-namespace turbo_snail::utils {
+namespace turbo_snail {
+namespace utils {
 
 enum class LogLevel {
     DEBUG = 0,
     INFO = 1,
     WARN = 2,
-    ERROR = 3
+    ERR = 3  // Renamed from ERROR to avoid Windows macro conflict
 };
 
 class Logger {
@@ -50,7 +51,7 @@ public:
     }
     
     void error(const std::string& message) {
-        log(LogLevel::ERROR, message);
+        log(LogLevel::ERR, message);
     }
     
 private:
@@ -85,7 +86,7 @@ private:
         std::string log_line = "[" + timestamp.str() + "] [" + level_str + "] " + message;
         
         // Output to console
-        if (level >= LogLevel::ERROR) {
+        if (level >= LogLevel::ERR) {
             std::cerr << log_line << std::endl;
         } else {
             std::cout << log_line << std::endl;
@@ -103,7 +104,7 @@ private:
             case LogLevel::DEBUG: return "DEBUG";
             case LogLevel::INFO:  return "INFO ";
             case LogLevel::WARN:  return "WARN ";
-            case LogLevel::ERROR: return "ERROR";
+            case LogLevel::ERR: return "ERROR";
             default: return "UNKNOWN";
         }
     }
@@ -114,4 +115,5 @@ private:
     std::mutex mutex_;
 };
 
-} // namespace turbo_snail::utils
+} // namespace utils
+} // namespace turbo_snail

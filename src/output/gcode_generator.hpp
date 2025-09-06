@@ -12,6 +12,9 @@
 #include <functional>
 
 #include "core/geometry/geometry_types.hpp"
+#include "core/config/macro_system.hpp"
+#include "core/config/turbo_snail_purge.hpp"
+#include "core/config/printer_profile.hpp"
 
 namespace turbo_snail {
 namespace output {
@@ -20,6 +23,9 @@ struct GCodeSettings {
     // Layer settings
     double layer_height = 0.2;
     double first_layer_height = 0.3;
+    
+    // Printer profile integration
+    config::PrinterProfile printer_profile;
     
     // Extrusion settings
     double nozzle_diameter = 0.4;
@@ -138,9 +144,18 @@ private:
     size_t move_count_ = 0;
     size_t retraction_count_ = 0;
     
-    // G-code generation methods
+    // Macro system integration
+    std::unique_ptr<config::MacroManager> macro_manager_;
+    config::MacroContext macro_context_;
+    
+    // G-code generation methods  
     void generate_header(const GCodeSettings& settings);
     void generate_footer(const GCodeSettings& settings);
+    void generate_turbo_snail_purge(const GCodeSettings& settings);
+    
+    // Macro execution methods
+    void execute_macros(config::MacroType type);
+    void update_macro_context(size_t layer_index, const GCodeSettings& settings);
     void generate_layer(const geometry::Polygons& contours, 
                        double layer_z, 
                        size_t layer_index,

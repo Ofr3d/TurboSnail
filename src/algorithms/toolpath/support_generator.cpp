@@ -255,7 +255,7 @@ std::vector<std::vector<geometry::LineSegment2D>> SupportGenerator::generate_sup
         if (element.type == SupportElement::Type::CONTACT_POINT) continue;
         
         // Determine which layers this element spans
-        int start_layer = 0, end_layer = layer_heights.size() - 1;
+        int start_layer = 0, end_layer = static_cast<int>(layer_heights.size()) - 1;
         
         for (size_t i = 0; i < layer_heights.size(); ++i) {
             if (layer_heights[i] >= element.start_point.z) {
@@ -264,7 +264,7 @@ std::vector<std::vector<geometry::LineSegment2D>> SupportGenerator::generate_sup
             }
         }
         
-        for (int i = layer_heights.size() - 1; i >= 0; --i) {
+        for (int i = static_cast<int>(layer_heights.size()) - 1; i >= 0; --i) {
             if (layer_heights[i] <= element.end_point.z) {
                 end_layer = i;
                 break;
@@ -387,15 +387,63 @@ bool SupportGenerator::is_visible_surface(
     const geometry::Triangle& triangle,
     const geometry::Mesh& mesh
 ) {
-    // Simplified visibility test - assume triangles with normals pointing outward are visible
+    // Advanced visibility test using hemisphere sampling
     geometry::Point3D normal = triangle.get_normal();
     geometry::Point3D centroid = triangle.centroid();
     
-    // Cast ray outward from surface
-    auto intersection = accelerator_->cast_ray(centroid, normal, 10.0);
+    // Offset slightly from surface to avoid self-intersection
+    geometry::Point3D test_point = centroid + normal * 0.01;
     
-    // If ray doesn't hit anything nearby, surface is likely visible
-    return !intersection.hit;
+    // Sample multiple directions in hemisphere above surface
+    const int num_samples = 8; // Balanced between quality and performance
+    int visible_samples = 0;
+    
+    // Generate hemisphere sampling directions
+    for (int i = 0; i < num_samples; ++i) {
+        double theta = (i * 2.0 * M_PI) / num_samples; // Azimuth angle
+        double phi = M_PI / 4.0; // 45-degree elevation for good sampling
+        
+        // Convert spherical to cartesian
+        double sin_phi = std::sin(phi);
+        geometry::Point3D direction(
+            sin_phi * std::cos(theta),
+            sin_phi * std::sin(theta),
+            std::cos(phi)
+        );
+        
+        // Orient direction relative to surface normal
+        // Create local coordinate system
+        geometry::Point3D up = (std::abs(normal.z) < 0.9) ? 
+            geometry::Point3D(0, 0, 1) : geometry::Point3D(1, 0, 0);
+        geometry::Point3D cross_product = normal.cross(up);
+        
+        // Check for parallel vectors (cross product near zero)
+        if (cross_product.length() < 1e-10) {
+            // Use alternative up vector if normal and up are parallel
+            up = (std::abs(normal.x) < 0.9) ? 
+                geometry::Point3D(1, 0, 0) : geometry::Point3D(0, 1, 0);
+            cross_product = normal.cross(up);
+        }
+        
+        geometry::Point3D right = cross_product.normalized();
+        up = right.cross(normal);
+        
+        // Transform direction to surface-relative coordinates
+        geometry::Point3D world_direction = 
+            right * direction.x + up * direction.y + normal * direction.z;
+        
+        // Cast ray in this direction
+        auto intersection = accelerator_->cast_ray(test_point, world_direction, 5.0);
+        
+        // If ray doesn't hit anything, this direction is visible
+        if (!intersection.hit) {
+            visible_samples++;
+        }
+    }
+    
+    // Surface is visible if more than half the samples are unobstructed
+    double visibility_ratio = static_cast<double>(visible_samples) / num_samples;
+    return visibility_ratio > 0.5;
 }
 
 std::vector<geometry::LineSegment2D> SupportGenerator::generate_grid_pattern(

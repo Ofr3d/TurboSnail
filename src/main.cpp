@@ -1,6 +1,6 @@
 /**
  * @file main.cpp
- * @brief Main entry point for MakoSlicer command-line interface
+ * @brief Main entry point for TurboSnail command-line interface
  */
 
 #include <iostream>
@@ -49,7 +49,7 @@ struct SlicerSettings {
 };
 
 void print_usage(const std::string& program_name) {
-    std::cout << "MakoSlicer v1.0.0 - Production-Grade Slicer for Makers\n\n";
+    std::cout << "TurboSnail v1.0.0 - Production-Grade Slicer for Makers\n\n";
     std::cout << "Usage: " << program_name << " [OPTIONS] INPUT_FILE\n\n";
     std::cout << "Arguments:\n";
     std::cout << "  INPUT_FILE                   3D model file (STL, OBJ, 3MF, STEP, PLY)\n\n";
@@ -204,7 +204,7 @@ int main(int argc, char* argv[]) {
             return 0;
         }
         
-        logger.info("🚀 MakoSlicer v1.0.0 - Production-Grade Slicer for Makers");
+        logger.info("🚀 TurboSnail v1.0.0 - Production-Grade Slicer for Makers");
         logger.info("📁 Input file: " + settings.input_file);
         logger.info("📄 Output file: " + settings.output_file);
         

@@ -134,11 +134,18 @@ add_library(turbo_snail_config
     src/core/config/print_config.cpp
     src/core/config/printer_profile.cpp
     src/core/config/quality_preset.cpp
+    src/core/config/macro_system.cpp
+    src/core/config/turbo_snail_purge.cpp
 )
 
 # Build output system (G-code generation)
 add_library(turbo_snail_output
     src/output/gcode_generator.cpp
+)
+
+# Build interop library for WinUI integration
+add_library(turbo_snail_interop SHARED
+    src/interop/turbo_snail_interop.cpp
 )
 
 # Main command-line executable
@@ -155,6 +162,15 @@ target_link_libraries(turbo_snail_performance turbo_snail_geometry turbo_snail_u
 target_link_libraries(turbo_snail_gpu turbo_snail_geometry turbo_snail_utils turbo_snail_slicing Threads::Threads)
 target_link_libraries(turbo_snail_config turbo_snail_utils)
 target_link_libraries(turbo_snail_output turbo_snail_geometry turbo_snail_algorithms turbo_snail_utils)
+target_link_libraries(turbo_snail_interop
+    turbo_snail_utils
+    turbo_snail_geometry
+    turbo_snail_io
+    turbo_snail_algorithms
+    turbo_snail_slicing
+    turbo_snail_output
+    Threads::Threads
+)
 
 # Link main executable with all required libraries
 target_link_libraries(turbo-snail
@@ -199,6 +215,7 @@ target_include_directories(turbo_snail_performance PUBLIC src)
 target_include_directories(turbo_snail_gpu PUBLIC src)
 target_include_directories(turbo_snail_config PUBLIC src)
 target_include_directories(turbo_snail_output PUBLIC src)
+target_include_directories(turbo_snail_interop PUBLIC src)
 target_include_directories(turbo-snail PRIVATE src)
 
 # Add tests subdirectory
@@ -209,24 +226,34 @@ add_subdirectory(tests)
 if(WIN32)
     message(STATUS "Building Dear ImGui modern styled GUI")
     
-    # Dear ImGui GUI application
-    add_executable(turbo-snail-gui
+    # Modern Purple Dashboard GUI - TurboSnail Professional Interface
+    add_executable(turbo-snail-modern-gui
         WIN32
-        src/gui/imgui/orca_slicer_gui.cpp
+        src/gui/imgui/modern_dashboard.cpp
+        src/gui/imgui/file_dialog.cpp
+        src/gui/imgui/gui_state.cpp
+        src/gui/imgui/filament_colors.cpp
+        src/gui/imgui/model_viewer_3d.cpp
     )
     
-    target_link_libraries(turbo-snail-gui
+    target_link_libraries(turbo-snail-modern-gui
         PRIVATE
             imgui::imgui
             turbo_snail_utils
+            turbo_snail_io
+            turbo_snail_geometry
             d3d11
             dxgi
+            comdlg32
+            shell32
+            ole32
     )
     
     # Set as Windows GUI application (not console)
-    set_target_properties(turbo-snail-gui PROPERTIES
+    set_target_properties(turbo-snail-modern-gui PROPERTIES
         WIN32_EXECUTABLE TRUE
     )
+
 else()
     message(STATUS "Dear ImGui GUI requires Windows platform")
 endif()

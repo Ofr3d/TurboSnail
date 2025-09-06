@@ -179,15 +179,24 @@ bool GPUSlicer::initialize_opencl() {
             logger.debug("🎮 Using OpenCL GPU device");
         }
         
-        // Create context and command queue
+        // Create context and command queue with RAII
         cl::Device device = devices[0];
-        cl::Context* context = new cl::Context({device});
-        cl::CommandQueue* queue = new cl::CommandQueue(*context, device);
         
-        // Store as void* to avoid header dependency in hpp
-        opencl_context_ = reinterpret_cast<void*>(context);
-        opencl_device_ = reinterpret_cast<void*>(new cl::Device(device));
-        opencl_queue_ = reinterpret_cast<void*>(queue);
+        // RAII-managed OpenCL objects with proper deletion
+        opencl_context_ = std::unique_ptr<void, void(*)(void*)>(
+            new cl::Context({device}),
+            [](void* ptr) { delete reinterpret_cast<cl::Context*>(ptr); }
+        );
+        
+        opencl_device_ = std::unique_ptr<void, void(*)(void*)>(
+            new cl::Device(device),
+            [](void* ptr) { delete reinterpret_cast<cl::Device*>(ptr); }
+        );
+        
+        opencl_queue_ = std::unique_ptr<void, void(*)(void*)>(
+            new cl::CommandQueue(*reinterpret_cast<cl::Context*>(opencl_context_.get()), device),
+            [](void* ptr) { delete reinterpret_cast<cl::CommandQueue*>(ptr); }
+        );
         
         // Get device info
         std::string device_name = device.getInfo<CL_DEVICE_NAME>();
@@ -206,10 +215,21 @@ bool GPUSlicer::initialize_opencl() {
         return false;
     }
 #else
-    // Fallback to CPU simulation
-    opencl_context_ = reinterpret_cast<void*>(0x12345678);
-    opencl_device_ = reinterpret_cast<void*>(0x87654321);
-    opencl_queue_ = reinterpret_cast<void*>(0xABCDEF00);
+    // Fallback to CPU simulation with RAII-managed dummy objects
+    opencl_context_ = std::unique_ptr<void, void(*)(void*)>(
+        reinterpret_cast<void*>(0x12345678),
+        [](void*) { /* no-op for dummy objects */ }
+    );
+    
+    opencl_device_ = std::unique_ptr<void, void(*)(void*)>(
+        reinterpret_cast<void*>(0x87654321),
+        [](void*) { /* no-op for dummy objects */ }
+    );
+    
+    opencl_queue_ = std::unique_ptr<void, void(*)(void*)>(
+        reinterpret_cast<void*>(0xABCDEF00),
+        [](void*) { /* no-op for dummy objects */ }
+    );
     
     logger.debug("⚠️ OpenCL not available - using CPU simulation");
     return true;
@@ -220,38 +240,40 @@ bool GPUSlicer::initialize_compute_shaders() {
     auto& logger = utils::Logger::instance();
     logger.debug("🔍 Checking for DirectCompute/Vulkan support...");
     
-    // Simulate compute shader initialization
-    intersection_kernel_ = reinterpret_cast<void*>(0x11111111);
-    polygon_kernel_ = reinterpret_cast<void*>(0x22222222);
-    segment_kernel_ = reinterpret_cast<void*>(0x33333333);
+    // Simulate compute shader initialization with RAII-managed dummy objects
+    intersection_kernel_ = std::unique_ptr<void, void(*)(void*)>(
+        reinterpret_cast<void*>(0x11111111),
+        [](void*) { /* no-op for dummy objects */ }
+    );
+    
+    polygon_kernel_ = std::unique_ptr<void, void(*)(void*)>(
+        reinterpret_cast<void*>(0x22222222),
+        [](void*) { /* no-op for dummy objects */ }
+    );
+    
+    segment_kernel_ = std::unique_ptr<void, void(*)(void*)>(
+        reinterpret_cast<void*>(0x33333333),
+        [](void*) { /* no-op for dummy objects */ }
+    );
     
     logger.debug("✅ Compute shader simulation initialized");
     return true;
 }
 
 void GPUSlicer::cleanup_gpu_resources() {
-#ifdef HAVE_OPENCL
-    if (opencl_queue_) {
-        delete reinterpret_cast<cl::CommandQueue*>(opencl_queue_);
-        opencl_queue_ = nullptr;
-    }
-    if (opencl_device_) {
-        delete reinterpret_cast<cl::Device*>(opencl_device_);
-        opencl_device_ = nullptr;
-    }
-    if (opencl_context_) {
-        delete reinterpret_cast<cl::Context*>(opencl_context_);
-        opencl_context_ = nullptr;
-    }
-#else
-    opencl_context_ = nullptr;
-    opencl_device_ = nullptr;
-    opencl_queue_ = nullptr;
-#endif
-
-    if (triangle_buffer_) {
-        triangle_buffer_ = nullptr;
-    }
+    // RAII smart pointers automatically clean up when reset
+    opencl_context_.reset();
+    opencl_device_.reset();
+    opencl_queue_.reset();
+    intersection_kernel_.reset();
+    polygon_kernel_.reset();
+    segment_kernel_.reset();
+    
+    triangle_buffer_.reset();
+    layer_buffer_.reset();
+    result_buffer_.reset();
+    polygon_buffer_.reset();
+    
     gpu_initialized_ = false;
 }
 
@@ -302,8 +324,8 @@ bool GPUSlicer::load_opencl_kernels() {
         kernel_file.close();
         
         // Compile kernels
-        cl::Context* context = reinterpret_cast<cl::Context*>(opencl_context_);
-        cl::Device* device = reinterpret_cast<cl::Device*>(opencl_device_);
+        cl::Context* context = reinterpret_cast<cl::Context*>(opencl_context_.get());
+        cl::Device* device = reinterpret_cast<cl::Device*>(opencl_device_.get());
         
         cl::Program program(*context, kernel_source);
         if (program.build({*device}) != CL_SUCCESS) {
@@ -312,14 +334,21 @@ bool GPUSlicer::load_opencl_kernels() {
             return false;
         }
         
-        // Create kernel objects
-        cl::Kernel* intersection_kernel = new cl::Kernel(program, "triangle_plane_intersection");
-        cl::Kernel* polygon_kernel = new cl::Kernel(program, "form_polygons");
-        cl::Kernel* segment_kernel = new cl::Kernel(program, "sort_segments");
+        // Create RAII-managed kernel objects
+        intersection_kernel_ = std::unique_ptr<void, void(*)(void*)>(
+            new cl::Kernel(program, "triangle_plane_intersection"),
+            [](void* ptr) { delete reinterpret_cast<cl::Kernel*>(ptr); }
+        );
         
-        intersection_kernel_ = reinterpret_cast<void*>(intersection_kernel);
-        polygon_kernel_ = reinterpret_cast<void*>(polygon_kernel);
-        segment_kernel_ = reinterpret_cast<void*>(segment_kernel);
+        polygon_kernel_ = std::unique_ptr<void, void(*)(void*)>(
+            new cl::Kernel(program, "form_polygons"),
+            [](void* ptr) { delete reinterpret_cast<cl::Kernel*>(ptr); }
+        );
+        
+        segment_kernel_ = std::unique_ptr<void, void(*)(void*)>(
+            new cl::Kernel(program, "sort_segments"),
+            [](void* ptr) { delete reinterpret_cast<cl::Kernel*>(ptr); }
+        );
         
         logger.info("✅ OpenCL kernels compiled and loaded successfully");
         return true;
@@ -343,9 +372,9 @@ std::vector<GPULayerResult> GPUSlicer::process_with_opencl(
     results.reserve(layer_heights.size());
     
     try {
-        cl::Context* context = reinterpret_cast<cl::Context*>(opencl_context_);
-        cl::CommandQueue* queue = reinterpret_cast<cl::CommandQueue*>(opencl_queue_);
-        cl::Kernel* kernel = reinterpret_cast<cl::Kernel*>(intersection_kernel_);
+        cl::Context* context = reinterpret_cast<cl::Context*>(opencl_context_.get());
+        cl::CommandQueue* queue = reinterpret_cast<cl::CommandQueue*>(opencl_queue_.get());
+        cl::Kernel* kernel = reinterpret_cast<cl::Kernel*>(intersection_kernel_.get());
         
         // Create GPU buffers
         size_t triangle_count = mesh.triangles.size();

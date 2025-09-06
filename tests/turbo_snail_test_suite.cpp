@@ -8,6 +8,8 @@
 #include <chrono>
 #include <iomanip>
 #include <algorithm>
+#include <future>
+#include <thread>
 
 namespace turbo_snail {
 namespace testing {
@@ -289,8 +291,54 @@ TestResult TurboSnailTestSuite::stress_test_large_triangle_count() {
 TestResult TurboSnailTestSuite::stress_test_concurrent_operations() {
     TestResult result;
     result.test_name = "Concurrent Operations Stress Test";
-    result.status = TestStatus::SKIPPED;
-    result.error_message = "Concurrent testing not yet implemented";
+    
+    auto& logger = utils::Logger::instance();
+    logger.info("🔄 Running concurrent operations stress test");
+    
+    try {
+        std::vector<std::future<bool>> futures;
+        const int num_threads = std::min(4, static_cast<int>(std::thread::hardware_concurrency()));
+        
+        // Launch multiple turbo-snail operations concurrently
+        for (int i = 0; i < num_threads; ++i) {
+            futures.push_back(std::async(std::launch::async, [i, this]() {
+                try {
+                    // Use different test files for each thread to avoid file conflicts
+                    std::string test_file = (i % 2 == 0) ? "tests/test_cube.3mf" : "tests/3dbenchy.stl";
+                    std::string output_file = "concurrent_test_" + std::to_string(i) + ".gcode";
+                    
+                    auto test_result = execute_turbo_snail_test(test_file, 
+                                                              "Concurrent Thread " + std::to_string(i), 
+                                                              {"-o", output_file, "-v"});
+                    return test_result.status == TestStatus::PASSED;
+                } catch (const std::exception& e) {
+                    std::cerr << "Concurrent test exception: " << e.what() << std::endl;
+                    return false;
+                }
+            }));
+        }
+        
+        // Wait for all operations to complete
+        bool all_passed = true;
+        for (auto& future : futures) {
+            if (!future.get()) {
+                all_passed = false;
+            }
+        }
+        
+        if (all_passed) {
+            result.status = TestStatus::PASSED;
+            result.error_message = "All " + std::to_string(num_threads) + " concurrent operations completed successfully";
+        } else {
+            result.status = TestStatus::FAILED;
+            result.error_message = "Some concurrent operations failed";
+        }
+        
+    } catch (const std::exception& e) {
+        result.status = TestStatus::FAILED;
+        result.error_message = "Concurrent test exception: " + std::string(e.what());
+    }
+    
     return result;
 }
 

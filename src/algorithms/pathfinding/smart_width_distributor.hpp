@@ -132,6 +132,17 @@ public:
     );
     
     /**
+     * @brief Helper function for point-to-line distance calculation
+     * @param point Point to measure from
+     * @param segment Line segment to measure to
+     * @return Shortest distance from point to segment
+     */
+    static double point_to_line_distance(
+        const geometry::Point2D& point, 
+        const geometry::LineSegment2D& segment
+    );
+    
+    /**
      * @brief Validate physics constraints for printability
      * @param segments Input segments
      * @param widths Proposed widths

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project DefaultTargets="Build" ToolsVersion="16.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <PreferredToolArchitecture>x64</PreferredToolArchitecture>
   </PropertyGroup>
@@ -22,8 +22,9 @@
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
-    <ProjectGuid>{650BEC1E-6CB5-3382-A6F7-F7A99356BA90}</ProjectGuid>
+    <ProjectGuid>{1281EB56-014C-308F-A21E-14563547E2CC}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
+    <VcpkgEnabled>false</VcpkgEnabled>
     <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
     <Platform>x64</Platform>
     <ProjectName>turbo-snail-test-suite</ProjectName>
@@ -33,51 +34,51 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <CharacterSet>MultiByte</CharacterSet>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v142</PlatformToolset>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <CharacterSet>MultiByte</CharacterSet>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v142</PlatformToolset>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <CharacterSet>MultiByte</CharacterSet>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v142</PlatformToolset>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <CharacterSet>MultiByte</CharacterSet>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v142</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
   <ImportGroup Label="PropertySheets">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="do_not_import_user.props" Condition="exists('do_not_import_user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
     <_ProjectFileVersion>10.0.20506.1</_ProjectFileVersion>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Users\O DdD\Desktop\Mako family\Mako\build\tests\Debug\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\tests\Debug\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">turbo-snail-test-suite.dir\Debug\</IntDir>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">turbo-snail-test-suite</TargetName>
     <TargetExt Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">.exe</TargetExt>
     <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</LinkIncremental>
     <GenerateManifest Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</GenerateManifest>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Users\O DdD\Desktop\Mako family\Mako\build\tests\Release\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\tests\Release\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">turbo-snail-test-suite.dir\Release\</IntDir>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">turbo-snail-test-suite</TargetName>
     <TargetExt Condition="'$(Configuration)|$(Platform)'=='Release|x64'">.exe</TargetExt>
     <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkIncremental>
     <GenerateManifest Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</GenerateManifest>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Users\O DdD\Desktop\Mako family\Mako\build\tests\MinSizeRel\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\tests\MinSizeRel\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">turbo-snail-test-suite.dir\MinSizeRel\</IntDir>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">turbo-snail-test-suite</TargetName>
     <TargetExt Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">.exe</TargetExt>
     <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</LinkIncremental>
     <GenerateManifest Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">true</GenerateManifest>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Users\O DdD\Desktop\Mako family\Mako\build\tests\RelWithDebInfo\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\tests\RelWithDebInfo\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">turbo-snail-test-suite.dir\RelWithDebInfo\</IntDir>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">turbo-snail-test-suite</TargetName>
     <TargetExt Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">.exe</TargetExt>
@@ -86,11 +87,13 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\tests;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/vcpkg/installed/x64-windows/include"</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <ExceptionHandling>Sync</ExceptionHandling>
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
       <InlineFunctionExpansion>Disabled</InlineFunctionExpansion>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <Optimization>MaxSpeed</Optimization>
@@ -99,29 +102,41 @@
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <UseFullPaths>false</UseFullPaths>
       <WarningLevel>Level3</WarningLevel>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="Debug"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;HAVE_CLIPPER2;HAVE_BOOST_GEOMETRY;HAVE_ASSIMP;HAVE_OPENCL;BOOST_FILESYSTEM_NO_LIB;BOOST_FILESYSTEM_DYN_LINK=1;CLIPPER2_MAX_DECIMAL_PRECISION=8;CMAKE_INTDIR="Debug"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_DEBUG;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR=\"Debug\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\tests;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_DEBUG;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;HAVE_CLIPPER2;HAVE_BOOST_GEOMETRY;HAVE_ASSIMP;HAVE_OPENCL;BOOST_FILESYSTEM_NO_LIB;BOOST_FILESYSTEM_DYN_LINK=1;CLIPPER2_MAX_DECIMAL_PRECISION=8;CMAKE_INTDIR=\"Debug\"</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\tests;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
       <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
       <ProxyFileName>%(Filename)_p.c</ProxyFileName>
     </Midl>
+    <PostBuildEvent>
+      <Message></Message>
+      <Command>setlocal
+"C:\Program Files\PowerShell\7\pwsh.exe" -noprofile -executionpolicy Bypass -file "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/vcpkg/scripts/buildsystems/msbuild/applocal.ps1" -targetBinary "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/Debug/turbo-snail-test-suite.exe" -installedDir "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/vcpkg/installed/x64-windows/debug/bin" -OutVariable out
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+    </PostBuildEvent>
     <Link>
-      <AdditionalDependencies>..\Debug\turbo_snail_utils.lib;..\Debug\turbo_snail_io.lib;..\Debug\turbo_snail_geometry.lib;..\Debug\turbo_snail_algorithms.lib;..\Debug\turbo_snail_slicing.lib;..\Debug\turbo_snail_gpu.lib;..\Debug\turbo_snail_performance.lib;..\Debug\turbo_snail_config.lib;..\Debug\turbo_snail_slicing.lib;..\Debug\turbo_snail_geometry.lib;..\Debug\turbo_snail_utils.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>..\Debug\turbo_snail_utils.lib;..\Debug\turbo_snail_io.lib;..\Debug\turbo_snail_geometry.lib;..\Debug\turbo_snail_algorithms.lib;..\Debug\turbo_snail_slicing.lib;..\Debug\turbo_snail_gpu.lib;..\Debug\turbo_snail_performance.lib;..\Debug\turbo_snail_config.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\debug\lib\assimp-vc143-mtd.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\debug\lib\Clipper2.lib;..\Debug\turbo_snail_slicing.lib;..\Debug\turbo_snail_geometry.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\debug\lib\boost_filesystem-vc143-mt-gd-x64-1_88.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\debug\lib\boost_system-vc143-mt-gd-x64-1_88.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\debug\lib\OpenCL.lib;..\Debug\turbo_snail_utils.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <ImportLibrary>C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/Debug/turbo-snail-test-suite.lib</ImportLibrary>
-      <ProgramDataBaseFile>C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/Debug/turbo-snail-test-suite.pdb</ProgramDataBaseFile>
+      <ImportLibrary>C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/Debug/turbo-snail-test-suite.lib</ImportLibrary>
+      <ProgramDataBaseFile>C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/Debug/turbo-snail-test-suite.pdb</ProgramDataBaseFile>
       <SubSystem>Console</SubSystem>
     </Link>
     <ProjectReference>
@@ -130,9 +145,11 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\tests;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/vcpkg/installed/x64-windows/include"</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <ExceptionHandling>Sync</ExceptionHandling>
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <Optimization>MaxSpeed</Optimization>
@@ -141,31 +158,43 @@
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <UseFullPaths>false</UseFullPaths>
       <WarningLevel>Level3</WarningLevel>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="Release"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;HAVE_CLIPPER2;HAVE_BOOST_GEOMETRY;HAVE_ASSIMP;HAVE_OPENCL;BOOST_FILESYSTEM_NO_LIB;BOOST_FILESYSTEM_DYN_LINK=1;CLIPPER2_MAX_DECIMAL_PRECISION=8;CMAKE_INTDIR="Release"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <DebugInformationFormat>
       </DebugInformationFormat>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR=\"Release\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\tests;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;HAVE_CLIPPER2;HAVE_BOOST_GEOMETRY;HAVE_ASSIMP;HAVE_OPENCL;BOOST_FILESYSTEM_NO_LIB;BOOST_FILESYSTEM_DYN_LINK=1;CLIPPER2_MAX_DECIMAL_PRECISION=8;CMAKE_INTDIR=\"Release\"</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\tests;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
       <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
       <ProxyFileName>%(Filename)_p.c</ProxyFileName>
     </Midl>
+    <PostBuildEvent>
+      <Message></Message>
+      <Command>setlocal
+"C:\Program Files\PowerShell\7\pwsh.exe" -noprofile -executionpolicy Bypass -file "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/vcpkg/scripts/buildsystems/msbuild/applocal.ps1" -targetBinary "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/Release/turbo-snail-test-suite.exe" -installedDir "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/vcpkg/installed/x64-windows/bin" -OutVariable out
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+    </PostBuildEvent>
     <Link>
-      <AdditionalDependencies>..\Release\turbo_snail_utils.lib;..\Release\turbo_snail_io.lib;..\Release\turbo_snail_geometry.lib;..\Release\turbo_snail_algorithms.lib;..\Release\turbo_snail_slicing.lib;..\Release\turbo_snail_gpu.lib;..\Release\turbo_snail_performance.lib;..\Release\turbo_snail_config.lib;..\Release\turbo_snail_slicing.lib;..\Release\turbo_snail_geometry.lib;..\Release\turbo_snail_utils.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>..\Release\turbo_snail_utils.lib;..\Release\turbo_snail_io.lib;..\Release\turbo_snail_geometry.lib;..\Release\turbo_snail_algorithms.lib;..\Release\turbo_snail_slicing.lib;..\Release\turbo_snail_gpu.lib;..\Release\turbo_snail_performance.lib;..\Release\turbo_snail_config.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\assimp-vc143-mt.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\Clipper2.lib;..\Release\turbo_snail_slicing.lib;..\Release\turbo_snail_geometry.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\boost_filesystem-vc143-mt-x64-1_88.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\boost_system-vc143-mt-x64-1_88.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\OpenCL.lib;..\Release\turbo_snail_utils.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <ImportLibrary>C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/Release/turbo-snail-test-suite.lib</ImportLibrary>
-      <ProgramDataBaseFile>C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/Release/turbo-snail-test-suite.pdb</ProgramDataBaseFile>
+      <ImportLibrary>C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/Release/turbo-snail-test-suite.lib</ImportLibrary>
+      <ProgramDataBaseFile>C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/Release/turbo-snail-test-suite.pdb</ProgramDataBaseFile>
       <SubSystem>Console</SubSystem>
     </Link>
     <ProjectReference>
@@ -174,9 +203,11 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\tests;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/vcpkg/installed/x64-windows/include"</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <ExceptionHandling>Sync</ExceptionHandling>
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <Optimization>MaxSpeed</Optimization>
@@ -185,31 +216,43 @@
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <UseFullPaths>false</UseFullPaths>
       <WarningLevel>Level3</WarningLevel>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="MinSizeRel"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;HAVE_CLIPPER2;HAVE_BOOST_GEOMETRY;HAVE_ASSIMP;HAVE_OPENCL;BOOST_FILESYSTEM_NO_LIB;BOOST_FILESYSTEM_DYN_LINK=1;CLIPPER2_MAX_DECIMAL_PRECISION=8;CMAKE_INTDIR="MinSizeRel"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
       <DebugInformationFormat>
       </DebugInformationFormat>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR=\"MinSizeRel\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\tests;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;HAVE_CLIPPER2;HAVE_BOOST_GEOMETRY;HAVE_ASSIMP;HAVE_OPENCL;BOOST_FILESYSTEM_NO_LIB;BOOST_FILESYSTEM_DYN_LINK=1;CLIPPER2_MAX_DECIMAL_PRECISION=8;CMAKE_INTDIR=\"MinSizeRel\"</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\tests;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
       <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
       <ProxyFileName>%(Filename)_p.c</ProxyFileName>
     </Midl>
+    <PostBuildEvent>
+      <Message></Message>
+      <Command>setlocal
+"C:\Program Files\PowerShell\7\pwsh.exe" -noprofile -executionpolicy Bypass -file "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/vcpkg/scripts/buildsystems/msbuild/applocal.ps1" -targetBinary "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/MinSizeRel/turbo-snail-test-suite.exe" -installedDir "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/vcpkg/installed/x64-windows/bin" -OutVariable out
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+    </PostBuildEvent>
     <Link>
-      <AdditionalDependencies>..\MinSizeRel\turbo_snail_utils.lib;..\MinSizeRel\turbo_snail_io.lib;..\MinSizeRel\turbo_snail_geometry.lib;..\MinSizeRel\turbo_snail_algorithms.lib;..\MinSizeRel\turbo_snail_slicing.lib;..\MinSizeRel\turbo_snail_gpu.lib;..\MinSizeRel\turbo_snail_performance.lib;..\MinSizeRel\turbo_snail_config.lib;..\MinSizeRel\turbo_snail_slicing.lib;..\MinSizeRel\turbo_snail_geometry.lib;..\MinSizeRel\turbo_snail_utils.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>..\MinSizeRel\turbo_snail_utils.lib;..\MinSizeRel\turbo_snail_io.lib;..\MinSizeRel\turbo_snail_geometry.lib;..\MinSizeRel\turbo_snail_algorithms.lib;..\MinSizeRel\turbo_snail_slicing.lib;..\MinSizeRel\turbo_snail_gpu.lib;..\MinSizeRel\turbo_snail_performance.lib;..\MinSizeRel\turbo_snail_config.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\assimp-vc143-mt.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\Clipper2.lib;..\MinSizeRel\turbo_snail_slicing.lib;..\MinSizeRel\turbo_snail_geometry.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\boost_filesystem-vc143-mt-x64-1_88.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\boost_system-vc143-mt-x64-1_88.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\OpenCL.lib;..\MinSizeRel\turbo_snail_utils.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <ImportLibrary>C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/MinSizeRel/turbo-snail-test-suite.lib</ImportLibrary>
-      <ProgramDataBaseFile>C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/MinSizeRel/turbo-snail-test-suite.pdb</ProgramDataBaseFile>
+      <ImportLibrary>C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/MinSizeRel/turbo-snail-test-suite.lib</ImportLibrary>
+      <ProgramDataBaseFile>C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/MinSizeRel/turbo-snail-test-suite.pdb</ProgramDataBaseFile>
       <SubSystem>Console</SubSystem>
     </Link>
     <ProjectReference>
@@ -218,10 +261,12 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\tests;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/vcpkg/installed/x64-windows/include"</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <ExceptionHandling>Sync</ExceptionHandling>
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <Optimization>MaxSpeed</Optimization>
@@ -230,29 +275,41 @@
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <UseFullPaths>false</UseFullPaths>
       <WarningLevel>Level3</WarningLevel>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="RelWithDebInfo"</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;HAVE_CLIPPER2;HAVE_BOOST_GEOMETRY;HAVE_ASSIMP;HAVE_OPENCL;BOOST_FILESYSTEM_NO_LIB;BOOST_FILESYSTEM_DYN_LINK=1;CLIPPER2_MAX_DECIMAL_PRECISION=8;CMAKE_INTDIR="RelWithDebInfo"</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)</ObjectFileName>
     </ClCompile>
     <ResourceCompile>
-      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR=\"RelWithDebInfo\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\tests;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;_CRT_SECURE_NO_WARNINGS;HAVE_CLIPPER2;HAVE_BOOST_GEOMETRY;HAVE_ASSIMP;HAVE_OPENCL;BOOST_FILESYSTEM_NO_LIB;BOOST_FILESYSTEM_DYN_LINK=1;CLIPPER2_MAX_DECIMAL_PRECISION=8;CMAKE_INTDIR=\"RelWithDebInfo\"</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Mako\tests;C:\Users\O DdD\Desktop\Mako family\Mako\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
       <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
       <ProxyFileName>%(Filename)_p.c</ProxyFileName>
     </Midl>
+    <PostBuildEvent>
+      <Message></Message>
+      <Command>setlocal
+"C:\Program Files\PowerShell\7\pwsh.exe" -noprofile -executionpolicy Bypass -file "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/vcpkg/scripts/buildsystems/msbuild/applocal.ps1" -targetBinary "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/RelWithDebInfo/turbo-snail-test-suite.exe" -installedDir "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/vcpkg/installed/x64-windows/bin" -OutVariable out
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+    </PostBuildEvent>
     <Link>
-      <AdditionalDependencies>..\RelWithDebInfo\turbo_snail_utils.lib;..\RelWithDebInfo\turbo_snail_io.lib;..\RelWithDebInfo\turbo_snail_geometry.lib;..\RelWithDebInfo\turbo_snail_algorithms.lib;..\RelWithDebInfo\turbo_snail_slicing.lib;..\RelWithDebInfo\turbo_snail_gpu.lib;..\RelWithDebInfo\turbo_snail_performance.lib;..\RelWithDebInfo\turbo_snail_config.lib;..\RelWithDebInfo\turbo_snail_slicing.lib;..\RelWithDebInfo\turbo_snail_geometry.lib;..\RelWithDebInfo\turbo_snail_utils.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>..\RelWithDebInfo\turbo_snail_utils.lib;..\RelWithDebInfo\turbo_snail_io.lib;..\RelWithDebInfo\turbo_snail_geometry.lib;..\RelWithDebInfo\turbo_snail_algorithms.lib;..\RelWithDebInfo\turbo_snail_slicing.lib;..\RelWithDebInfo\turbo_snail_gpu.lib;..\RelWithDebInfo\turbo_snail_performance.lib;..\RelWithDebInfo\turbo_snail_config.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\assimp-vc143-mt.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\Clipper2.lib;..\RelWithDebInfo\turbo_snail_slicing.lib;..\RelWithDebInfo\turbo_snail_geometry.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\boost_filesystem-vc143-mt-x64-1_88.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\boost_system-vc143-mt-x64-1_88.lib;C:\Users\O DdD\Desktop\Mako family\Turbo Snail\vcpkg\installed\x64-windows\lib\OpenCL.lib;..\RelWithDebInfo\turbo_snail_utils.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <ImportLibrary>C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/RelWithDebInfo/turbo-snail-test-suite.lib</ImportLibrary>
-      <ProgramDataBaseFile>C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/RelWithDebInfo/turbo-snail-test-suite.pdb</ProgramDataBaseFile>
+      <ImportLibrary>C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/RelWithDebInfo/turbo-snail-test-suite.lib</ImportLibrary>
+      <ProgramDataBaseFile>C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/RelWithDebInfo/turbo-snail-test-suite.pdb</ProgramDataBaseFile>
       <SubSystem>Console</SubSystem>
     </Link>
     <ProjectReference>
@@ -260,11 +317,11 @@
     </ProjectReference>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <CustomBuild Include="C:\Users\O DdD\Desktop\Mako family\Mako\tests\CMakeLists.txt">
+    <CustomBuild Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests\CMakeLists.txt">
       <UseUtf8Encoding>Always</UseUtf8Encoding>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Building Custom Rule C:/Users/O DdD/Desktop/Mako family/Mako/tests/CMakeLists.txt</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Building Custom Rule C:/Users/O DdD/Desktop/Mako family/Turbo Snail/tests/CMakeLists.txt</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">setlocal
-"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/O DdD/Desktop/Mako family/Mako" "-BC:/Users/O DdD/Desktop/Mako family/Mako/build" --check-stamp-file "C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/CMakeFiles/generate.stamp"
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/O DdD/Desktop/Mako family/Turbo Snail" "-BC:/Users/O DdD/Desktop/Mako family/Turbo Snail/build" --check-stamp-file "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/CMakeFiles/generate.stamp"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -273,11 +330,11 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Users\O DdD\Desktop\Mako family\Mako\build\tests\CMakeFiles\generate.stamp</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\tests\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Building Custom Rule C:/Users/O DdD/Desktop/Mako family/Mako/tests/CMakeLists.txt</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Building Custom Rule C:/Users/O DdD/Desktop/Mako family/Turbo Snail/tests/CMakeLists.txt</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">setlocal
-"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/O DdD/Desktop/Mako family/Mako" "-BC:/Users/O DdD/Desktop/Mako family/Mako/build" --check-stamp-file "C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/CMakeFiles/generate.stamp"
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/O DdD/Desktop/Mako family/Turbo Snail" "-BC:/Users/O DdD/Desktop/Mako family/Turbo Snail/build" --check-stamp-file "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/CMakeFiles/generate.stamp"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -286,11 +343,11 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Users\O DdD\Desktop\Mako family\Mako\build\tests\CMakeFiles\generate.stamp</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\tests\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Building Custom Rule C:/Users/O DdD/Desktop/Mako family/Mako/tests/CMakeLists.txt</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Building Custom Rule C:/Users/O DdD/Desktop/Mako family/Turbo Snail/tests/CMakeLists.txt</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">setlocal
-"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/O DdD/Desktop/Mako family/Mako" "-BC:/Users/O DdD/Desktop/Mako family/Mako/build" --check-stamp-file "C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/CMakeFiles/generate.stamp"
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/O DdD/Desktop/Mako family/Turbo Snail" "-BC:/Users/O DdD/Desktop/Mako family/Turbo Snail/build" --check-stamp-file "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/CMakeFiles/generate.stamp"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -299,11 +356,11 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Users\O DdD\Desktop\Mako family\Mako\build\tests\CMakeFiles\generate.stamp</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\tests\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Building Custom Rule C:/Users/O DdD/Desktop/Mako family/Mako/tests/CMakeLists.txt</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Building Custom Rule C:/Users/O DdD/Desktop/Mako family/Turbo Snail/tests/CMakeLists.txt</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">setlocal
-"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/O DdD/Desktop/Mako family/Mako" "-BC:/Users/O DdD/Desktop/Mako family/Mako/build" --check-stamp-file "C:/Users/O DdD/Desktop/Mako family/Mako/build/tests/CMakeFiles/generate.stamp"
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/O DdD/Desktop/Mako family/Turbo Snail" "-BC:/Users/O DdD/Desktop/Mako family/Turbo Snail/build" --check-stamp-file "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/tests/CMakeFiles/generate.stamp"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -312,51 +369,51 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">%(AdditionalInputs)</AdditionalInputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Users\O DdD\Desktop\Mako family\Mako\build\tests\CMakeFiles\generate.stamp</Outputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\tests\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">false</LinkObjects>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="C:\Users\O DdD\Desktop\Mako family\Mako\tests\run_test_suite.cpp" />
-    <ClCompile Include="C:\Users\O DdD\Desktop\Mako family\Mako\tests\turbo_snail_test_suite.cpp" />
+    <ClCompile Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests\run_test_suite.cpp" />
+    <ClCompile Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\tests\turbo_snail_test_suite.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\ZERO_CHECK.vcxproj">
-      <Project>{E9443C25-63B0-3FDE-9084-53EB3710E59A}</Project>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\ZERO_CHECK.vcxproj">
+      <Project>{9CFC0782-1494-3A32-B536-30CB32C6E693}</Project>
       <Name>ZERO_CHECK</Name>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_algorithms.vcxproj">
-      <Project>{3969A837-AB6E-388E-8673-A0DB3DBDFF06}</Project>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\turbo_snail_algorithms.vcxproj">
+      <Project>{AB70F41D-3A31-37FC-AFCF-272A5D296A84}</Project>
       <Name>turbo_snail_algorithms</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_config.vcxproj">
-      <Project>{538F32C3-E65E-30AF-AC76-362798114349}</Project>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\turbo_snail_config.vcxproj">
+      <Project>{21B8889D-6C76-391B-A3DB-F44EB058B7D6}</Project>
       <Name>turbo_snail_config</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_geometry.vcxproj">
-      <Project>{81401670-2A95-376A-B82A-1A2739F677B0}</Project>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\turbo_snail_geometry.vcxproj">
+      <Project>{F6A067DA-F563-32D1-AE80-8803007BBA32}</Project>
       <Name>turbo_snail_geometry</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_gpu.vcxproj">
-      <Project>{37F29DD5-49D8-3312-9A33-E7527C758B99}</Project>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\turbo_snail_gpu.vcxproj">
+      <Project>{CF490C29-36B3-33CB-839D-7CE36D03AD70}</Project>
       <Name>turbo_snail_gpu</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_io.vcxproj">
-      <Project>{B7BC49DD-ED58-366F-8CC3-0D0D4B173DDB}</Project>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\turbo_snail_io.vcxproj">
+      <Project>{96E29BED-2E3B-3340-BF57-431ECFB50B02}</Project>
       <Name>turbo_snail_io</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_performance.vcxproj">
-      <Project>{30879291-A745-3896-8DE7-4A79FCF307E0}</Project>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\turbo_snail_performance.vcxproj">
+      <Project>{ADC191BE-1813-3806-BFC3-66C0099EF77B}</Project>
       <Name>turbo_snail_performance</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_slicing.vcxproj">
-      <Project>{72A9B463-CF09-3BBB-BBA3-FAFA198E3598}</Project>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\turbo_snail_slicing.vcxproj">
+      <Project>{C954E348-BEAA-31FA-B17F-246AD1189D75}</Project>
       <Name>turbo_snail_slicing</Name>
     </ProjectReference>
-    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Mako\build\turbo_snail_utils.vcxproj">
-      <Project>{2EA90D96-E8AA-37DF-8A9D-8401CC0BB45B}</Project>
+    <ProjectReference Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\turbo_snail_utils.vcxproj">
+      <Project>{69CC8068-492C-3A1E-8243-C9E676518856}</Project>
       <Name>turbo_snail_utils</Name>
     </ProjectReference>
   </ItemGroup>

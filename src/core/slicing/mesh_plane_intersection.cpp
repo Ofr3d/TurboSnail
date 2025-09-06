@@ -9,6 +9,7 @@
 #include <cmath>
 #include <limits>
 #include <thread>
+#include <thread>
 #include <atomic>
 
 namespace turbo_snail {
@@ -60,16 +61,76 @@ SliceIntersectionResult MeshPlaneIntersector::intersect_mesh_with_plane(const Me
     result.triangle_intersections.resize(mesh.triangles.size());
     result.triangles_processed = static_cast<int>(mesh.triangles.size());
     
-    if (params.parallel_processing && mesh.triangles.size() > 1000) {
-        process_triangles_parallel(mesh, plane_point, plane_normal, params, result.triangle_intersections);
-    } else {
-        // Sequential processing
-        for (size_t i = 0; i < mesh.triangles.size(); ++i) {
-            result.triangle_intersections[i] = intersect_triangle_with_plane(
-                mesh.triangles[i], static_cast<int>(i), plane_point, plane_normal, params);
+    // Adaptive parallel processing threshold based on hardware
+    size_t parallel_threshold = std::max(static_cast<size_t>(100), static_cast<size_t>(std::thread::hardware_concurrency()) * 50UL);
+    
+    // Check if we can use spatial acceleration for Z-plane intersection
+    bool use_spatial_culling = spatial_index_built_ && 
+                              std::abs(plane_normal.x) < 1e-6 && 
+                              std::abs(plane_normal.y) < 1e-6 && 
+                              std::abs(plane_normal.z - 1.0) < 1e-6;
+    
+    if (use_spatial_culling) {
+        // SPATIAL ACCELERATION: Only process triangles near the plane
+        std::vector<int> candidate_triangles = get_triangles_near_plane(plane_point.z, params.tolerance * 10);
+        
+        // Initialize all results as no intersection
+        std::fill(result.triangle_intersections.begin(), result.triangle_intersections.end(), TrianglePlaneIntersection{});
+        
+        if (params.parallel_processing && candidate_triangles.size() > parallel_threshold) {
+            // Parallel processing of candidate triangles only
+            std::atomic<size_t> current_candidate{0};
+            std::vector<std::thread> threads;
+            int num_threads = std::min(params.max_threads, static_cast<int>(std::thread::hardware_concurrency()));
             
-            if (i % 1000 == 0) {
-                update_progress(0.1 + 0.5 * (i / double(mesh.triangles.size())));
+            auto worker = [&]() {
+                size_t candidate_index;
+                while ((candidate_index = current_candidate.fetch_add(1)) < candidate_triangles.size()) {
+                    int triangle_id = candidate_triangles[candidate_index];
+                    result.triangle_intersections[triangle_id] = intersect_triangle_with_plane(
+                        mesh.triangles[triangle_id], triangle_id, plane_point, plane_normal, params);
+                }
+            };
+            
+            for (int i = 0; i < num_threads; ++i) {
+                threads.emplace_back(worker);
+            }
+            
+            for (auto& thread : threads) {
+                thread.join();
+            }
+        } else {
+            // Sequential processing of candidate triangles only
+            size_t progress_interval = std::max(static_cast<size_t>(1), candidate_triangles.size() / 100UL);
+            
+            for (size_t i = 0; i < candidate_triangles.size(); ++i) {
+                int triangle_id = candidate_triangles[i];
+                result.triangle_intersections[triangle_id] = intersect_triangle_with_plane(
+                    mesh.triangles[triangle_id], triangle_id, plane_point, plane_normal, params);
+                
+                if (i % progress_interval == 0) {
+                    update_progress(0.1 + 0.5 * (i / double(candidate_triangles.size())));
+                }
+            }
+        }
+        
+        // Update statistics to reflect spatial culling efficiency
+        result.triangles_processed = static_cast<int>(candidate_triangles.size());
+    } else {
+        // Fallback to full triangle processing
+        if (params.parallel_processing && mesh.triangles.size() > parallel_threshold) {
+            process_triangles_parallel(mesh, plane_point, plane_normal, params, result.triangle_intersections);
+        } else {
+            // Sequential processing with adaptive progress reporting
+            size_t progress_interval = std::max(static_cast<size_t>(1), mesh.triangles.size() / 100UL); // Update every 1%
+            
+            for (size_t i = 0; i < mesh.triangles.size(); ++i) {
+                result.triangle_intersections[i] = intersect_triangle_with_plane(
+                    mesh.triangles[i], static_cast<int>(i), plane_point, plane_normal, params);
+                
+                if (i % progress_interval == 0) {
+                    update_progress(0.1 + 0.5 * (i / double(mesh.triangles.size())));
+                }
             }
         }
     }
@@ -87,7 +148,16 @@ SliceIntersectionResult MeshPlaneIntersector::intersect_mesh_with_plane(const Me
                     break;
                 case TrianglePlaneIntersection::COPLANAR:
                     result.coplanar_triangles++;
-                    // Convert polygon to segments (for now, simplified)
+                    // Process coplanar triangle - convert to polygon edges
+                    if (!tri_intersection.coplanar_polygon.empty()) {
+                        for (size_t i = 0; i < tri_intersection.coplanar_polygon.size(); ++i) {
+                            size_t next = (i + 1) % tri_intersection.coplanar_polygon.size();
+                            result.intersection_segments.emplace_back(
+                                tri_intersection.coplanar_polygon[i],
+                                tri_intersection.coplanar_polygon[next]
+                            );
+                        }
+                    }
                     break;
                 default:
                     break;
@@ -551,6 +621,42 @@ void MeshPlaneIntersector::clear_spatial_index() {
     spatial_index_built_ = false;
 }
 
+std::vector<int> MeshPlaneIntersector::get_triangles_near_plane(double z_height, double tolerance) {
+    std::vector<int> candidate_triangles;
+    
+    if (!spatial_index_built_ || spatial_grid_.empty()) {
+        return candidate_triangles;
+    }
+    
+    // Query all grid cells that might intersect with the plane
+    double min_z = z_height - tolerance;
+    double max_z = z_height + tolerance;
+    
+    for (int x = 0; x < grid_width_; ++x) {
+        for (int y = 0; y < grid_height_; ++y) {
+            for (int z = 0; z < grid_depth_; ++z) {
+                const auto& cell = spatial_grid_[x][y][z];
+                
+                // Check if cell's Z range intersects with plane range
+                if (cell.max_z >= min_z && cell.min_z <= max_z) {
+                    for (int triangle_id : cell.triangle_indices) {
+                        candidate_triangles.push_back(triangle_id);
+                    }
+                }
+            }
+        }
+    }
+    
+    // Remove duplicates (triangle might be in multiple cells)
+    std::sort(candidate_triangles.begin(), candidate_triangles.end());
+    candidate_triangles.erase(
+        std::unique(candidate_triangles.begin(), candidate_triangles.end()),
+        candidate_triangles.end()
+    );
+    
+    return candidate_triangles;
+}
+
 bool MeshPlaneIntersector::validate_intersection_result(const TrianglePlaneIntersection& result,
                                                        const Triangle& triangle,
                                                        const IntersectionParameters& params) {
@@ -649,10 +755,10 @@ std::vector<Polygons> slice_mesh_at_heights(const Mesh& mesh,
         std::vector<Polygons> results(z_heights.size());
         MeshPlaneIntersector simple_intersector;
         
-        // Use minimal parameters to avoid memory allocation issues
+        // Use optimized parameters - spatial acceleration benefits all mesh sizes
         IntersectionParameters simple_params;
-        simple_params.use_spatial_acceleration = false;
-        simple_params.parallel_processing = false;
+        simple_params.use_spatial_acceleration = true;  // Always enable for better performance
+        simple_params.parallel_processing = true;      // Enable for better utilization
         simple_params.tolerance = 1e-6;
         
         for (size_t i = 0; i < z_heights.size(); ++i) {

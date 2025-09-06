@@ -123,7 +123,7 @@ private:
 };
 
 // Macro for easy scoped timing
-#define MAKO_TIME_SCOPE(timer, name) \
-    mako::utils::ScopedTimer _scoped_timer(timer, name)
+#define TURBO_TIME_SCOPE(timer, name) \
+    turbo_snail::utils::ScopedTimer _scoped_timer(timer, name)
 
 } // namespace turbo_snail::utils

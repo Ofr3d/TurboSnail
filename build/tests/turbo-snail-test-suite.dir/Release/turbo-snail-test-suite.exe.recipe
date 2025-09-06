@@ -2,10 +2,10 @@
 <Project>
   <ProjectOutputs>
     <ProjectOutput>
-      <FullPath>C:\Users\O DdD\Desktop\Mako family\Mako\build\x64\Release\ZERO_CHECK</FullPath>
+      <FullPath>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\x64\Release\ZERO_CHECK</FullPath>
     </ProjectOutput>
     <ProjectOutput>
-      <FullPath>C:\Users\O DdD\Desktop\Mako family\Mako\build\tests\Release\turbo-snail-test-suite.exe</FullPath>
+      <FullPath>C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\tests\Release\turbo-snail-test-suite.exe</FullPath>
     </ProjectOutput>
   </ProjectOutputs>
   <ContentFiles />

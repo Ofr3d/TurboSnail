@@ -1,25 +1,25 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project ToolsVersion="16.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <ClCompile Include="C:\Users\O DdD\Desktop\Mako family\Mako\src\utils\logging.cpp">
+    <ClCompile Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src\utils\logging.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="C:\Users\O DdD\Desktop\Mako family\Mako\src\utils\math_utils.cpp">
+    <ClCompile Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src\utils\math_utils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="C:\Users\O DdD\Desktop\Mako family\Mako\src\utils\performance_timer.cpp">
+    <ClCompile Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src\utils\performance_timer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="C:\Users\O DdD\Desktop\Mako family\Mako\src\utils\memory_pool.cpp">
+    <ClCompile Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src\utils\memory_pool.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <CustomBuild Include="C:\Users\O DdD\Desktop\Mako family\Mako\CMakeLists.txt" />
+    <CustomBuild Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\CMakeLists.txt" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Source Files">
-      <UniqueIdentifier>{D0CC727A-5960-3090-A65E-9847299D6FB4}</UniqueIdentifier>
+      <UniqueIdentifier>{CAB7265A-CCD2-3305-BCC2-AF38ED64ED54}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

@@ -13,7 +13,7 @@ RequestExecutionLevel admin
 InstallDir "$PROGRAMFILES64\${APPNAME}"
 
 Name "${APPNAME}"
-Icon "assets\mako_icon.ico"
+Icon "assets\turbo_snail_icon.ico"
 outFile "TurboSnail_Setup.exe"
 
 !include LogicLib.nsh
@@ -68,8 +68,7 @@ section "Documentation" SecDocs
     setOutPath "$INSTDIR\docs"
     
     ; Documentation files
-    file "CLAUDE.md"
-    file "README.md"
+    file "claude.md"
 sectionEnd
 
 ; Uninstaller

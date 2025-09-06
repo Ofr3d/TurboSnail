@@ -131,11 +131,13 @@ public:
      * @brief Generate orientation candidates using systematic sampling
      * @param mesh Input mesh
      * @param params Optimization parameters
+     * @param cached_features Pre-computed geometric features to avoid redundant calculation
      * @return Vector of orientation candidates to evaluate
      */
     static std::vector<OrientationCandidate> generate_candidates(
         const geometry::Mesh& mesh,
-        const OrientationParams& params
+        const OrientationParams& params,
+        const GeometricFeatures& cached_features
     );
     
     /**
@@ -148,7 +150,8 @@ public:
     static OrientationCandidate evaluate_candidate(
         const geometry::Mesh& mesh,
         OrientationCandidate candidate,
-        const OrientationParams& params
+        const OrientationParams& params,
+        const GeometricFeatures& cached_features
     );
 
 private:

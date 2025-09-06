@@ -10,6 +10,7 @@
 #include <thread>
 #include <future>
 #include <cmath>
+#include <unordered_set>
 
 // Helper functions for vector operations
 namespace {
@@ -204,6 +205,7 @@ std::vector<size_t> SpatialAccelerator::find_triangles_in_radius(
     double radius
 ) const {
     std::vector<size_t> triangles;
+    std::unordered_set<size_t> seen_triangles; // O(1) duplicate prevention
     
     auto [gi, gj, gk] = get_grid_coordinates(point);
     int cell_radius = static_cast<int>(std::ceil(radius / params_.cell_size)) + 1;
@@ -216,22 +218,21 @@ std::vector<size_t> SpatialAccelerator::find_triangles_in_radius(
                 
                 for (size_t tri_idx : cell->triangle_indices) {
                     if (tri_idx >= mesh_->triangles.size()) continue;
+                    if (seen_triangles.count(tri_idx)) continue; // Skip duplicates immediately
                     
                     const auto& triangle = mesh_->triangles[tri_idx];
                     double distance = point_triangle_distance(point, triangle);
                     
                     if (distance <= radius) {
                         triangles.push_back(tri_idx);
+                        seen_triangles.insert(tri_idx);
                     }
                 }
             }
         }
     }
     
-    // Remove duplicates
-    std::sort(triangles.begin(), triangles.end());
-    triangles.erase(std::unique(triangles.begin(), triangles.end()), triangles.end());
-    
+    // No need to sort/unique - duplicates already prevented
     return triangles;
 }
 
@@ -239,6 +240,7 @@ std::vector<size_t> SpatialAccelerator::find_triangles_in_box(
     const geometry::BoundingBox& bbox
 ) const {
     std::vector<size_t> triangles;
+    std::unordered_set<size_t> seen_triangles; // O(1) duplicate prevention
     
     auto [min_i, min_j, min_k] = get_grid_coordinates(bbox.min_point);
     auto [max_i, max_j, max_k] = get_grid_coordinates(bbox.max_point);
@@ -250,16 +252,15 @@ std::vector<size_t> SpatialAccelerator::find_triangles_in_box(
                 if (!cell || cell->is_empty()) continue;
                 
                 for (size_t tri_idx : cell->triangle_indices) {
-                    triangles.push_back(tri_idx);
+                    if (seen_triangles.insert(tri_idx).second) { // Insert and check if unique
+                        triangles.push_back(tri_idx);
+                    }
                 }
             }
         }
     }
     
-    // Remove duplicates
-    std::sort(triangles.begin(), triangles.end());
-    triangles.erase(std::unique(triangles.begin(), triangles.end()), triangles.end());
-    
+    // No need to sort/unique - duplicates already prevented
     return triangles;
 }
 
@@ -476,9 +477,71 @@ bool SpatialAccelerator::ray_triangle_intersection(const geometry::Point3D& ray_
 
 double SpatialAccelerator::point_triangle_distance(const geometry::Point3D& point,
                                                    const geometry::Triangle& triangle) const {
-    // Simplified distance calculation - distance to triangle centroid
-    geometry::Point3D centroid = (triangle.vertices[0] + triangle.vertices[1] + triangle.vertices[2]) / 3.0;
-    return (point - centroid).length();
+    // Proper point-to-triangle distance calculation
+    const geometry::Point3D& a = triangle.vertices[0];
+    const geometry::Point3D& b = triangle.vertices[1];
+    const geometry::Point3D& c = triangle.vertices[2];
+    
+    // Compute triangle edges
+    geometry::Point3D ab = b - a;
+    geometry::Point3D ac = c - a;
+    geometry::Point3D ap = point - a;
+    
+    // Barycentric coordinates
+    double d1 = ab.dot(ap);
+    double d2 = ac.dot(ap);
+    if (d1 <= 0.0 && d2 <= 0.0) {
+        // Closest to vertex A
+        return (point - a).length();
+    }
+    
+    geometry::Point3D bp = point - b;
+    double d3 = ab.dot(bp);
+    double d4 = ac.dot(bp);
+    if (d3 >= 0.0 && d4 <= d3) {
+        // Closest to vertex B
+        return (point - b).length();
+    }
+    
+    double vc = d1 * d4 - d3 * d2;
+    if (vc <= 0.0 && d1 >= 0.0 && d3 <= 0.0) {
+        // Closest to edge AB
+        double v = d1 / (d1 - d3);
+        geometry::Point3D closest = a + ab * v;
+        return (point - closest).length();
+    }
+    
+    geometry::Point3D cp = point - c;
+    double d5 = ab.dot(cp);
+    double d6 = ac.dot(cp);
+    if (d6 >= 0.0 && d5 <= d6) {
+        // Closest to vertex C
+        return (point - c).length();
+    }
+    
+    double vb = d5 * d2 - d1 * d6;
+    if (vb <= 0.0 && d2 >= 0.0 && d6 <= 0.0) {
+        // Closest to edge AC
+        double w = d2 / (d2 - d6);
+        geometry::Point3D closest = a + ac * w;
+        return (point - closest).length();
+    }
+    
+    double va = d3 * d6 - d5 * d4;
+    if (va <= 0.0 && (d4 - d3) >= 0.0 && (d5 - d6) >= 0.0) {
+        // Closest to edge BC
+        double w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
+        geometry::Point3D closest = b + (c - b) * w;
+        return (point - closest).length();
+    }
+    
+    // Point is inside triangle - distance to plane
+    double denom = 1.0 / (va + vb + vc);
+    double v = vb * denom;
+    double w = vc * denom;
+    
+    geometry::Point3D closest = a + ab * v + ac * w;
+    return (point - closest).length();
 }
 
 // Parallel operations implementation
