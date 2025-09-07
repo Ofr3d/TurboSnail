@@ -209,7 +209,9 @@
       "Bash(if exist \"TurboSnail_Portable_v1.0.0\" rmdir /s /q \"TurboSnail_Portable_v1.0.0\")",
       "Bash(if exist buildCMakeCache.txt del buildCMakeCache.txt)",
       "Bash(git stash:*)",
-      "Bash(git clean:*)"
+      "Bash(git clean:*)",
+      "Bash(git push:*)",
+      "Bash(git pull:*)"
     ],
     "deny": [],
     "ask": []
