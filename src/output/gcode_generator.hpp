@@ -59,10 +59,11 @@ struct GCodeSettings {
     double support_density = 0.2;
     double support_overhang_threshold = 50.0; // degrees
     
-    // Print bed settings
-    double bed_size_x = 220.0;
-    double bed_size_y = 220.0;
-    double bed_size_z = 250.0;
+    // Print bed settings (use printer_profile.build_volume_* and build_platform instead)
+    // Legacy fields - DEPRECATED: Use printer_profile.build_volume_* instead
+    double bed_size_x = 220.0;  // DEPRECATED
+    double bed_size_y = 220.0;  // DEPRECATED
+    double bed_size_z = 250.0;  // DEPRECATED
     
     // Quality settings
     int perimeter_count = 2;

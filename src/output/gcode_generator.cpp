@@ -213,10 +213,10 @@ void GCodeGenerator::generate_footer(const GCodeSettings& settings) {
     
     // Move to safe position
     travel_to(geometry::Point3D(current_position_.x, current_position_.y, 
-                               std::min(current_position_.z + 10, settings.bed_size_z - 10)),
+                               std::min(current_position_.z + 10, settings.printer_profile.build_volume_z - 10)),
               settings.travel_speed);
     
-    travel_to(geometry::Point3D(10, settings.bed_size_y - 10, current_position_.z), 
+    travel_to(geometry::Point3D(10, settings.printer_profile.build_volume_y - 10, current_position_.z), 
               settings.travel_speed);
     
     // Disable steppers

@@ -232,8 +232,187 @@ void MaterialProfileManager::apply_shrinkage_compensation(MaterialProfile& profi
                                  std::to_string(achievable_accuracy) + "mm");
 }
 
+// Comprehensive material database implementation based on OrcaSlicer research
+std::vector<MaterialProfile> create_comprehensive_material_database() {
+    std::vector<MaterialProfile> materials;
+    
+    // === BAMBU LAB FILAMENTS === (Premium, well-tuned for Bambu printers)
+    
+    // Bambu PLA Basic (White) - Most popular
+    MaterialProfile bambu_pla_basic_white;
+    bambu_pla_basic_white.name = "PLA Basic";
+    bambu_pla_basic_white.manufacturer = "Bambu Lab";
+    bambu_pla_basic_white.material_type = "PLA";
+    bambu_pla_basic_white.color = "White";
+    
+    bambu_pla_basic_white.thermal.nozzle_temperature = 220.0;
+    bambu_pla_basic_white.thermal.bed_temperature = 35.0;
+    bambu_pla_basic_white.thermal.glass_transition_temp = 60.0;
+    
+    bambu_pla_basic_white.flow.max_volumetric_flow = 21.0; // Bambu's high flow rate
+    bambu_pla_basic_white.flow.retraction_length = 0.8;
+    bambu_pla_basic_white.flow.retraction_speed = 30.0;
+    
+    bambu_pla_basic_white.speed_presets["silent"] = 100.0;
+    bambu_pla_basic_white.speed_presets["standard"] = 200.0;
+    bambu_pla_basic_white.speed_presets["sport"] = 300.0;
+    
+    bambu_pla_basic_white.compatible_extruders = {"brass", "steel", "hardened_steel"};
+    materials.push_back(bambu_pla_basic_white);
+    
+    // Bambu PETG Basic
+    MaterialProfile bambu_petg_basic;
+    bambu_petg_basic.name = "PETG Basic";
+    bambu_petg_basic.manufacturer = "Bambu Lab";
+    bambu_petg_basic.material_type = "PETG";
+    bambu_petg_basic.color = "Clear";
+    
+    bambu_petg_basic.thermal.nozzle_temperature = 250.0;
+    bambu_petg_basic.thermal.bed_temperature = 70.0;
+    bambu_petg_basic.flow.max_volumetric_flow = 16.0;
+    
+    materials.push_back(bambu_petg_basic);
+    
+    // Bambu ABS
+    MaterialProfile bambu_abs;
+    bambu_abs.name = "ABS";
+    bambu_abs.manufacturer = "Bambu Lab";
+    bambu_abs.material_type = "ABS";
+    bambu_abs.color = "Natural";
+    
+    bambu_abs.thermal.nozzle_temperature = 270.0;
+    bambu_abs.thermal.bed_temperature = 90.0;
+    bambu_abs.thermal.chamber_temperature = 50.0;
+    bambu_abs.dimensional.requires_enclosure = true;
+    
+    materials.push_back(bambu_abs);
+    
+    // === PRUSAMENT (PRUSA RESEARCH) === (High quality, consistent)
+    
+    MaterialProfile prusament_pla;
+    prusament_pla.name = "Prusament PLA";
+    prusament_pla.manufacturer = "Prusa Research";
+    prusament_pla.material_type = "PLA";
+    prusament_pla.color = "Galaxy Silver";
+    
+    prusament_pla.thermal.nozzle_temperature = 215.0;
+    prusament_pla.thermal.bed_temperature = 60.0;
+    prusament_pla.flow.max_volumetric_flow = 15.0;
+    prusament_pla.dimensional.dimensional_accuracy = 0.02; // Very precise
+    
+    materials.push_back(prusament_pla);
+    
+    // === ESUN FILAMENTS === (Popular budget-friendly, mentioned in OrcaSlicer)
+    
+    MaterialProfile esun_pla_plus;
+    esun_pla_plus.name = "PLA+";
+    esun_pla_plus.manufacturer = "eSUN";
+    esun_pla_plus.material_type = "PLA";
+    esun_pla_plus.color = "White";
+    
+    esun_pla_plus.thermal.nozzle_temperature = 210.0;
+    esun_pla_plus.thermal.bed_temperature = 50.0;
+    esun_pla_plus.flow.max_volumetric_flow = 12.0;
+    esun_pla_plus.adhesion.layer_adhesion_strength = 1.1; // Enhanced strength
+    
+    materials.push_back(esun_pla_plus);
+    
+    // === POLYMAKER === (Engineering materials, mentioned in OrcaSlicer profiles)
+    
+    MaterialProfile polylite_pla;
+    polylite_pla.name = "PolyLite PLA";
+    polylite_pla.manufacturer = "Polymaker";
+    polylite_pla.material_type = "PLA";
+    polylite_pla.color = "Teal";
+    
+    polylite_pla.thermal.nozzle_temperature = 210.0;
+    polylite_pla.thermal.bed_temperature = 25.0; // Low warp
+    polylite_pla.flow.max_volumetric_flow = 13.0;
+    
+    materials.push_back(polylite_pla);
+    
+    // === HATCHBOX === (Popular Amazon brand, mentioned in OrcaSlicer)
+    
+    MaterialProfile hatchbox_pla;
+    hatchbox_pla.name = "PLA";
+    hatchbox_pla.manufacturer = "HATCHBOX";
+    hatchbox_pla.material_type = "PLA";
+    hatchbox_pla.color = "True White";
+    
+    hatchbox_pla.thermal.nozzle_temperature = 200.0;
+    hatchbox_pla.thermal.bed_temperature = 50.0;
+    hatchbox_pla.flow.max_volumetric_flow = 11.0;
+    
+    materials.push_back(hatchbox_pla);
+    
+    // === OVERTURE === (Mentioned in OrcaSlicer documentation)
+    
+    MaterialProfile overture_pla;
+    overture_pla.name = "PLA";
+    overture_pla.manufacturer = "Overture";
+    overture_pla.material_type = "PLA";
+    overture_pla.color = "White";
+    
+    overture_pla.thermal.nozzle_temperature = 200.0;
+    overture_pla.thermal.bed_temperature = 50.0;
+    overture_pla.flow.max_volumetric_flow = 12.0;
+    
+    materials.push_back(overture_pla);
+    
+    // === SPECIALTY MATERIALS ===
+    
+    // Generic TPU Flexible (mentioned in OrcaSlicer)
+    MaterialProfile generic_tpu;
+    generic_tpu.name = "TPU Flexible";
+    generic_tpu.manufacturer = "Generic";
+    generic_tpu.material_type = "TPU";
+    generic_tpu.color = "Clear";
+    
+    generic_tpu.thermal.nozzle_temperature = 230.0;
+    generic_tpu.thermal.bed_temperature = 50.0;
+    generic_tpu.flow.max_volumetric_flow = 3.0; // Very slow for flexible
+    generic_tpu.flow.retraction_length = 0.2; // Minimal retraction
+    
+    materials.push_back(generic_tpu);
+    
+    // Silk PLA (mentioned in OrcaSlicer)
+    MaterialProfile silk_pla;
+    silk_pla.name = "Silk PLA";
+    silk_pla.manufacturer = "Generic";
+    silk_pla.material_type = "PLA";
+    silk_pla.color = "Silk Gold";
+    
+    silk_pla.thermal.nozzle_temperature = 205.0;
+    silk_pla.thermal.bed_temperature = 45.0;
+    silk_pla.flow.max_volumetric_flow = 10.0;
+    silk_pla.adhesion.surface_roughness = 0.3; // Silk finish
+    
+    materials.push_back(silk_pla);
+    
+    // Carbon Fiber PLA (mentioned in OrcaSlicer)
+    MaterialProfile carbon_fiber_pla;
+    carbon_fiber_pla.name = "Carbon Fiber PLA";
+    carbon_fiber_pla.manufacturer = "Generic";
+    carbon_fiber_pla.material_type = "PLA";
+    carbon_fiber_pla.color = "Carbon Black";
+    
+    carbon_fiber_pla.thermal.nozzle_temperature = 215.0;
+    carbon_fiber_pla.thermal.bed_temperature = 60.0;
+    carbon_fiber_pla.flow.max_volumetric_flow = 8.0;
+    carbon_fiber_pla.compatible_extruders = {"hardened_steel", "ruby"}; // Abrasive material
+    carbon_fiber_pla.safety_notes = {"Requires hardened nozzle", "Abrasive material"};
+    
+    materials.push_back(carbon_fiber_pla);
+    
+    return materials;
+}
+
 void MaterialProfileManager::initialize_oem_database() {
-    utils::Logger::instance().info("Initializing OEM material database");
+    utils::Logger::instance().info("Initializing comprehensive OEM material database");
+    
+    // Load comprehensive material profiles (Bambu, Prusament, eSUN, Polymaker, etc.)
+    auto comprehensive_materials = create_comprehensive_material_database();
+    oem_materials_.insert(oem_materials_.end(), comprehensive_materials.begin(), comprehensive_materials.end());
     
     // PLA Standard
     MaterialProfile pla_standard;

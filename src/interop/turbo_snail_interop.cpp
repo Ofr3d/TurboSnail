@@ -5,6 +5,12 @@
 #include "../output/gcode_generator.hpp"
 #include <memory>
 
+using namespace turbo_snail;
+using namespace turbo_snail::core;
+using namespace turbo_snail::io;
+using namespace turbo_snail::output;
+using namespace turbo_snail::geometry;
+
 // Global state
 static std::unique_ptr<MultiFormatLoader> g_loader = nullptr;
 static std::unique_ptr<MeshPlaneIntersector> g_intersector = nullptr;

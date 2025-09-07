@@ -143,10 +143,15 @@ add_library(turbo_snail_output
     src/output/gcode_generator.cpp
 )
 
-# Build interop library for WinUI integration
-add_library(turbo_snail_interop SHARED
-    src/interop/turbo_snail_interop.cpp
+# Build printer communication system
+add_library(turbo_snail_printer
+    src/printer/bambu_printer.cpp
 )
+
+# Build interop library for WinUI integration - TEMPORARILY DISABLED
+# add_library(turbo_snail_interop SHARED
+#     src/interop/turbo_snail_interop.cpp
+# )
 
 # Main command-line executable
 add_executable(turbo-snail
@@ -162,15 +167,16 @@ target_link_libraries(turbo_snail_performance turbo_snail_geometry turbo_snail_u
 target_link_libraries(turbo_snail_gpu turbo_snail_geometry turbo_snail_utils turbo_snail_slicing Threads::Threads)
 target_link_libraries(turbo_snail_config turbo_snail_utils)
 target_link_libraries(turbo_snail_output turbo_snail_geometry turbo_snail_algorithms turbo_snail_utils)
-target_link_libraries(turbo_snail_interop
-    turbo_snail_utils
-    turbo_snail_geometry
-    turbo_snail_io
-    turbo_snail_algorithms
-    turbo_snail_slicing
-    turbo_snail_output
-    Threads::Threads
-)
+target_link_libraries(turbo_snail_printer turbo_snail_utils Threads::Threads)
+# target_link_libraries(turbo_snail_interop
+#     turbo_snail_utils
+#     turbo_snail_geometry
+#     turbo_snail_io
+#     turbo_snail_algorithms
+#     turbo_snail_slicing
+#     turbo_snail_output
+#     Threads::Threads
+# )
 
 # Link main executable with all required libraries
 target_link_libraries(turbo-snail
@@ -181,6 +187,7 @@ target_link_libraries(turbo-snail
     turbo_snail_slicing
     turbo_snail_config
     turbo_snail_output
+    turbo_snail_printer
     turbo_snail_gpu
     turbo_snail_performance
     Threads::Threads
@@ -215,7 +222,8 @@ target_include_directories(turbo_snail_performance PUBLIC src)
 target_include_directories(turbo_snail_gpu PUBLIC src)
 target_include_directories(turbo_snail_config PUBLIC src)
 target_include_directories(turbo_snail_output PUBLIC src)
-target_include_directories(turbo_snail_interop PUBLIC src)
+target_include_directories(turbo_snail_printer PUBLIC src)
+# target_include_directories(turbo_snail_interop PUBLIC src)
 target_include_directories(turbo-snail PRIVATE src)
 
 # Add tests subdirectory
@@ -234,14 +242,24 @@ if(WIN32)
         src/gui/imgui/gui_state.cpp
         src/gui/imgui/filament_colors.cpp
         src/gui/imgui/model_viewer_3d.cpp
+        src/gui/imgui/d3d11_model_viewer.cpp
+        src/gui/imgui/bambu_connection_panel.cpp
     )
+    
+    # Find OpenGL and gl3w
+    find_package(OpenGL REQUIRED)
+    find_package(gl3w CONFIG REQUIRED)
     
     target_link_libraries(turbo-snail-modern-gui
         PRIVATE
             imgui::imgui
             turbo_snail_utils
+            turbo_snail_config
             turbo_snail_io
             turbo_snail_geometry
+            turbo_snail_printer
+            unofficial::gl3w::gl3w
+            OpenGL::GL
             d3d11
             dxgi
             comdlg32
