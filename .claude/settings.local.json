@@ -207,7 +207,8 @@
       "Bash(vcpkg\\vcpkg.exe install:*)",
       "Bash(\"vcpkg\\vcpkg.exe\" install opengl glfw3)",
       "Bash(if exist \"TurboSnail_Portable_v1.0.0\" rmdir /s /q \"TurboSnail_Portable_v1.0.0\")",
-      "Bash(if exist buildCMakeCache.txt del buildCMakeCache.txt)"
+      "Bash(if exist buildCMakeCache.txt del buildCMakeCache.txt)",
+      "Bash(git stash:*)"
     ],
     "deny": [],
     "ask": []

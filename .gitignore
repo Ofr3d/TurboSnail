@@ -1,0 +1,97 @@
+# Build directories and artifacts
+build/
+bin/
+lib/
+obj/
+out/
+
+# Visual Studio / MSBuild
+*.vcxproj.user
+*.vcxproj.filters
+*.sln.docstates
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.tlog/
+*.log
+*.pdb
+*.ilk
+*.meta
+*.obj
+*.idb
+*.ipch
+*.aps
+*.ncb
+*.opendb
+*.opensdf
+*.sdf
+*.cachefile
+*.VC.db
+*.VC.opendb
+*.recipe
+*.lastbuildstate
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+Testing/
+Makefile
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+
+# vcpkg
+vcpkg_installed/
+
+# Executables
+*.exe
+*.out
+*.app
+*.dSYM/
+*.dll
+*.so
+*.dylib
+
+# Test files and generated code
+*.gcode
+validation_*.gcode
+test_*.gcode
+*_test.gcode
+*_demo.gcode
+*_debug.gcode
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.code-workspace
+
+# ImGui settings
+imgui.ini
+
+# Documentation and analysis files
+GUI_*.md
+*_VALIDATION_*.md
+parameter_validation_test.cpp
+simple_parameter_test.bat
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# TurboSnail specific
+TurboSnail_Portable_*/
+turbo-snail-*.exe
+*.nsi.bak
