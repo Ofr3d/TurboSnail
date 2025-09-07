@@ -2,7 +2,7 @@
 ; Built with Dear ImGui modern styled interface
 
 !define APPNAME "TurboSnail"
-!define COMPANYNAME "Mako Family"
+!define COMPANYNAME "TurboSnail"
 !define DESCRIPTION "Professional 3D Printing Slicer with OrcaSlicer-style Interface"
 !define VERSIONMAJOR 1
 !define VERSIONMINOR 0
