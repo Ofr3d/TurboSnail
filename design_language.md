@@ -28,24 +28,72 @@
 
 ---
 
-## 🎨 Visual Design Language
+## 🎨 OrcaSlicer-Inspired Design Language
 
-### Core Visual Principles
-- **Professional Elegance**: Clean, modern interface that inspires confidence
-- **Functional Beauty**: Every visual element serves a purpose
-- **Consistent Hierarchy**: Clear information architecture throughout
-- **Accessibility**: High contrast, readable fonts, intuitive layouts
+### Design Philosophy & Visual Approach
+TurboSnail adopts OrcaSlicer's proven **utilitarian-modern** design language with enhanced intelligence:
 
-### Color Palette System
-**Primary Themes (8 Available):**
-1. **Purple Professional** (Default) - `#261F40`, `#2E2448`, `#A68DD9`
-2. **Ocean Blue** - `#142840`, `#1F3448`, `#4297FA`
-3. **Forest Green** - `#142829`, `#1F4833`, `#4DB04F`
-4. **Sunset Orange** - `#402614`, `#482E1F`, `#FF8A00`
-5. **Ruby Red** - `#401414`, `#481F1F`, `#DE3347`
-6. **Dark Charcoal** - `#141414`, `#1F1F1F`, `#666666`
+**Core Visual Principles:**
+- **Minimalist & Modular Structure**: Clean collapsible panels prevent visual overload while retaining feature depth
+- **Visual Hierarchy & Intuitive Feedback**: High-contrast color coding with real-time interactive previews
+- **CAD-Adjacent Workflow**: Precision-oriented, data-driven inputs with conservative spacing
+- **Semantic Grouping**: Tabbed and layered interaction enabling both quick-start and expert routes
+
+### Three-Pane Professional Layout
+Following OrcaSlicer's proven workflow structure:
+
+1. **Left Sidebar (Object/Scene Controls)**
+   - Build plate management with tree/list of models, modifiers, supports
+   - Right-click context menus for all operations (scale, rotate, cut, modifiers)
+   - Drag-and-drop STL/3MF import capability
+
+2. **Central Viewport (3D Scene)**
+   - OpenGL-based interactive 3D scene with build plate grid
+   - Layer preview mode with toolpath visualization
+   - Color-coded speed/feature types (perimeter, infill, support, travel)
+   - Transform gizmos using CAD standard colors (X=red, Y=green, Z=blue)
+
+3. **Right Sidebar (Settings/Inspector)**
+   - Context-sensitive panels adapting to selection
+   - Print settings with profile system (Printer/Filament/Print separation)
+   - Object properties and per-object parameter overrides
+   - Expert mode for granular control
+
+### OrcaSlicer-Based Color System
+**Dark-mode foundation** with strategic accent colors following OrcaSlicer's proven palette:
+
+**Base Color Scheme:**
+- **Background**: Dark gray base (`#212124` primary, `#2F2F32` secondary)
+- **Text**: High-contrast white/light gray for professional readability
+- **Accent Colors**:
+  - **Green** (`#4CAF50`) - Slice/Export actions, success states
+  - **Orange** (`#FF9800`) - Warnings, attention states  
+  - **Blue** (`#2196F3`) - Active selections, links
+  - **Red** (`#F44336`) - Errors, delete actions
+
+**Preview Visualization Colors:**
+- **Yellow** - Perimeter paths
+- **Red** - Infill patterns
+- **Cyan** - Travel moves
+- **Purple** - Support structures
+- **Green** - Solid infill/bridges
+
+**Extended Theme System (8 Available):**
+1. **OrcaSlicer Classic** (Default) - Dark gray with green/orange/blue accents
+2. **Purple Professional** - `#261F40`, `#2E2448`, `#A68DD9`
+3. **Ocean Blue** - `#142840`, `#1F3448`, `#4297FA`
+4. **Forest Green** - `#142829`, `#1F4833`, `#4DB04F`
+5. **Sunset Orange** - `#402614`, `#482E1F`, `#FF8A00`
+6. **Ruby Red** - `#401414`, `#481F1F`, `#DE3347`
 7. **Golden Amber** - `#332E14`, `#3B361F`, `#FFD700`
 8. **Midnight Teal** - `#142E2E`, `#1F3838`, `#00C7C7`
+
+### Interaction Design Philosophy
+**Heavy context menu usage** following CAD conventions:
+- Right-click menus expose contextual actions throughout interface
+- Multi-level tabs and collapsible sections for settings organization
+- Inline tooltips with technical explanations for all parameters
+- Expert mode toggle for advanced parameter access
 
 ### Typography Hierarchy
 - **Headers**: Bold, clear hierarchy (H1-H6)
@@ -66,11 +114,24 @@
 
 ### User Interface Patterns
 
-#### Navigation
-- **Tab-based Views**: Prepare, Preview, Device, Project
-- **Collapsible Sections**: Settings grouped by category
-- **Breadcrumb System**: Clear path indication
-- **Context Menus**: Right-click functionality where appropriate
+#### Navigation & Workflow (OrcaSlicer-Based)
+**Top-Level Workflow Tabs** (Following proven OrcaSlicer structure):
+- **Prepare**: Model import, object manipulation, print settings configuration
+- **Preview**: Layer-by-layer inspection, G-code analysis, toolpath visualization  
+- **Device**: Printer connection, file upload, remote monitoring
+- **Project**: Multi-model projects, batch processing, template management
+
+**Navigation Principles:**
+- **Persistent Navigation**: Tab selection remains across sessions
+- **Context Preservation**: Settings and selections maintained when switching tabs
+- **Progressive Disclosure**: Expert settings hidden by default, revealed on demand
+- **Workflow Guidance**: Visual cues guide users through prepare → preview → device flow
+
+**Interface Elements:**
+- **Collapsible Sections**: Settings grouped by category with expand/collapse
+- **Right-Click Context Menus**: CAD-style contextual actions throughout interface
+- **Breadcrumb Navigation**: Clear indication of current location and depth
+- **Status Feedback**: Real-time indication of slicing progress and results
 
 #### Input Controls
 - **Sliders**: For numerical ranges with visual feedback
@@ -93,6 +154,85 @@
 - **Reset View**: Single-click reset to optimal viewing angle
 - **Selection**: Click to select objects/features
 - **Manipulation Tools**: Move, Scale, Rotate with visual handles
+
+## 🔬 Advanced Visualization & Technical Features
+*Building on OrcaSlicer's foundation with TurboSnail intelligence enhancements*
+
+### Layer-by-Layer Analysis & G-code Inspection
+**Granular Print Analysis:**
+- **Variable Layer Height Visualization**: Dynamic height mapping with color gradients
+- **Toolpath Trajectory Analysis**: Interactive G-code inspection with hover details
+- **Feature Type Heat Maps**: Speed, extrusion rate, and print feature visualization
+- **Z-Seam Analysis**: Alignment controls with visual feedback for surface quality
+- **Support Interface Tuning**: Pattern/density/interface visualization with instant preview
+
+### Real-Time Parameter Visualization
+**Live Feedback System:**
+- **Print Time Estimation**: Updates dynamically with setting changes
+- **Filament Usage Calculation**: Material consumption with cost estimation
+- **Quality Score Indicators**: AI-driven printability assessment
+- **Problem Zone Detection**: Automatic identification of overhangs, bridges, thin walls
+- **Structural Integrity Analysis**: Physics-based failure point prediction
+
+### Enhanced 3D Viewport Features
+**Professional 3D Scene Management:**
+- **Background Gradient**: Subtle depth perception (dark → lighter horizon)
+- **Build Plate Visualization**: Accurate printer bed outlines and textures
+- **Axis Gizmos**: Always-visible X/Y/Z orientation indicators
+- **Transform Handles**: CAD-standard colored manipulation (X=red, Y=green, Z=blue)
+- **Layer Slider**: Smooth Z-axis navigation through sliced layers
+
+### AI-Enhanced Intelligence Features
+*TurboSnail's competitive advantages over OrcaSlicer:*
+- **18-Point Orientation Analysis**: Multi-objective AI optimization (speed/quality/support)
+- **Smart Support Placement**: ML-driven support minimization with quality preservation
+- **Adaptive Infill Optimization**: Context-aware density distribution
+- **Critical Zone Enhancement**: Automatic failure point reinforcement
+- **GPU-Accelerated Preview**: Real-time slicing feedback with OpenCL acceleration
+
+## 🎯 Competitive Positioning & Unique Value
+
+### TurboSnail vs Industry Leaders
+
+**vs OrcaSlicer (Foundation + Intelligence):**
+- **Familiar Interface**: Same proven three-pane layout and workflow
+- **Enhanced with AI**: 18-point orientation optimization vs manual adjustment
+- **GPU Acceleration**: Real-time preview vs CPU-only processing
+- **Predictive Analytics**: Failure prediction vs reactive problem solving
+
+**vs PrusaSlicer (Reliability + Speed):**
+- **Superior Performance**: GPU acceleration + AI optimization
+- **Better Defaults**: Crowdsourced optimal settings vs manual tuning
+- **Modern Interface**: Contemporary design vs dated appearance
+- **Advanced Features**: Critical zone enhancement, smart width distribution
+
+**vs Cura (Ease + Intelligence):**  
+- **Professional Focus**: CAD-adjacent workflow vs consumer-oriented
+- **Better Algorithms**: Arachne-style width distribution, advanced infill patterns
+- **Faster Processing**: Multi-threaded slicing, GPU acceleration
+- **Quality Focus**: Production-grade output vs general use
+
+### Core Differentiators
+
+**1. Intelligence-First Design**
+- Every setting recommendation backed by AI analysis
+- Continuous learning from community success data
+- Automatic optimization without manual intervention
+
+**2. Professional Workflow**
+- OrcaSlicer familiarity for seamless adoption
+- CAD-adjacent precision and data-driven approach
+- Advanced visualization and analysis tools
+
+**3. Performance Leadership**
+- GPU acceleration for real-time feedback
+- Multi-threaded processing for complex models
+- Optimized algorithms for production-scale requirements
+
+**4. Community-Driven Optimization**
+- Privacy-first crowdsourced settings database
+- Manufacturer-verified optimal parameters
+- Continuous improvement through user contributions
 
 ---
 
