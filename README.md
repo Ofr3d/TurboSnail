@@ -1,4 +1,4 @@
-# Mako Intelligent Slicer
+# Turbo Snail Intelligent Slicer
 
 A next-generation 3D printing slicer focused on improving print quality, strength, and speed through advanced algorithms and AI optimization.
 
@@ -6,7 +6,7 @@ A next-generation 3D printing slicer focused on improving print quality, strengt
 
 ### Core Capabilities
 - **Smart Width Distribution**: Visibility-prioritized error distribution for better dimensional accuracy
-- **Intelligent Toolpath Optimization**: Advanced pathfinding algorithms reducing print time by 15-25%
+- **Intelligent Toolpath Optimization**: Advanced pathfinding algorithms reduce print time by 15-25%
 - **Critical Zone Enhancement**: Improved adhesion at infill transition points
 - **AI-Powered Optimization**: Genetic algorithms for automated parameter tuning
 - **Smart Part Orientation**: Multi-objective optimization with printer-type awareness
