@@ -1,10 +1,11 @@
 # TurboSnail 3D Slicer Specification
 
 ## Overview
-TurboSnail is a next-generation 3D printing slicer designed to become the new industry standard for makers and professionals. It combines AI optimization, GPU acceleration, and intuitive design to deliver superior print quality with minimal user effort.
+TurboSnail is a next-generation 3D printing slicer designed to become the new industry standard for makers and professionals. It combines industry-proven algorithms for model interpretation, slicing, tool chaining, and print optimization, all to up the game of makers and hobbyists alike.
 
 ## Mission Statement
 Create a production-grade slicer that replaces PrusaSlicer, OrcaSlicer, and Cura as the go-to solution for makers who demand professional results without professional-grade printer costs.
+Bring the highest precision possible from a hobbyist's machines.
 
 ## Target Users
 - **Makers & Hobbyists**: Home 3D printing enthusiasts seeking reliable, high-quality results
