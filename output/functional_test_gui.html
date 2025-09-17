@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TurboSnail - Functional Test GUI</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dat-gui/0.7.9/dat.gui.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .viewport {
+            flex: 1;
+            position: relative;
+        }
+
+        .control-panel {
+            width: 400px;
+            background: #2a2a2a;
+            padding: 20px;
+            overflow-y: auto;
+            border-left: 1px solid #444;
+        }
+
+        .panel-section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #333;
+            border-radius: 8px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #4a9eff;
+            border-bottom: 1px solid #555;
+            padding-bottom: 5px;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .control-input {
+            width: 100%;
+            padding: 8px;
+            background: #444;
+            border: 1px solid #666;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .control-button {
+            padding: 10px 15px;
+            background: #4a9eff;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .control-button:hover {
+            background: #357abd;
+        }
+
+        .control-button.danger {
+            background: #ff4a4a;
+        }
+
+        .control-button.danger:hover {
+            background: #cc3535;
+        }
+
+        .control-button.success {
+            background: #4aff4a;
+        }
+
+        .control-button.success:hover {
+            background: #35cc35;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-connected {
+            background: #4aff4a;
+        }
+
+        .status-disconnected {
+            background: #ff4a4a;
+        }
+
+        .status-unknown {
+            background: #ffaa4a;
+        }
+
+        .log-output {
+            height: 200px;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 10px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            color: #0f0;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .metric-item {
+            background: #444;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .metric-label {
+            color: #aaa;
+        }
+
+        .metric-value {
+            font-weight: bold;
+            color: #4a9eff;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #666;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .file-label:hover {
+            background: #777;
+        }
+
+        .debug-panel {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            max-width: 300px;
+        }
+
+        .debug-info {
+            margin-bottom: 5px;
+        }
+
+        .canvas-info {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="viewport" id="viewport">
+            <div class="debug-panel" id="debugPanel">
+                <div class="debug-info">FPS: <span id="fps">0</span></div>
+                <div class="debug-info">Models: <span id="modelCount">0</span></div>
+                <div class="debug-info">Selected: <span id="selectedModel">None</span></div>
+                <div class="debug-info">Camera: <span id="cameraPos">0, 0, 0</span></div>
+                <div class="debug-info">Tool: <span id="currentTool">None</span></div>
+            </div>
+            <div class="canvas-info" id="canvasInfo">
+                <div>Left Click + Drag: Rotate Camera</div>
+                <div>Right Click + Drag: Pan Camera</div>
+                <div>Scroll: Zoom</div>
+                <div>Click Model: Select</div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <!-- Model Management -->
+            <div class="panel-section">
+                <div class="section-title">Model Management</div>
+                <div class="control-group">
+                    <label class="file-label" for="modelFile">Load Model File</label>
+                    <input type="file" id="modelFile" class="file-input" accept=".stl,.obj,.3mf">
+                </div>
+                <div class="control-group">
+                    <button class="control-button" onclick="addTestCube()">Add Test Cube</button>
+                    <button class="control-button" onclick="addTestSphere()">Add Test Sphere</button>
+                    <button class="control-button danger" onclick="clearAllModels()">Clear All</button>
+                </div>
+            </div>
+
+            <!-- Model Manipulation -->
+            <div class="panel-section">
+                <div class="section-title">Model Manipulation</div>
+                <div class="control-group">
+                    <label class="control-label">Position X</label>
+                    <input type="range" class="control-input" id="posX" min="-100" max="100" value="0" step="1">
+                    <span id="posXValue">0</span>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">Position Y</label>
+                    <input type="range" class="control-input" id="posY" min="0" max="100" value="0" step="1">
+                    <span id="posYValue">0</span>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">Position Z</label>
+                    <input type="range" class="control-input" id="posZ" min="-100" max="100" value="0" step="1">
+                    <span id="posZValue">0</span>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">Scale</label>
+                    <input type="range" class="control-input" id="scale" min="0.1" max="3" value="1" step="0.1">
+                    <span id="scaleValue">1</span>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">Rotation Y</label>
+                    <input type="range" class="control-input" id="rotY" min="0" max="360" value="0" step="1">
+                    <span id="rotYValue">0</span>
+                </div>
+            </div>
+
+            <!-- Print Settings -->
+            <div class="panel-section">
+                <div class="section-title">Print Settings</div>
+                <div class="control-group">
+                    <label class="control-label">Layer Height (mm)</label>
+                    <input type="number" class="control-input" id="layerHeight" value="0.2" step="0.05" min="0.05" max="0.5">
+                </div>
+                <div class="control-group">
+                    <label class="control-label">Infill Density (%)</label>
+                    <input type="number" class="control-input" id="infillDensity" value="20" step="5" min="0" max="100">
+                </div>
+                <div class="control-group">
+                    <label class="control-label">Print Speed (mm/s)</label>
+                    <input type="number" class="control-input" id="printSpeed" value="50" step="5" min="10" max="200">
+                </div>
+                <div class="control-group">
+                    <button class="control-button success" onclick="testSlice()">Test Slice</button>
+                    <button class="control-button" onclick="collectPrintData()">Collect Data</button>
+                </div>
+            </div>
+
+            <!-- Printer Connectivity -->
+            <div class="panel-section">
+                <div class="section-title">Printer Connectivity</div>
+                <div class="control-group">
+                    <button class="control-button success" onclick="testConnectivity()">Test Connection</button>
+                    <button class="control-button danger" onclick="disconnectPrinter()">Disconnect</button>
+                </div>
+                <div class="control-group">
+                    <div>
+                        <span class="status-indicator status-disconnected" id="printerStatus"></span>
+                        <span id="connectionStatus">Disconnected</span>
+                    </div>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-label">Bed Temp</div>
+                        <div class="metric-value" id="bedTemp">--°C</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Nozzle Temp</div>
+                        <div class="metric-value" id="nozzleTemp">--°C</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Progress</div>
+                        <div class="metric-value" id="printProgress">--%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Time Left</div>
+                        <div class="metric-value" id="timeLeft">--:--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Collection Test -->
+            <div class="panel-section">
+                <div class="section-title">Data Collection Test</div>
+                <div class="control-group">
+                    <button class="control-button" onclick="testMachineProfile()">Test Machine Profile</button>
+                    <button class="control-button" onclick="testFilamentProfile()">Test Filament Profile</button>
+                    <button class="control-button" onclick="testPrintSettings()">Test Print Settings</button>
+                </div>
+                <div class="control-group">
+                    <button class="control-button success" onclick="enableDataCollection()">Enable Collection</button>
+                    <button class="control-button danger" onclick="disableDataCollection()">Disable Collection</button>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">Data Collection Status</label>
+                    <div id="dataCollectionStatus">Disabled</div>
+                </div>
+            </div>
+
+            <!-- Debug Console -->
+            <div class="panel-section">
+                <div class="section-title">Debug Console</div>
+                <div class="control-group">
+                    <button class="control-button" onclick="clearLog()">Clear Log</button>
+                    <button class="control-button" onclick="exportLog()">Export Log</button>
+                </div>
+                <div class="log-output" id="logOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let scene, camera, renderer, controls;
+        let models = [];
+        let selectedModel = null;
+        let dataCollectionEnabled = false;
+        let frameCount = 0;
+        let lastTime = performance.now();
+
+        // Initialize the scene
+        function init() {
+            const viewport = document.getElementById('viewport');
+
+            // Scene setup
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a1a1a);
+
+            // Camera setup
+            camera = new THREE.PerspectiveCamera(75, viewport.clientWidth / viewport.clientHeight, 0.1, 1000);
+            camera.position.set(150, 150, 150);
+
+            // Renderer setup
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            viewport.appendChild(renderer.domElement);
+
+            // Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.1;
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(100, 100, 50);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+
+            // Create printbed
+            createPrintbed();
+
+            // Event listeners
+            window.addEventListener('resize', onWindowResize);
+            renderer.domElement.addEventListener('click', onModelClick);
+
+            // Setup control event listeners
+            setupControlListeners();
+
+            // Start animation loop
+            animate();
+
+            log('GUI initialized successfully');
+        }
+
+        function createPrintbed() {
+            const bedSize = 200;
+
+            // Bed surface
+            const bedGeometry = new THREE.PlaneGeometry(bedSize, bedSize);
+            const bedMaterial = new THREE.MeshLambertMaterial({ color: 0x333333 });
+            const bed = new THREE.Mesh(bedGeometry, bedMaterial);
+            bed.rotation.x = -Math.PI / 2;
+            bed.receiveShadow = true;
+            scene.add(bed);
+
+            // Grid
+            const gridHelper = new THREE.GridHelper(bedSize, 20, 0x666666, 0x444444);
+            scene.add(gridHelper);
+
+            // Axes helper
+            const axesHelper = new THREE.AxesHelper(50);
+            scene.add(axesHelper);
+        }
+
+        function addTestCube() {
+            const geometry = new THREE.BoxGeometry(40, 40, 40);
+            const material = new THREE.MeshLambertMaterial({ color: 0x4a9eff });
+            const cube = new THREE.Mesh(geometry, material);
+            cube.position.set(
+                Math.random() * 80 - 40,
+                20,
+                Math.random() * 80 - 40
+            );
+            cube.castShadow = true;
+            cube.receiveShadow = true;
+            cube.userData = { type: 'cube', id: Date.now() };
+
+            scene.add(cube);
+            models.push(cube);
+
+            updateModelCount();
+            log(`Added test cube at position (${cube.position.x.toFixed(1)}, ${cube.position.y.toFixed(1)}, ${cube.position.z.toFixed(1)})`);
+        }
+
+        function addTestSphere() {
+            const geometry = new THREE.SphereGeometry(20, 32, 32);
+            const material = new THREE.MeshLambertMaterial({ color: 0xff4a9e });
+            const sphere = new THREE.Mesh(geometry, material);
+            sphere.position.set(
+                Math.random() * 80 - 40,
+                20,
+                Math.random() * 80 - 40
+            );
+            sphere.castShadow = true;
+            sphere.receiveShadow = true;
+            sphere.userData = { type: 'sphere', id: Date.now() };
+
+            scene.add(sphere);
+            models.push(sphere);
+
+            updateModelCount();
+            log(`Added test sphere at position (${sphere.position.x.toFixed(1)}, ${sphere.position.y.toFixed(1)}, ${sphere.position.z.toFixed(1)})`);
+        }
+
+        function clearAllModels() {
+            models.forEach(model => {
+                scene.remove(model);
+            });
+            models = [];
+            selectedModel = null;
+            updateModelCount();
+            updateSelectedModelInfo();
+            log('Cleared all models');
+        }
+
+        function onModelClick(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            const mouse = new THREE.Vector2();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            const raycaster = new THREE.Raycaster();
+            raycaster.setFromCamera(mouse, camera);
+
+            const intersects = raycaster.intersectObjects(models);
+
+            if (intersects.length > 0) {
+                selectModel(intersects[0].object);
+            } else {
+                deselectModel();
+            }
+        }
+
+        function selectModel(model) {
+            // Deselect previous model
+            if (selectedModel) {
+                selectedModel.material.emissive.setHex(0x000000);
+            }
+
+            selectedModel = model;
+            selectedModel.material.emissive.setHex(0x444444);
+
+            // Update controls
+            document.getElementById('posX').value = model.position.x;
+            document.getElementById('posY').value = model.position.y;
+            document.getElementById('posZ').value = model.position.z;
+            document.getElementById('scale').value = model.scale.x;
+            document.getElementById('rotY').value = (model.rotation.y * 180 / Math.PI) % 360;
+
+            updateControlValues();
+            updateSelectedModelInfo();
+
+            log(`Selected ${model.userData.type} model`);
+        }
+
+        function deselectModel() {
+            if (selectedModel) {
+                selectedModel.material.emissive.setHex(0x000000);
+                selectedModel = null;
+                updateSelectedModelInfo();
+                log('Deselected model');
+            }
+        }
+
+        function setupControlListeners() {
+            // Position controls
+            ['posX', 'posY', 'posZ'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateModelPosition);
+            });
+
+            // Scale control
+            document.getElementById('scale').addEventListener('input', updateModelScale);
+
+            // Rotation control
+            document.getElementById('rotY').addEventListener('input', updateModelRotation);
+
+            // File input
+            document.getElementById('modelFile').addEventListener('change', handleFileLoad);
+        }
+
+        function updateModelPosition() {
+            if (!selectedModel) return;
+
+            selectedModel.position.x = parseFloat(document.getElementById('posX').value);
+            selectedModel.position.y = parseFloat(document.getElementById('posY').value);
+            selectedModel.position.z = parseFloat(document.getElementById('posZ').value);
+
+            updateControlValues();
+        }
+
+        function updateModelScale() {
+            if (!selectedModel) return;
+
+            const scale = parseFloat(document.getElementById('scale').value);
+            selectedModel.scale.set(scale, scale, scale);
+
+            updateControlValues();
+        }
+
+        function updateModelRotation() {
+            if (!selectedModel) return;
+
+            const rotation = parseFloat(document.getElementById('rotY').value) * Math.PI / 180;
+            selectedModel.rotation.y = rotation;
+
+            updateControlValues();
+        }
+
+        function updateControlValues() {
+            document.getElementById('posXValue').textContent = document.getElementById('posX').value;
+            document.getElementById('posYValue').textContent = document.getElementById('posY').value;
+            document.getElementById('posZValue').textContent = document.getElementById('posZ').value;
+            document.getElementById('scaleValue').textContent = document.getElementById('scale').value;
+            document.getElementById('rotYValue').textContent = document.getElementById('rotY').value;
+        }
+
+        function handleFileLoad(event) {
+            const file = event.target.files[0];
+            if (file) {
+                log(`Loading file: ${file.name}`);
+                // File loading logic would go here
+                // For now, just add a test model
+                addTestCube();
+            }
+        }
+
+        function testSlice() {
+            const layerHeight = document.getElementById('layerHeight').value;
+            const infillDensity = document.getElementById('infillDensity').value;
+            const printSpeed = document.getElementById('printSpeed').value;
+
+            log(`Test slicing with settings:`);
+            log(`  Layer Height: ${layerHeight}mm`);
+            log(`  Infill Density: ${infillDensity}%`);
+            log(`  Print Speed: ${printSpeed}mm/s`);
+
+            // Simulate slicing process
+            setTimeout(() => {
+                log('Slicing completed successfully');
+                log(`Estimated time: 2h 45m`);
+                log(`Filament usage: 45.2g`);
+                log(`Layer count: 250`);
+            }, 1000);
+        }
+
+        function collectPrintData() {
+            if (!dataCollectionEnabled) {
+                log('Data collection is disabled');
+                return;
+            }
+
+            const settings = {
+                layerHeight: parseFloat(document.getElementById('layerHeight').value),
+                infillDensity: parseFloat(document.getElementById('infillDensity').value),
+                printSpeed: parseFloat(document.getElementById('printSpeed').value)
+            };
+
+            log('Collecting print settings data...');
+            log(`Data: ${JSON.stringify(settings, null, 2)}`);
+
+            // Simulate data collection
+            setTimeout(() => {
+                log('Print settings data collected successfully');
+            }, 500);
+        }
+
+        function testConnectivity() {
+            log('Testing printer connectivity...');
+
+            // Simulate connection process
+            setTimeout(() => {
+                const connected = Math.random() > 0.3; // 70% success rate
+
+                if (connected) {
+                    document.getElementById('printerStatus').className = 'status-indicator status-connected';
+                    document.getElementById('connectionStatus').textContent = 'Connected';
+                    updatePrinterMetrics();
+                    log('Printer connected successfully');
+                } else {
+                    document.getElementById('printerStatus').className = 'status-indicator status-disconnected';
+                    document.getElementById('connectionStatus').textContent = 'Connection Failed';
+                    log('Printer connection failed');
+                }
+            }, 1500);
+        }
+
+        function disconnectPrinter() {
+            document.getElementById('printerStatus').className = 'status-indicator status-disconnected';
+            document.getElementById('connectionStatus').textContent = 'Disconnected';
+
+            // Clear metrics
+            document.getElementById('bedTemp').textContent = '--°C';
+            document.getElementById('nozzleTemp').textContent = '--°C';
+            document.getElementById('printProgress').textContent = '--%';
+            document.getElementById('timeLeft').textContent = '--:--';
+
+            log('Printer disconnected');
+        }
+
+        function updatePrinterMetrics() {
+            // Simulate real-time metrics
+            setInterval(() => {
+                if (document.getElementById('connectionStatus').textContent === 'Connected') {
+                    document.getElementById('bedTemp').textContent = (Math.random() * 10 + 55).toFixed(1) + '°C';
+                    document.getElementById('nozzleTemp').textContent = (Math.random() * 10 + 195).toFixed(1) + '°C';
+                    document.getElementById('printProgress').textContent = (Math.random() * 100).toFixed(0) + '%';
+
+                    const minutes = Math.floor(Math.random() * 120 + 30);
+                    const seconds = Math.floor(Math.random() * 60);
+                    document.getElementById('timeLeft').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                }
+            }, 2000);
+        }
+
+        function testMachineProfile() {
+            log('Testing machine profile data collection...');
+
+            const machineData = {
+                buildVolume: { x: 220, y: 220, z: 250 },
+                nozzleDiameter: 0.4,
+                hasHeatedBed: true,
+                maxTemp: 250
+            };
+
+            log(`Machine data: ${JSON.stringify(machineData, null, 2)}`);
+            log('Machine profile test completed');
+        }
+
+        function testFilamentProfile() {
+            log('Testing filament profile data collection...');
+
+            const filamentData = {
+                material: 'PLA',
+                diameter: 1.75,
+                density: 1.24,
+                tempRange: { min: 180, max: 220 }
+            };
+
+            log(`Filament data: ${JSON.stringify(filamentData, null, 2)}`);
+            log('Filament profile test completed');
+        }
+
+        function testPrintSettings() {
+            log('Testing print settings data collection...');
+
+            const printData = {
+                layerHeight: 0.2,
+                lineWwidth: 0.4,
+                infill: 20,
+                speed: 50
+            };
+
+            log(`Print settings data: ${JSON.stringify(printData, null, 2)}`);
+            log('Print settings test completed');
+        }
+
+        function enableDataCollection() {
+            dataCollectionEnabled = true;
+            document.getElementById('dataCollectionStatus').textContent = 'Enabled';
+            document.getElementById('dataCollectionStatus').style.color = '#4aff4a';
+            log('Data collection enabled');
+        }
+
+        function disableDataCollection() {
+            dataCollectionEnabled = false;
+            document.getElementById('dataCollectionStatus').textContent = 'Disabled';
+            document.getElementById('dataCollectionStatus').style.color = '#ff4a4a';
+            log('Data collection disabled');
+        }
+
+        function updateModelCount() {
+            document.getElementById('modelCount').textContent = models.length;
+        }
+
+        function updateSelectedModelInfo() {
+            document.getElementById('selectedModel').textContent = selectedModel ? selectedModel.userData.type : 'None';
+        }
+
+        function updateDebugInfo() {
+            // Update camera position
+            const pos = camera.position;
+            document.getElementById('cameraPos').textContent = `${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}, ${pos.z.toFixed(1)}`;
+
+            // Update FPS
+            frameCount++;
+            const currentTime = performance.now();
+            if (currentTime - lastTime >= 1000) {
+                document.getElementById('fps').textContent = frameCount;
+                frameCount = 0;
+                lastTime = currentTime;
+            }
+        }
+
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logOutput = document.getElementById('logOutput');
+            const logEntry = document.createElement('div');
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            logOutput.appendChild(logEntry);
+            logOutput.scrollTop = logOutput.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('logOutput').innerHTML = '';
+            log('Log cleared');
+        }
+
+        function exportLog() {
+            const logText = document.getElementById('logOutput').textContent;
+            const blob = new Blob([logText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'turbo_snail_log.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+            log('Log exported');
+        }
+
+        function onWindowResize() {
+            const viewport = document.getElementById('viewport');
+            camera.aspect = viewport.clientWidth / viewport.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            controls.update();
+            renderer.render(scene, camera);
+
+            updateDebugInfo();
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

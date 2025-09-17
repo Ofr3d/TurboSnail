@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TurboSnail - Advanced 3D Printing Slicer GUI">
+    <title>TurboSnail - 3D Slicer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #888;
+            overflow: hidden;
+            user-select: none;
+            background: #1a1a1a;
+        }
+
+        .main-container { width: 100vw; height: 100vh; position: relative; display: flex; }
+        .viewport { flex: 1; position: relative; }
+        #canvas-container { width: 100%; height: 100%; position: relative; }
+
+        /* Three-color theme */
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2a2a2a;
+            --accent: #2a4a2a;
+            --text-primary: #888;
+            --text-highlight: #fff;
+        }
+
+        /* Icons and Controls */
+        .icon-btn, .tool-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-primary);
+            font-size: 14px;
+            background: transparent;
+            border: none;
+            transition: color 0.2s;
+        }
+
+        .icon-btn:hover, .tool-btn:hover:not(.disabled) { color: var(--text-highlight); }
+        .tool-btn.disabled { opacity: 0.3; cursor: not-allowed; }
+        .tool-btn.active { color: var(--text-highlight); }
+
+        /* Settings Panel */
+        .settings-panel {
+            position: absolute;
+            left: 20px;
+            top: 100px;
+            width: 320px;
+            background: transparent;
+            z-index: 90;
+        }
+
+        .settings-tabs {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 8px 4px;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 11px;
+            background: transparent;
+            transition: color 0.2s;
+        }
+
+        .tab-btn.active, .tab-btn:hover { color: var(--text-highlight); }
+
+        .mode-toggle {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 6px 8px;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 11px;
+            background: transparent;
+            transition: color 0.2s;
+        }
+
+        .mode-btn.active, .mode-btn:hover { color: var(--text-highlight); }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Settings Layout */
+        .setting-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px;
+            cursor: pointer;
+            gap: 0px;
+        }
+
+        .setting-label {
+            font-size: 11px;
+            color: var(--text-primary);
+            margin-right: 0px;
+            white-space: nowrap;
+            display: inline;
+            flex: 1;
+        }
+
+        .setting-input, .setting-select {
+            width: 60px;
+            padding: 2px 4px;
+            background: transparent;
+            border: none;
+            color: var(--text-highlight);
+            font-size: 11px;
+            text-align: left;
+        }
+
+        /* Left Tools Panel */
+        .left-tools {
+            position: absolute;
+            left: 20px;
+            top: 100px;
+            width: 40px;
+            z-index: 100;
+        }
+
+        .tool-btn {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Right Sidebar */
+        .right-sidebar {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 280px;
+            background: transparent;
+            z-index: 90;
+        }
+
+        .printer-connection {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 8px;
+            border: 1px solid #333;
+        }
+
+        .printer-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #666;
+        }
+
+        .status-indicator.connected { background: #4CAF50; }
+
+        .metric-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 11px;
+        }
+
+        .metric-label { color: var(--text-primary); }
+        .metric-value { color: var(--text-highlight); font-family: monospace; }
+
+        /* Bed Controls */
+        .bed-controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            height: 60px;
+            display: none;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 100;
+        }
+
+        .plate-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-right: 20px;
+        }
+
+        .plate-number, .plate-title {
+            padding: 2px 6px;
+            font-size: 12px;
+            color: var(--text-primary);
+            background: transparent;
+            border: none;
+        }
+
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .visible { display: block !important; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .settings-panel, .right-sidebar {
+                transform: scale(0.8);
+                transform-origin: top left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- 3D Viewport -->
+        <div class="viewport">
+            <div id="canvas-container"></div>
+
+            <!-- Left Tools Panel -->
+            <div class="left-tools">
+                <div class="tool-btn" title="Variable Layer Height" data-tool="layer-height">📏</div>
+                <div class="tool-btn" title="Split Objects" data-tool="split-objects">✂️</div>
+                <div class="tool-btn" title="Split Part" data-tool="split-part">🔪</div>
+                <div class="tool-btn" title="Assemble" data-tool="assemble">🧩</div>
+                <div class="tool-btn" title="Dove-tail" data-tool="dove-tail">🔗</div>
+            </div>
+
+            <!-- Settings Panel -->
+            <div class="settings-panel" id="settingsPanel">
+                <div class="settings-tabs">
+                    <div class="tab-btn active" data-tab="quality">Quality</div>
+                    <div class="tab-btn" data-tab="strength">Strength</div>
+                    <div class="tab-btn" data-tab="supports">Supports</div>
+                    <div class="tab-btn" data-tab="bed">Bed Adhesion</div>
+                    <div class="tab-btn" data-tab="multimaterial">Multi</div>
+                    <div class="tab-btn" data-tab="extras">Extras</div>
+                </div>
+
+                <div class="mode-toggle">
+                    <div class="mode-btn active" data-mode="simple">Simple</div>
+                    <div class="mode-btn" data-mode="advanced">Advanced</div>
+                </div>
+
+                <!-- Quality Tab -->
+                <div class="tab-content active" id="qualityTab">
+                    <div class="setting-group simple-setting" onclick="focusSetting('layerHeight')">
+                        <div class="setting-label">Layer height (mm)</div>
+                        <input type="number" class="setting-input" id="layerHeight" value="0.2" step="0.05" min="0.05" max="0.5">
+                    </div>
+                    <div class="setting-group simple-setting" onclick="focusSetting('firstLayerHeight')">
+                        <div class="setting-label">First layer height (mm)</div>
+                        <input type="number" class="setting-input" id="firstLayerHeight" value="0.2" step="0.05" min="0.05" max="0.5">
+                    </div>
+                    <div class="setting-group simple-setting" onclick="focusSetting('lineWidthDefault')">
+                        <div class="setting-label">Line width (mm)</div>
+                        <input type="number" class="setting-input" id="lineWidthDefault" value="0.42" step="0.01" min="0.1" max="1.0">
+                    </div>
+                    <div class="setting-group simple-setting advanced-setting" onclick="focusSetting('resolution')">
+                        <div class="setting-label">Resolution (mm)</div>
+                        <input type="number" class="setting-input" id="resolution" value="0.012" step="0.001" min="0.001" max="0.1">
+                    </div>
+                </div>
+
+                <!-- Strength Tab -->
+                <div class="tab-content" id="strengthTab">
+                    <div class="setting-group simple-setting" onclick="focusSetting('wallLoops')">
+                        <div class="setting-label">Wall loops</div>
+                        <input type="number" class="setting-input" id="wallLoops" value="2" step="1" min="1" max="10">
+                    </div>
+                    <div class="setting-group simple-setting" onclick="focusSetting('topLayers')">
+                        <div class="setting-label">Top layers</div>
+                        <input type="number" class="setting-input" id="topLayers" value="5" step="1" min="1" max="20">
+                    </div>
+                    <div class="setting-group simple-setting" onclick="focusSetting('bottomLayers')">
+                        <div class="setting-label">Bottom layers</div>
+                        <input type="number" class="setting-input" id="bottomLayers" value="3" step="1" min="1" max="20">
+                    </div>
+                    <div class="setting-group simple-setting" onclick="focusSetting('infillDensity')">
+                        <div class="setting-label">Infill density (%)</div>
+                        <input type="number" class="setting-input" id="infillDensity" value="15" step="5" min="0" max="100">
+                    </div>
+                </div>
+
+                <!-- Other tabs would follow similar structure -->
+
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="right-sidebar">
+                <div class="printer-connection">
+                    <div class="printer-status">
+                        <div class="status-indicator" id="printerStatus"></div>
+                        <span id="printerName">Connect to Printer</span>
+                    </div>
+                    <div class="icon-btn" title="Add Printer" id="connectBtn">➕</div>
+                </div>
+
+                <div id="printerMetrics" class="hidden">
+                    <div class="metric-item">
+                        <span class="metric-label">Chamber Temp</span>
+                        <span class="metric-value" id="chamberTemp">--°C</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Bed Temp</span>
+                        <span class="metric-value" id="bedTemp">--°C</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Nozzle Temp</span>
+                        <span class="metric-value" id="nozzleTemp">--°C</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Progress</span>
+                        <span class="metric-value" id="progress">--%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global State Management
+        const AppState = {
+            scene: null,
+            camera: null,
+            renderer: null,
+            controls: null,
+            selectedModels: [],
+            settings: {
+                quality: {},
+                strength: {},
+                supports: {},
+                bedAdhesion: {},
+                multimaterial: {},
+                extras: {}
+            },
+            printer: {
+                connected: false,
+                type: null,
+                metrics: {}
+            },
+            mode: 'simple'
+        };
+
+        // Three.js Scene Management
+        function initScene() {
+            const container = document.getElementById('canvas-container');
+
+            // Scene setup
+            AppState.scene = new THREE.Scene();
+            AppState.scene.background = new THREE.Color(0x1a1a1a);
+
+            // Camera setup
+            AppState.camera = new THREE.PerspectiveCamera(
+                75,
+                container.clientWidth / container.clientHeight,
+                0.1,
+                1000
+            );
+            AppState.camera.position.set(200, 200, 200);
+
+            // Renderer setup
+            AppState.renderer = new THREE.WebGLRenderer({ antialias: true });
+            AppState.renderer.setSize(container.clientWidth, container.clientHeight);
+            AppState.renderer.shadowMap.enabled = true;
+            AppState.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(AppState.renderer.domElement);
+
+            // Controls
+            AppState.controls = new THREE.OrbitControls(AppState.camera, AppState.renderer.domElement);
+            AppState.controls.enableDamping = true;
+            AppState.controls.dampingFactor = 0.05;
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            AppState.scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.4);
+            directionalLight.position.set(100, 100, 50);
+            directionalLight.castShadow = true;
+            AppState.scene.add(directionalLight);
+
+            // Create printbed
+            createPrintbed();
+
+            // Start render loop
+            animate();
+
+            // Handle resize
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function createPrintbed() {
+            const bedSize = { x: 256, y: 256, z: 1 };
+
+            // Bed surface
+            const bedGeometry = new THREE.BoxGeometry(bedSize.x, bedSize.y, bedSize.z);
+            const bedMaterial = new THREE.MeshLambertMaterial({
+                color: 0x2a4a2a,
+                transparent: true,
+                opacity: 0.3
+            });
+            const bed = new THREE.Mesh(bedGeometry, bedMaterial);
+            bed.receiveShadow = true;
+            AppState.scene.add(bed);
+
+            // Grid
+            const gridHelper = new THREE.GridHelper(bedSize.x, 20, 0x444444, 0x222222);
+            gridHelper.position.y = 0.5;
+            AppState.scene.add(gridHelper);
+
+            // Bed edges
+            const edgeGeometry = new THREE.EdgesGeometry(bedGeometry);
+            const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x2a4a2a });
+            const edges = new THREE.LineSegments(edgeGeometry, edgeMaterial);
+            AppState.scene.add(edges);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            AppState.controls.update();
+            AppState.renderer.render(AppState.scene, AppState.camera);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            AppState.camera.aspect = container.clientWidth / container.clientHeight;
+            AppState.camera.updateProjectionMatrix();
+            AppState.renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // Model Management
+        function addTestModel() {
+            // Create a simple test cube
+            const geometry = new THREE.BoxGeometry(20, 20, 20);
+            const material = new THREE.MeshLambertMaterial({ color: 0x00ff00 });
+            const cube = new THREE.Mesh(geometry, material);
+            cube.position.set(0, 10, 0);
+            cube.castShadow = true;
+            cube.receiveShadow = true;
+            cube.userData = { type: 'model', name: 'Test Cube' };
+
+            AppState.scene.add(cube);
+            AppState.selectedModels.push(cube);
+        }
+
+        function deleteSelectedModels() {
+            AppState.selectedModels.forEach(model => {
+                AppState.scene.remove(model);
+            });
+            AppState.selectedModels = [];
+        }
+
+        // UI Management
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`${tabName}Tab`).classList.add('active');
+        }
+
+        function switchMode(mode) {
+            AppState.mode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+
+            // Show/hide advanced settings
+            document.querySelectorAll('.advanced-setting').forEach(setting => {
+                setting.style.display = mode === 'advanced' ? 'flex' : 'none';
+            });
+        }
+
+        function focusSetting(settingId) {
+            const element = document.getElementById(settingId);
+            if (element) {
+                element.focus();
+                element.select();
+            }
+        }
+
+        // Printer Management
+        function connectPrinter() {
+            document.getElementById('printerName').textContent = 'Scanning...';
+
+            // Simulate printer detection
+            setTimeout(() => {
+                AppState.printer.connected = true;
+                AppState.printer.type = 'P1S';
+
+                document.getElementById('printerStatus').classList.add('connected');
+                document.getElementById('printerName').textContent = 'P1S (Connected)';
+                document.getElementById('connectBtn').style.display = 'none';
+                document.getElementById('printerMetrics').classList.remove('hidden');
+
+                // Start metrics updates
+                startPrinterMetrics();
+            }, 1000);
+        }
+
+        function disconnectPrinter() {
+            AppState.printer.connected = false;
+
+            document.getElementById('printerStatus').classList.remove('connected');
+            document.getElementById('printerName').textContent = 'Connect to Printer';
+            document.getElementById('connectBtn').style.display = 'block';
+            document.getElementById('printerMetrics').classList.add('hidden');
+        }
+
+        function startPrinterMetrics() {
+            setInterval(() => {
+                if (AppState.printer.connected) {
+                    // Simulate real metrics
+                    document.getElementById('chamberTemp').textContent =
+                        (Math.random() * 10 + 25).toFixed(1) + '°C';
+                    document.getElementById('bedTemp').textContent =
+                        (Math.random() * 10 + 55).toFixed(1) + '°C';
+                    document.getElementById('nozzleTemp').textContent =
+                        (Math.random() * 20 + 200).toFixed(1) + '°C';
+                    document.getElementById('progress').textContent =
+                        Math.floor(Math.random() * 100) + '%';
+                }
+            }, 2000);
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize scene
+            initScene();
+
+            // Add test model
+            addTestModel();
+
+            // Tab switching
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    switchTab(this.dataset.tab);
+                });
+            });
+
+            // Mode switching
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    switchMode(this.dataset.mode);
+                });
+            });
+
+            // Printer connection
+            document.getElementById('connectBtn').addEventListener('click', connectPrinter);
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Delete') {
+                    deleteSelectedModels();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

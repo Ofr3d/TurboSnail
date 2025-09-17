@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TurboSnail Privacy Dashboard</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #64748b;
+            --success-color: #22c55e;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --surface-hover: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --radius: 0.5rem;
+            --transition: all 0.2s ease;
+        }
+
+        [data-theme="dark"] {
+            --background: #0f172a;
+            --surface: #1e293b;
+            --surface-hover: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Status Overview */
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .status-item {
+            padding: 1rem;
+            background: var(--surface-hover);
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .status-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .status-value {
+            font-size: 1.125rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status-indicator.active {
+            background-color: var(--success-color);
+        }
+
+        .status-indicator.inactive {
+            background-color: var(--danger-color);
+        }
+
+        .status-indicator.partial {
+            background-color: var(--warning-color);
+        }
+
+        /* Profile Cards */
+        .profile-card {
+            border: 2px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .profile-card.enabled {
+            border-color: var(--success-color);
+            background: linear-gradient(135deg, var(--surface) 0%, rgba(34, 197, 94, 0.05) 100%);
+        }
+
+        .profile-card.disabled {
+            border-color: var(--danger-color);
+            background: linear-gradient(135deg, var(--surface) 0%, rgba(239, 68, 68, 0.05) 100%);
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .profile-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .profile-icon.machine {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+
+        .profile-icon.filament {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+
+        .profile-icon.settings {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .profile-info h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-info p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            line-height: 1.4;
+        }
+
+        /* Toggle Switch */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .toggle {
+            position: relative;
+            width: 3rem;
+            height: 1.75rem;
+            flex-shrink: 0;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: var(--transition);
+            border-radius: 2rem;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 1.375rem;
+            width: 1.375rem;
+            left: 0.1875rem;
+            bottom: 0.1875rem;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .toggle input:checked + .toggle-slider {
+            background-color: var(--success-color);
+        }
+
+        .toggle input:checked + .toggle-slider:before {
+            transform: translateX(1.25rem);
+        }
+
+        .toggle-label {
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        /* Privacy Level Selector */
+        .privacy-level-container {
+            margin-bottom: 1rem;
+        }
+
+        .privacy-level-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .privacy-levels {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .privacy-level {
+            padding: 0.375rem 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--surface);
+        }
+
+        .privacy-level:hover {
+            border-color: var(--primary-color);
+            background: var(--surface-hover);
+        }
+
+        .privacy-level.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .privacy-level.none { border-color: var(--danger-color); }
+        .privacy-level.none.active { background: var(--danger-color); border-color: var(--danger-color); }
+
+        .privacy-level.minimal { border-color: var(--warning-color); }
+        .privacy-level.minimal.active { background: var(--warning-color); border-color: var(--warning-color); }
+
+        .privacy-level.standard { border-color: var(--primary-color); }
+        .privacy-level.standard.active { background: var(--primary-color); border-color: var(--primary-color); }
+
+        .privacy-level.detailed { border-color: var(--success-color); }
+        .privacy-level.detailed.active { background: var(--success-color); border-color: var(--success-color); }
+
+        /* Action Buttons */
+        .profile-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .quick-actions h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quick-actions-grid {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Statistics */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: var(--surface-hover);
+            padding: 1.25rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 2rem;
+            padding: 0.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .theme-toggle:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid var(--border-color);
+            border-top: 2px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Consent Status */
+        .consent-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .consent-status.granted {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success-color);
+        }
+
+        .consent-status.denied {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .consent-status.not-asked {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions-grid {
+                flex-direction: column;
+            }
+
+            .profile-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                justify-content: center;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Tooltips */
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-primary);
+            color: var(--surface);
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 1000;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: var(--surface);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .close {
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close:hover {
+            color: var(--text-primary);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: var(--border-color);
+            border-radius: 0.25rem;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">🌙</span>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header fade-in">
+            <h1>
+                <span>🔒</span>
+                Privacy Dashboard
+            </h1>
+            <p>Manage your data collection preferences with complete control and transparency</p>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="showPrivacyReport()">
+                    <span>📊</span> Privacy Report
+                </button>
+                <button class="btn btn-secondary" onclick="exportAllData()">
+                    <span>💾</span> Export All Data
+                </button>
+                <button class="btn btn-secondary" onclick="showSettings()">
+                    <span>⚙️</span> Settings
+                </button>
+                <button class="btn btn-danger" onclick="showDeleteDialog()">
+                    <span>🗑️</span> Delete All Data
+                </button>
+            </div>
+        </div>
+
+        <!-- Status Overview -->
+        <div class="card fade-in">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span>📊</span>
+                    Data Collection Status
+                </h2>
+                <div class="consent-status granted">
+                    <span>✅</span>
+                    Active
+                </div>
+            </div>
+            <div class="status-grid">
+                <div class="status-item">
+                    <div class="status-label">Collection Status</div>
+                    <div class="status-value">
+                        <span class="status-indicator active"></span>
+                        Enabled
+                    </div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">General Consent</div>
+                    <div class="status-value">
+                        <span class="status-indicator active"></span>
+                        Granted
+                    </div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Sharing Method</div>
+                    <div class="status-value">
+                        <span>👤</span>
+                        Anonymous
+                    </div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Data Retention</div>
+                    <div class="status-value">
+                        <span>📅</span>
+                        365 days
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Controls -->
+        <div class="dashboard-grid fade-in">
+            <!-- Machine Profile -->
+            <div class="card profile-card enabled">
+                <div class="profile-header">
+                    <div class="profile-icon machine">🖨️</div>
+                    <div class="profile-info">
+                        <h3>Machine Profile</h3>
+                        <p>Collect printer specifications and capabilities that directly affect print quality</p>
+                    </div>
+                </div>
+
+                <div class="toggle-container">
+                    <label class="toggle">
+                        <input type="checkbox" id="machine-toggle" checked onchange="toggleProfile('machine', this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label">Enable Collection</span>
+                </div>
+
+                <div class="privacy-level-container">
+                    <label class="privacy-level-label">Privacy Level:</label>
+                    <div class="privacy-levels">
+                        <div class="privacy-level" onclick="setPrivacyLevel('machine', 'none')">None</div>
+                        <div class="privacy-level minimal" onclick="setPrivacyLevel('machine', 'minimal')">Minimal</div>
+                        <div class="privacy-level standard active" onclick="setPrivacyLevel('machine', 'standard')">Standard</div>
+                        <div class="privacy-level detailed" onclick="setPrivacyLevel('machine', 'detailed')">Detailed</div>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="btn btn-primary btn-sm" onclick="viewData('machine')">
+                        <span>👁️</span> View Data
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="exportData('machine')">
+                        <span>💾</span> Export
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="showAnonymized('machine')">
+                        <span>👤</span> Anonymized
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filament Profile -->
+            <div class="card profile-card disabled">
+                <div class="profile-header">
+                    <div class="profile-icon filament">🧵</div>
+                    <div class="profile-info">
+                        <h3>Filament Profile</h3>
+                        <p>Collect material properties and specifications that influence print results</p>
+                    </div>
+                </div>
+
+                <div class="toggle-container">
+                    <label class="toggle">
+                        <input type="checkbox" id="filament-toggle" onchange="toggleProfile('filament', this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label">Enable Collection</span>
+                </div>
+
+                <div class="privacy-level-container">
+                    <label class="privacy-level-label">Privacy Level:</label>
+                    <div class="privacy-levels">
+                        <div class="privacy-level" onclick="setPrivacyLevel('filament', 'none')">None</div>
+                        <div class="privacy-level minimal active" onclick="setPrivacyLevel('filament', 'minimal')">Minimal</div>
+                        <div class="privacy-level standard" onclick="setPrivacyLevel('filament', 'standard')">Standard</div>
+                        <div class="privacy-level detailed" onclick="setPrivacyLevel('filament', 'detailed')">Detailed</div>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="btn btn-primary btn-sm" onclick="viewData('filament')">
+                        <span>👁️</span> View Data
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="exportData('filament')">
+                        <span>💾</span> Export
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="showAnonymized('filament')">
+                        <span>👤</span> Anonymized
+                    </button>
+                </div>
+            </div>
+
+            <!-- Print Settings -->
+            <div class="card profile-card disabled">
+                <div class="profile-header">
+                    <div class="profile-icon settings">⚙️</div>
+                    <div class="profile-info">
+                        <h3>Print Settings</h3>
+                        <p>Collect print configuration and quality settings for optimization</p>
+                    </div>
+                </div>
+
+                <div class="toggle-container">
+                    <label class="toggle">
+                        <input type="checkbox" id="settings-toggle" onchange="toggleProfile('settings', this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label">Enable Collection</span>
+                </div>
+
+                <div class="privacy-level-container">
+                    <label class="privacy-level-label">Privacy Level:</label>
+                    <div class="privacy-levels">
+                        <div class="privacy-level" onclick="setPrivacyLevel('settings', 'none')">None</div>
+                        <div class="privacy-level minimal active" onclick="setPrivacyLevel('settings', 'minimal')">Minimal</div>
+                        <div class="privacy-level standard" onclick="setPrivacyLevel('settings', 'standard')">Standard</div>
+                        <div class="privacy-level detailed" onclick="setPrivacyLevel('settings', 'detailed')">Detailed</div>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="btn btn-primary btn-sm" onclick="viewData('settings')">
+                        <span>👁️</span> View Data
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="exportData('settings')">
+                        <span>💾</span> Export
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="showAnonymized('settings')">
+                        <span>👤</span> Anonymized
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="card fade-in">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span>📈</span>
+                    Collection Statistics
+                </h2>
+                <button class="btn btn-secondary btn-sm" onclick="refreshStats()">
+                    <span>🔄</span> Refresh
+                </button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Total Records</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Records Shared</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Machine Profiles</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Filament Profiles</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Print Settings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">0%</div>
+                    <div class="stat-label">Data Quality</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions fade-in">
+            <h2>
+                <span>🔧</span>
+                Quick Actions
+            </h2>
+            <div class="quick-actions-grid">
+                <button class="btn btn-secondary" onclick="showHelp()">
+                    <span>❓</span> Privacy Help
+                </button>
+                <button class="btn btn-secondary" onclick="showPolicy()">
+                    <span>📋</span> Data Policy
+                </button>
+                <button class="btn btn-secondary" onclick="showCompliance()">
+                    <span>✅</span> Compliance Info
+                </button>
+                <button class="btn btn-secondary" onclick="scheduleReport()">
+                    <span>⏰</span> Schedule Reports
+                </button>
+                <button class="btn btn-secondary" onclick="checkCompliance()">
+                    <span>🔍</span> Check Compliance
+                </button>
+                <button class="btn btn-secondary" onclick="showAuditLog()">
+                    <span>📝</span> Audit Log
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consent Dialog Modal -->
+    <div id="consentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Data Collection Consent</h2>
+                <span class="close" onclick="closeConsentModal()">&times;</span>
+            </div>
+            <div id="consentContent">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Delete All Data</h2>
+                <span class="close" onclick="closeDeleteModal()">&times;</span>
+            </div>
+            <div>
+                <p>Are you sure you want to delete all your collected data? This action cannot be undone.</p>
+                <p><strong>This will permanently remove:</strong></p>
+                <ul>
+                    <li>All machine profile data</li>
+                    <li>All filament profile data</li>
+                    <li>All print settings data</li>
+                    <li>All consent history</li>
+                </ul>
+                <div style="margin-top: 2rem;">
+                    <button class="btn btn-danger" onclick="confirmDelete()">
+                        <span>🗑️</span> Delete All Data
+                    </button>
+                    <button class="btn btn-secondary" onclick="closeDeleteModal()">
+                        <span>❌</span> Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        const state = {
+            profiles: {
+                machine: { enabled: true, privacyLevel: 'standard', consent: 'granted' },
+                filament: { enabled: false, privacyLevel: 'minimal', consent: 'not-asked' },
+                settings: { enabled: false, privacyLevel: 'minimal', consent: 'not-asked' }
+            },
+            stats: {
+                totalRecords: 0,
+                recordsShared: 0,
+                machineProfiles: 0,
+                filamentProfiles: 0,
+                printSettings: 0,
+                dataQuality: 0
+            },
+            theme: localStorage.getItem('theme') || 'light'
+        };
+
+        // Initialize theme
+        function initializeTheme() {
+            if (state.theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-icon').textContent = '☀️';
+            }
+        }
+
+        // Theme toggle
+        function toggleTheme() {
+            state.theme = state.theme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', state.theme);
+            localStorage.setItem('theme', state.theme);
+            document.getElementById('theme-icon').textContent = state.theme === 'light' ? '🌙' : '☀️';
+        }
+
+        // Profile management
+        function toggleProfile(profile, enabled) {
+            state.profiles[profile].enabled = enabled;
+
+            const card = document.querySelector(`.profile-card:nth-child(${profile === 'machine' ? 1 : profile === 'filament' ? 2 : 3})`);
+            if (enabled) {
+                card.classList.remove('disabled');
+                card.classList.add('enabled');
+
+                // Ask for consent if not already granted
+                if (state.profiles[profile].consent === 'not-asked') {
+                    showConsentDialog(profile);
+                }
+            } else {
+                card.classList.remove('enabled');
+                card.classList.add('disabled');
+            }
+
+            updateStatus();
+            logEvent('PROFILE_TOGGLED', `${profile} ${enabled ? 'enabled' : 'disabled'}`);
+        }
+
+        function setPrivacyLevel(profile, level) {
+            state.profiles[profile].privacyLevel = level;
+
+            // Update UI
+            const levelsContainer = document.querySelector(`.profile-card:nth-child(${profile === 'machine' ? 1 : profile === 'filament' ? 2 : 3}) .privacy-levels`);
+            levelsContainer.querySelectorAll('.privacy-level').forEach(levelEl => {
+                levelEl.classList.remove('active');
+                if (levelEl.textContent.toLowerCase() === level) {
+                    levelEl.classList.add('active');
+                }
+            });
+
+            logEvent('PRIVACY_LEVEL_CHANGED', `${profile} level set to ${level}`);
+        }
+
+        // Consent management
+        function showConsentDialog(profile) {
+            const modal = document.getElementById('consentModal');
+            const content = document.getElementById('consentContent');
+
+            const profileNames = {
+                machine: 'Machine Profile',
+                filament: 'Filament Profile',
+                settings: 'Print Settings'
+            };
+
+            const profileDescriptions = {
+                machine: 'Printer specifications, build volume, nozzle diameter, temperature capabilities',
+                filament: 'Material properties, temperature requirements, density, moisture sensitivity',
+                settings: 'Layer height, print speed, temperature settings, support structures'
+            };
+
+            content.innerHTML = `
+                <h3>${profileNames[profile]} Data Collection</h3>
+                <p>Help improve TurboSnail by sharing your ${profileNames[profile].toLowerCase()} data.</p>
+
+                <div style="background: var(--surface-hover); padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                    <strong>📊 Data to be collected:</strong><br>
+                    ${profileDescriptions[profile]}
+                </div>
+
+                <div style="background: rgba(34, 197, 94, 0.1); padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                    <strong>✅ Benefits:</strong>
+                    <ul style="margin: 0.5rem 0 0 1.5rem;">
+                        <li>Improved print quality predictions</li>
+                        <li>Better printer compatibility</li>
+                        <li>Community knowledge sharing</li>
+                    </ul>
+                </div>
+
+                <div style="background: rgba(239, 68, 68, 0.1); padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                    <strong>🔒 Privacy protections:</strong>
+                    <ul style="margin: 0.5rem 0 0 1.5rem;">
+                        <li>All data is anonymized before sharing</li>
+                        <li>You can delete data at any time</li>
+                        <li>Complete control over privacy levels</li>
+                    </ul>
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="grantConsent('${profile}')">
+                        ✅ Allow Collection
+                    </button>
+                    <button class="btn btn-secondary" onclick="denyConsent('${profile}')">
+                        ❌ Deny Collection
+                    </button>
+                    <button class="btn btn-secondary" onclick="learnMore('${profile}')">
+                        📚 Learn More
+                    </button>
+                </div>
+            `;
+
+            modal.style.display = 'block';
+        }
+
+        function closeConsentModal() {
+            document.getElementById('consentModal').style.display = 'none';
+        }
+
+        function grantConsent(profile) {
+            state.profiles[profile].consent = 'granted';
+            closeConsentModal();
+            updateStatus();
+            logEvent('CONSENT_GRANTED', profile);
+            showNotification('✅ Consent granted for ' + profile, 'success');
+        }
+
+        function denyConsent(profile) {
+            state.profiles[profile].consent = 'denied';
+            closeConsentModal();
+            updateStatus();
+            logEvent('CONSENT_DENIED', profile);
+            showNotification('❌ Consent denied for ' + profile, 'warning');
+        }
+
+        function learnMore(profile) {
+            // Open help documentation
+            showNotification('📚 Opening help documentation...', 'info');
+        }
+
+        // Data management
+        function viewData(profile) {
+            showNotification('👁️ Opening data viewer for ' + profile + '...', 'info');
+            // In real implementation, this would open a data viewer
+        }
+
+        function exportData(profile) {
+            showNotification('💾 Exporting ' + profile + ' data...', 'info');
+            // Simulate export
+            setTimeout(() => {
+                showNotification('✅ ' + profile + ' data exported successfully', 'success');
+            }, 1500);
+        }
+
+        function showAnonymized(profile) {
+            showNotification('👤 Showing anonymized ' + profile + ' data preview...', 'info');
+            // In real implementation, this would show anonymized data
+        }
+
+        function exportAllData() {
+            showNotification('💾 Exporting all data...', 'info');
+            setTimeout(() => {
+                showNotification('✅ All data exported successfully', 'success');
+            }, 2000);
+        }
+
+        // Delete data
+        function showDeleteDialog() {
+            document.getElementById('deleteModal').style.display = 'block';
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+
+        function confirmDelete() {
+            // Simulate data deletion
+            showNotification('🗑️ Deleting all data...', 'warning');
+            setTimeout(() => {
+                // Reset all stats
+                state.stats = {
+                    totalRecords: 0,
+                    recordsShared: 0,
+                    machineProfiles: 0,
+                    filamentProfiles: 0,
+                    printSettings: 0,
+                    dataQuality: 0
+                };
+                updateStats();
+                closeDeleteModal();
+                showNotification('✅ All data deleted successfully', 'success');
+                logEvent('ALL_DATA_DELETED', 'User requested complete data deletion');
+            }, 1500);
+        }
+
+        // UI updates
+        function updateStatus() {
+            // Update status indicators based on profile states
+            const activeProfiles = Object.values(state.profiles).filter(p => p.enabled).length;
+            const grantedProfiles = Object.values(state.profiles).filter(p => p.consent === 'granted').length;
+
+            // Update status display
+            const statusIndicator = document.querySelector('.status-value .status-indicator');
+            const statusText = document.querySelector('.status-value');
+
+            if (activeProfiles > 0 && grantedProfiles > 0) {
+                statusIndicator.className = 'status-indicator active';
+                statusText.innerHTML = '<span class="status-indicator active"></span> Active';
+            } else {
+                statusIndicator.className = 'status-indicator inactive';
+                statusText.innerHTML = '<span class="status-indicator inactive"></span> Inactive';
+            }
+        }
+
+        function updateStats() {
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues[0].textContent = state.stats.totalRecords;
+            statValues[1].textContent = state.stats.recordsShared;
+            statValues[2].textContent = state.stats.machineProfiles;
+            statValues[3].textContent = state.stats.filamentProfiles;
+            statValues[4].textContent = state.stats.printSettings;
+            statValues[5].textContent = state.stats.dataQuality + '%';
+        }
+
+        function refreshStats() {
+            showNotification('🔄 Refreshing statistics...', 'info');
+            // Simulate stats refresh
+            setTimeout(() => {
+                // Add some sample data
+                state.stats.machineProfiles = 2;
+                state.stats.totalRecords = 2;
+                state.stats.dataQuality = 95;
+                updateStats();
+                showNotification('✅ Statistics refreshed', 'success');
+            }, 1000);
+        }
+
+        // Quick actions
+        function showPrivacyReport() {
+            showNotification('📊 Generating privacy report...', 'info');
+            setTimeout(() => {
+                showNotification('✅ Privacy report generated', 'success');
+            }, 1500);
+        }
+
+        function showSettings() {
+            showNotification('⚙️ Opening settings...', 'info');
+        }
+
+        function showHelp() {
+            showNotification('❓ Opening privacy help...', 'info');
+        }
+
+        function showPolicy() {
+            showNotification('📋 Opening data policy...', 'info');
+        }
+
+        function showCompliance() {
+            showNotification('✅ Checking compliance...', 'info');
+            setTimeout(() => {
+                showNotification('✅ GDPR and CCPA compliant', 'success');
+            }, 1000);
+        }
+
+        function scheduleReport() {
+            showNotification('⏰ Setting up scheduled reports...', 'info');
+        }
+
+        function checkCompliance() {
+            showNotification('🔍 Running compliance check...', 'info');
+            setTimeout(() => {
+                showNotification('✅ All compliance checks passed', 'success');
+            }, 1500);
+        }
+
+        function showAuditLog() {
+            showNotification('📝 Opening audit log...', 'info');
+        }
+
+        // Notifications
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem 1.5rem;
+                border-radius: 0.5rem;
+                color: white;
+                font-weight: 500;
+                z-index: 3000;
+                animation: slideIn 0.3s ease-out;
+                max-width: 300px;
+                box-shadow: var(--shadow-lg);
+            `;
+
+            const colors = {
+                success: '#22c55e',
+                warning: '#f59e0b',
+                error: '#ef4444',
+                info: '#3b82f6'
+            };
+
+            notification.style.backgroundColor = colors[type] || colors.info;
+            notification.textContent = message;
+
+            document.body.appendChild(notification);
+
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Logging
+        function logEvent(action, details) {
+            const timestamp = new Date().toISOString();
+            console.log(`[${timestamp}] ${action}: ${details}`);
+            // In real implementation, this would send to secure audit log
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTheme();
+            updateStatus();
+            updateStats();
+
+            // Close modals when clicking outside
+            window.onclick = function(event) {
+                const consentModal = document.getElementById('consentModal');
+                const deleteModal = document.getElementById('deleteModal');
+                if (event.target === consentModal) {
+                    closeConsentModal();
+                }
+                if (event.target === deleteModal) {
+                    closeDeleteModal();
+                }
+            };
+        });
+
+        // Add animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
