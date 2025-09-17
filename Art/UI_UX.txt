@@ -1,0 +1,468 @@
+﻿
+
+
+
+UI and feature reference, matching your three-color minimal theme, “param: value” alignment, and interface/interaction concepts, grouped by major function—no extra framing or background layers unless specified otherwise.
+no frames, bubbles, buttons - the title IS the button, amy value (or selection box) will be right beside its title.
+***
+
+### Print Bed & Interaction
+
+- Central 3D render of printbed: 2D wireframe grid.
+- From above: wireframe is opaque.  
+- From below: wireframe is transparent, shows model behind grid.
+- Models automatically placed on bed (not floating).
+- Cursor-over-model: select model (settings apply to selection; layer-constrained).
+- Ctrl+left click: add model to selection.
+- Left mouse hold + model: drag model on plate (can drag past bed edges).
+- Left mouse hold + empty space: rotate view freely (spherical).
+- Left mouse hold + printbed: drag bed in X or Z.
+- Mouse roller: zoom in/out (extra buttons user-configurable).
+
+***
+
+### Print Bed Action Icons (Perimeter)
+
+**Top-Left:**
+- Plate number and title, pen icon for renaming.
+- Add new printbed icon.
+
+**Top-Right:**
+- Lock icon (protect model’s bed settings from accidental change).
+- Add new model icon.
+- Wide “Slice” button: click slices bed, long press pop-up for ‘slice all’.
+- Wand icon: auto-position model for best stability.
+
+**Below Wand, Right Side (vertical):**
+- Virtual surface selection icon (highlighted when model selected): shows potential contact areas, clicking rotates model so selected surface sits on bed.
+- “Tetris” icon: auto-arrange models for collision avoidance.
+- Four-arrow axis-move icon: unhighlighted until selection, then axis arrows overlay for per-axis movement (drag arrow).
+- Rounded arrow/square icon: 3 rings (axes). Drag to rotate by angle; 16 “magnetic” snap positions overlay for easy orientation.
+- Scale icon: unhighlighted until model selected, opens arrows on axes; select axis to scale proportionally or pop-up allows precise/percentage scaling.
+- Cut icon: unhighlighted until model selected, for splitting geometry.
+- Paintbrush icon: unhighlighted until model selected, opens tool pop-up:  
+  - Modes: paint supports, seam, fuzzy-skin, color  
+  - Brush shapes: circle, square, triangle  
+  - Paint fill/gap fill/depth options  
+  - Overhang only toggle, undo/redo/reset  
+- Mouse-ears icon: manually place brims.
+- Emboss icon: add writing/engraving to model.
+
+**Bottom-Left:**
+- XYZ axis markers
+
+***
+
+### Print Bed Edge (Left Vertical)
+
+- Variable layer height icon (top): ruler opens beside model, click to mark layer zones, adjust min/max heights, equal or slope-based transitions.
+- Split objects icon: explode multi-mesh file into separate objects.
+- Split part icon: AI or user-defined cut lines, paint cuts, ask to reinforce split (inset wall), paint joining faces.
+- Assemble icon: auto-assemble if split, else paint/select joining faces, add connectors (cylinders, etc).
+- Dove-tail icon: add keyed connections, assigns negative/positive, settable tolerance (default 0.2 mm).
+
+***
+
+### UI Overlay & Utility Icons
+
+- All overlays “on the lens”: no solid backgrounds, all icons/text float over the 3D bed, with scene visible behind.
+- Top-left: 3-app “settings” icons.
+- Right sidebar:  
+  - Printer metrics (auto-detected sensors, idle status).
+  - On model selection: projected slice stats for model and/or plate, shows supports/brims/squirts etc.
+  - Left of metrics: dissection slider for layer/view slicing.
+  - During print: live metrics, speed up/down, pause (wipes nozzle, raises Z 50 mm if room).
+  - Above metrics:  
+    - Side-by-side: printer settings, filament settings
+    - Printer identifier bar:  
+      - Hover for X icon (disconnect)  
+      - If not connected: “Connect to printer” dropdown; shows stored printers by vendor/model/group, “add new printer” option.
+    - Connected printers: show “play” icon, which opens camera view or simulation.
+    - Camera feed window top/right (40x40 mm default, double on click).
+- Print settings tabs (left edge):  
+  - Tabs: Quality, Strength, Supports, Bed Adhesion, Multimaterial, Extras
+  - Simple/Advanced toggle.
+  - Print order by layer or by part; visualize part heights and potential print boundaries.
+
+***
+
+### Settings Structure (All Tabs: value to right)
+
+**Quality**
+- Layer height value
+- First layer height value
+- Resolution value
+- Arc fitting on/off
+- Seam position option
+- Seam gap value
+- Elephant foot compensation value
+- Elephant foot comp. layers value
+- XY comp. settings  
+- All line width settings (default, per feature, etc.)
+
+**Strength**
+- Wall loops value
+- Wall order/direction option
+- Shell layers value (top/bottom)
+- Surface density/pattern options
+- Infill density/pattern/direct/threshold/etc.
+
+**Supports**
+- Enable/disable, style, angle, interface, raft, gap, pattern, etc.
+
+**Bed Adhesion**
+- Skirt/brim settings, gap, number of loops, etc.
+
+**Multimaterial**
+- Prime tower/control, ooze, flush options, advanced interlocking etc.
+
+**Extras**
+- Print sequence (layer/part)
+- G-code macro lists (pre/print/mid/post, user addable)
+- Special/expt features, paint surface/zone mapping, etc.
+
+***
+
+### First-Time Printer/Filament Setup (Autofilled from printer, user-editable)
+
+**Printer Settings**
+- Manufacturer auto/name
+- Model auto/name
+- For custom:  
+  - XYZ dimensions value
+  - Extruder type option
+  - Extruder maker/model option
+  - Nozzle type select (brass, steel, etc)
+  - Nozzle dia. value
+  - Enclosure yes/no
+  - Heated chamber yes/no
+  - Bed style select (fixed, slinger, tilt)
+  - Mesh probe type option
+  - AMS yes/no (Auto sensor/fan detect)
+
+**Filament Settings**
+- Material type
+- Variant option
+- Manufacturer option
+- Diameter value
+- Color option
+- Max/min temp value
+- Shrinkage, density, cost value
+- Retraction/priming/cooling settings
+- Advanced (flow, multiplier, custom macros)
+- Profile save/load option
+
+***
+
+**Minimal three-tone, text-and-icon, parameter-right UI.**  
+No modal backgrounds, only overlays and highlighted icons. No shadows, frames, or unnecessary containers. All values are visually clean and aligned next to their setting labels.Here’s a minimal, three-color themed rewrite of your UI concept and settings list, organized by function and reflecting your "parameter right of title" and unboxed surface rules.
+
+***
+
+### Print Bed & Model UI
+
+- **Center:** 3D printbed wireframe grid.
+  - Top view = opaque; below = transparent.
+  - Models snap to bed surface.
+- **Model selection:** cursor highlights model; settings apply per selection.
+- **Ctrl+Left click:** multi-select models.
+- **Drag (model):** move on bed plane, can exit boundaries.
+- **Drag (space):** rotate bed in 3D.
+- **Drag (bed):** move bed X/Z.
+- **Mouse wheel:** zoom (extra buttons user-configurable).
+
+***
+
+### Bed Perimeter Action Icons - are at the same plane as the printbed itself 'glued' to outside edges of the bed and moving with it 
+
+- **Top-left:** Plate number + title ✏️, add bedplate ＋
+- **Top-right:** Lock 🔒 (protect plate/model), add model ＋, "Slice" ▶️ button (tap = slice, hold = slice all), wand 🪄 (auto-position)
+- **Right column:**  
+  - Surface contact selector (shows possible contact zones; model rotates to selected)
+  - Tetris icon (auto-arrange, prevent collisions)
+  - Four-arrows (enable one-axis model move)
+  - Three-arc rotation icon (circle by axis, snap/magnetic positions)
+  - Scale icon (choose axis, drag to scale or input %/size; link axes for uniform scaling)
+  - Cut ✂️ (split chosen model)
+  - Paintbrush (opens brush/shape modes: support, seam, color, fuzzy-skin; options for 'fill', depth, gap fill, restrict-to-overhangs, undo, redo, reset)
+  - Mouse-ears (add brims by click)
+  - Emboss icon (add text engraving)
+
+- **Bottom-left:** XYZ marker
+
+***
+
+### Left Printbed Edge Icons
+
+- Top: Layer height variation (draw sliceline/ruler, select range, equal/gradient set, min layer height).
+- Split objects (split mesh group)
+- Split part (AI or user-segment cut, paint cut, reinforce option)
+- Assemble (auto or user-mark join faces, insert connectors)
+- Dovetail (automatic male/female, user tolerance)
+
+***
+
+### Overlay/On-lens UI
+
+- App settings icons (top left)
+- Right:  
+  - Printer metrics, sensors appear if present
+  - Selected model: projected slice metrics below chamber/bed/nozzle temps
+  - Sliced plate: plate-wide stats, colored overlays (supports, brims, etc)
+  - Dissect slider (layer-by-layer, left of metrics)
+  - While printing: live machine/print metrics, speed pause/feed, nozzle Z lift
+  - Above metrics:  
+    - Printer/filament settings (side by side)
+    - Printer selector (“Connect to printer”/dropdown, grouped by model/brand)
+    - Connected printers: "play" opens camera or simulation.  
+    - Camera thumbnails (resizeable, click to enlarge)
+- Print settings panels left edge: tabs (Quality, Strength, Supports, Bed Adhesion, Multimaterial, Extras), with simple/advanced toggle.
+- Print order picker: by layer/by part, part-boundary overlays.
+
+***
+
+### Settings by Tab
+
+**Quality**  
+Layer height 0.2 mm  
+First layer height 0.2 mm  
+Resolution 0.012 mm  
+Arc fitting Enabled  
+Seam position Aligned  
+Seam gap 10%  
+Elephant foot compensation 0.15 mm  
+Elephant comp. layers 1  
+X/Y comp 0 mm  
+Line width (all features right aligned)
+
+**Strength**  
+Wall loops 2  
+Order/direction Inner/Outer/Auto  
+Shells 5 top/3 bottom  
+Surface density 100%  
+Surface pattern Monotonic  
+One-wall-enabled (on top)  
+Infill density 15%  
+Infill pattern Cross hatch  
+All infill and overlap settings right aligned
+
+**Supports**  
+Enable Off  
+Type Normal (auto)  
+Style/Pattern Grid  
+Threshold angle 30°  
+Other Z/XY/gap/distance/interface/raft options appropriately labeled
+
+**Bed Adhesion**  
+Skirt loops 0  
+Brim type No-brim  
+All skirt/brim/gap values right aligned
+
+**Multimaterial**  
+Prime tower On  
+Tower width/volume/brim right aligned  
+Flush/ooze/advanced interlock settings
+
+**Extras**  
+Print sequence (layer/part)  
+Macros for pre-print, mid-print, post-print, user addable  
+Other experimental, advanced, or painting settings
+
+***
+
+### Printer and Filament Setup
+
+**Printer:**  
+Manufacturer auto/name  
+Model auto/name  
+Custom: XYZ, extruder/bed/nozzle config, enclosure, chambers, sensor auto-detection options, parameters by axis: max speeds, acceleration, jerk, travel. max extruder speed for extrusion, max retraction speed,max load on motor (if printer firmware allows to measure it like Klipper, for example) retraction, priming, cooling, save profile
+
+**Filament:**  
+Material, brand, variant, diameter, color, temp range, cost, retraction, priming, cooling, advanced/g-code fields, save profile
+
+***
+
+**All overlays and UI are “on the lens” (transparent background), three-color scheme only, all parameter values to the right, and minimal by default.**
+
+### Quality
+
+- Layer height: 0.2 mm
+- First layer height: 0.2 mm
+- Line width (default, first, outer, inner, top surface, sparse infill, internal solid infill, support): 0.42 - 0.5 mm
+- Slice gap closing radius: 0.049 mm
+- Resolution: 0.012 mm
+- Arc fitting: Enabled
+- X-Y hole compensation: 0 mm
+- X-Y contour compensation: 0 mm
+- Elephant foot compensation: 0.15 mm
+- Elephant foot compensation layers: 1
+- Walls and surfaces (wall generator, printing order, loop direction, top and bottom surface flow ratio)
+- Only one wall on top surfaces: Enabled
+- Top/Bottom solid infill/wall overlap: 25%
+- Detect overhang walls: Enabled
+
+***
+
+### Strength
+
+#### Infill
+
+- Sparse infill density: 15%
+- Fill Multiline: 1
+- Sparse infill pattern: Cross Hatch
+- Sparse infill direction: 45°
+- Sparse infill rotation template: (blank)
+- Maximum infill anchor length: 20 mm
+- Sparse infill anchor length: 400%
+- Internal solid infill pattern: Monotonic
+- Solid infill direction: 45°
+- Apply gap fill: Nowhere
+- Filter out tiny gaps: 0 mm
+- Infill/wall overlap: 15%
+- Minimum sparse infill threshold: 15 mm²
+- Detect narrow internal solid infill: Enabled
+- Ensure vertical shell thickness: All
+
+#### Number of Walls
+
+- Wall loops: 2
+- Wall loop direction: Auto
+- Top shell layers: 5 (1 mm)
+- Bottom shell layers: 3 (0 mm)
+- Top/bottom densities: 100%
+- Patterns: Top - Monotonic, Bottom - Monotonic
+
+***
+
+### Supports
+
+- Enable support: Disabled (settings remain applicable if enabled)
+- Type: Normal (auto)
+- Style: Default (Grid-like)
+- Threshold angle: 30°
+- Threshold overlap: 50%
+- First layer density: 90%
+- First layer expansion: 2 mm
+- On build plate only: Disabled
+- Remove small overhangs: Enabled
+- Raft: 0 layers
+- Filament for supports: Default
+- Advanced: Top Z distance 0.2 mm, Bottom Z distance 0.2 mm, Support wall loops 0, Base pattern spacing 2.5 mm, Top/Bottom interface layers 2, Interface pattern Default, Interface spacing 0.5 mm, Support/object XY distance 0.35 mm, Support/object first layer gap 0.2 mm, Normal support expansion 0 mm, Don’t support bridges: Disabled
+
+***
+
+### Bed Adhesion
+
+- Skirt: 0 loops, Combined type, 2 mm distance, start point –135°, speed 50 mm/s, height 1 layer
+- Brim: Type No-brim, width 5 mm, object gap 0.1 mm
+
+***
+
+### Multilateral (Multimaterial)
+
+- Prime tower: Enabled, width 35 mm, volume 45 mm³, brim width 3 mm
+- Ooze prevention: Disabled
+- Flush options: Flush into supports enabled, into infill disabled
+- Advanced: Beam interlocking, interface shells disabled, segment region options set to 0 mm
+
+***
+
+### Extras
+
+- Print sequence: By layer
+- Intra-layer order: Default
+- Slicing mode: Regular
+- Spiral vase: Disabled
+- Timelapse: Traditional
+- Fuzzy skin: None, Displacement mode, Classic noise, point distance 0.3 mm, thickness 0.2 mm, not on first layer
+- Overhang settings (slow down for overhangs, for curled perimeters)
+- G-code output: Reduce infill retraction enabled, verbose G-code disabled, label objects enabled, exclude objects disabled, custom filename format
+- Post-processing scripts: (blank)
+- Experimental features (if enabled in original slicer interface): All other non-standard toggles or beta features (none specifically moved here in these screenshots)
+
+***
+
+here's an elaborate description of some of the printbed icons sub-settings:
+1. Adaptive Layer Height
+This tool optimizes print time while preserving quality by automatically adjusting the layer height. It uses thinner layers for detailed, curved surfaces and thicker layers for straight, vertical sections.
+
+Adaptive (Quality / Speed): A slider set to 0.50 to balance detail and print speed.
+
+Smooth (Radius): A slider set to 5, which controls the transition between different layer heights, making it more gradual.
+
+2. Move
+This function allows you to change the object's position on the build plate.
+
+Coordinates: Set to World coordinates.
+
+Position (mm): The object is positioned at X:119.86, Y:160.75, and Z:0.01.
+
+3. Rotate
+This tool is used to orient an object around the X, Y, and Z axes.
+
+Rotate (relative): Rotates the object from its current orientation.
+
+Rotate (absolute): Sets the object's rotation relative to the global coordinate system. All values are 0.00°.
+
+4. Scale
+This function resizes the object. It can be scaled uniformly or changed along specific axes.
+
+Size (mm): The object's dimensions are X:56.86, Y:6.77, and Z:1.00.
+
+Uniform scale: This is checked, meaning the object's proportions are locked.
+
+5. Lay on Face
+This convenient tool allows you to select any flat surface (face) of your model and automatically rotate the object so that the chosen face lies flat on the print bed. This is crucial for ensuring stability and a successful first layer.
+
+6. Cut
+This tool slices a model into two or more parts at a specified height or angle. It's useful for printing large objects in sections or creating a perfectly flat surface.
+
+Cut position: The model is being cut along the Z-axis at 0.50 mm.
+
+After cut: Both the Upper part and Lower part are set to be kept.
+
+7. Mesh Boolean
+This is the standard term for these operations. It allows you to combine two separate objects (meshes) into a single object.
+
+Union: Merges the selected parts into one.
+
+Difference: Subtracts one part's volume from the other.
+
+Intersection: Creates a new object from only the overlapping volume of the parts.
+
+8. Support Painting
+This feature gives you manual control over support structures. You can paint areas on the model where you want to enforce the generation of supports or block them from generating where they aren't needed.
+
+On overhangs only: This is checked, so you can only paint on overhanging sections.
+
+9. Seam Painting
+This tool allows you to control the location of the "seam" — the point on each layer where the printer starts and stops the outer perimeter. By painting a specific area, you can hide the seam in a corner or on a less visible part of the model to achieve a cleaner surface finish.
+
+10. Fuzzy Skin Painting
+"Fuzzy Skin" is a surface finish that adds a rough, textured effect to the walls of a print. The painting tool allows you to apply this effect to specific areas of the model instead of the entire object, giving you creative control over the final texture.
+
+11. Emboss
+This tool lets you add or emboss text and shapes directly onto the surface of your model within the slicer. You can import SVG files or use built-in fonts to customize your object with names, logos, or intricate designs without needing to modify the original 3D model file.
+
+12. Measure
+The measurement tool allows you to check the dimensions and distances between any two points on your model. It is essential for verifying that a part has the correct size, checking wall thickness, or ensuring clearances are adequate before printing.
+
+13. Assemble
+While there isn't a dedicated screenshot for an "Assemble" tool's settings, the Mesh Boolean tool (specifically the Union function) is a primary way to assemble parts digitally. In a broader sense, an assembly tool in 3D software is used to define the relationship between multiple parts, ensuring they fit together correctly in a final product.
+
+14. Mouse Ears
+This is a clever feature for improving bed adhesion on sharp corners, which are prone to lifting or warping. "Mouse ears" are small, single-layer discs that you manually place at the corners of your model. They act like a localized brim, anchoring the corners to the build plate. After the print is finished, these discs are easily cut off.
+
+
+[1](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/33326291/20841f5c-0518-4d8b-bc16-5d5af5852056/image.jpg)
+[2](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/33326291/1526855c-c430-4aa1-ba12-e7d4cd90691d/image.jpg)
+[3](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/33326291/bfe52954-1cde-4daf-ba92-8e2034b1748d/image.jpg)
+[4](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/33326291/16c417b6-acbe-41fd-9300-f7631c7c29f6/image.jpg)
+[5](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/33326291/ec8b802b-7187-4922-9663-5eda76f16ed3/image.jpg)
+[6](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/33326291/cfff8123-f4d4-4970-abac-f4f7ff3743a5/image.jpg)
+[7](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/33326291/7e592d49-6732-492c-a1de-b60383618f5b/image.jpg)
+[8](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/33326291/43cb18e6-47dc-4c31-b10a-b066e9ad2c0a/image.jpg)
+[9](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/33326291/5565be0a-756a-4c39-84ee-ea76abb77b8d/image.jpg)
+[10](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/33326291/bfea2dfd-07d8-4243-9fdc-8d4a4e565b78/image.jpg)
+[11](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/33326291/68d64a69-71db-4f4b-9193-c6850bc9bb03/image.jpg)
+[12](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/images/33326291/e389950d-a04b-453f-9ac0-8bedec5665da/image.jpg)
