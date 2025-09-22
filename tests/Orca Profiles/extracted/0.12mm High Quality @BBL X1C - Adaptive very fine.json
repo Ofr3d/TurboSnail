@@ -1,0 +1,14 @@
+{
+    "enable_support": "1",
+    "from": "User",
+    "inherits": "0.12mm High Quality @BBL X1C",
+    "name": "0.12mm High Quality @BBL X1C - Adaptive very fine",
+    "precise_z_height": "1",
+    "print_settings_id": "0.12mm High Quality @BBL X1C - Adaptive very fine",
+    "sparse_infill_density": "100%",
+    "support_bottom_z_distance": "0.18",
+    "support_style": "tree_hybrid",
+    "support_top_z_distance": "0.16",
+    "version": "1.9.0.23",
+    "wall_generator": "arachne"
+}

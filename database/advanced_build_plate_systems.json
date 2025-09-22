@@ -1,0 +1,709 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2025-01-17",
+  "description": "Comprehensive build plate and bed system specifications for universal 3D printer support",
+
+  "build_plate_systems": {
+    "bed_types": {
+      "pei_plate": {
+        "material": "Polyetherimide",
+        "thickness_range": [0.5, 2.0],
+        "temperature_range": [0, 120],
+        "adhesion_characteristics": {
+          "pla": "excellent",
+          "petg": "good",
+          "abs": "fair",
+          "tpu": "poor"
+        },
+        "surface_preparation": "isopropyl_alcohol_cleaning",
+        "durability": "high",
+        "flexibility": "rigid",
+        "replacement_cost": "$20-50",
+        "manufacturers": ["Bambu Lab", "Prusa", "Creality"],
+        "compatible_materials": ["PLA", "PLA+", "PETG", "ABS", "TPU"],
+        "advantages": ["excellent_first_layer_adhesion", "easy_removal_when_cooled", "durable"],
+        "disadvantages": ["expensive", "can_scratch", "requires_heated_bed"],
+        "maintenance": ["regular_cleaning", "avoid_scratches", "temperature_management"]
+      },
+
+      "glass_plate": {
+        "material": "Borosilicate Glass",
+        "thickness_range": [3.0, 6.0],
+        "temperature_range": [0, 300],
+        "adhesion_characteristics": {
+          "pla": "good_with_adhesive",
+          "petg": "good_with_adhesive",
+          "abs": "excellent_with_adhesive",
+          "tpu": "poor"
+        },
+        "surface_preparation": "adhesive_application",
+        "durability": "very_high",
+        "flexibility": "none",
+        "replacement_cost": "$15-40",
+        "manufacturers": ["Prusa", "Creality", "Anycubic"],
+        "compatible_materials": ["PLA", "PLA+", "PETG", "ABS", "PC"],
+        "advantages": ["perfectly_flat_surface", "heat_resistant", "easy_to_clean", "durable"],
+        "disadvantages": ["requires_adhesive", "heavy", "brittle", "poor_thermal_conductivity"],
+        "maintenance": ["regular_cleaning", "adhesive_reapplication", "careful_handling"]
+      },
+
+      "flexible_magnetic_sheet": {
+        "material": "Spring Steel + Magnetic Base",
+        "thickness_range": [0.3, 0.8],
+        "temperature_range": [0, 100],
+        "adhesion_characteristics": {
+          "pla": "excellent",
+          "petg": "good",
+          "abs": "fair",
+          "tpu": "poor"
+        },
+        "surface_preparation": "minimal",
+        "durability": "medium",
+        "flexibility": "high",
+        "replacement_cost": "$25-60",
+        "manufacturers": ["Prusa", "Creality", "Third-party"],
+        "compatible_materials": ["PLA", "PLA+", "PETG", "TPE"],
+        "advantages": ["easy_print_removal", "flexible", "quick_swaps", "no_scratches"],
+        "disadvantages": ["temperature_limited", "can_warp", "expensive"],
+        "maintenance": ["avoid_high_temperatures", "gentle_cleaning", "magnetic_care"]
+      },
+
+      "buildtak_surface": {
+        "material": "Polymer Composite",
+        "thickness_range": [0.1, 0.3],
+        "temperature_range": [0, 120],
+        "adhesion_characteristics": {
+          "pla": "excellent",
+          "petg": "excellent",
+          "abs": "excellent",
+          "tpu": "good"
+        },
+        "surface_preparation": "none",
+        "durability": "medium",
+        "flexibility": "rigid",
+        "replacement_cost": "$15-30",
+        "manufacturers": ["BuildTak", "Third-party"],
+        "compatible_materials": ["PLA", "PLA+", "PETG", "ABS", "TPU", "Nylon"],
+        "advantages": ["universal_adhesion", "no_adhesive_needed", "durable"],
+        "disadvantages": ["can_teardown", "expensive", "limited_lifespan"],
+        "maintenance": ["regular_cleaning", "avoid_aggressive_removal"]
+      },
+
+      "carborundum_glass": {
+        "material": "Carborundum Coated Glass",
+        "thickness_range": [3.0, 6.0],
+        "temperature_range": [0, 300],
+        "adhesion_characteristics": {
+          "pla": "excellent",
+          "petg": "excellent",
+          "abs": "excellent",
+          "tpu": "fair"
+        },
+        "surface_preparation": "none",
+        "durability": "very_high",
+        "flexibility": "none",
+        "replacement_cost": "$30-80",
+        "manufacturers": ["Creality", "Third-party"],
+        "compatible_materials": ["PLA", "PLA+", "PETG", "ABS", "PC", "Nylon"],
+        "advantages": ["excellent_adhesion", "heat_resistant", "durable", "easy_removal"],
+        "disadvantages": ["expensive", "heavy", "can_scratch"],
+        "maintenance": ["regular_cleaning", "careful_handling"]
+      }
+    },
+
+    "heating_systems": {
+      "silicone_heater": {
+        "power_range": [200, 400],
+        "voltage": [12, 24],
+        "temperature_range": [0, 150],
+        "heat_distribution": "uniform",
+        "response_time": "2-5_minutes",
+        "efficiency": "85-90%",
+        "durability": "5-10_years",
+        "safety_features": ["thermal_fuse", "over_temperature_protection"],
+        "mounting": "adhesive_backing",
+        "thickness": [1.0, 2.0],
+        "manufacturers": ["Keenovo", "Amazon", "Third-party"],
+        "advantages": ["uniform_heating", "flexible", "reliable"],
+        "disadvantages": ["can_degrade", "adhesive_failure"],
+        "applications": ["consumer_printers", "professional_systems"]
+      },
+
+      "pcb_heater": {
+        "power_range": [150, 300],
+        "voltage": [12, 24],
+        "temperature_range": [0, 120],
+        "heat_distribution": "uniform",
+        "response_time": "3-7_minutes",
+        "efficiency": "80-85%",
+        "durability": "10-15_years",
+        "safety_features": ["thermal_cutoff", "current_limiting"],
+        "mounting": "screws",
+        "thickness": [1.6, 3.2],
+        "manufacturers": ["Prusa", "Creality", "MK3_S_Systems"],
+        "advantages": ["durable", "reliable", "integrated_design"],
+        "disadvantages": ["rigid", "slower_response", "limited_temperature"],
+        "applications": ["consumer_printers", "budget_systems"]
+      },
+
+      "mica_heater": {
+        "power_range": [300, 800],
+        "voltage": [24, 48, 110, 220],
+        "temperature_range": [0, 300],
+        "heat_distribution": "uniform",
+        "response_time": "1-3_minutes",
+        "efficiency": "90-95%",
+        "durability": "15-20_years",
+        "safety_features": ["ground_fault_protection", "double_insulation"],
+        "mounting": "clamps",
+        "thickness": [2.0, 5.0],
+        "manufacturers": ["Industrial_heaters", "High-end_systems"],
+        "advantages": ["high_temperature", "rapid_heating", "durable"],
+        "disadvantages": ["expensive", "requires_careful_installation"],
+        "applications": ["industrial_printers", "high_temperature_systems"]
+      },
+
+      "cartridge_heater_bed": {
+        "power_range": [400, 1000],
+        "voltage": [24, 48, 110, 220],
+        "temperature_range": [0, 250],
+        "heat_distribution": "needs_equalization",
+        "response_time": "5-10_minutes",
+        "efficiency": "85-90%",
+        "durability": "10-15_years",
+        "safety_features": ["thermal_fuse", "over_temperature_protection"],
+        "mounting": "drilled_holes",
+        "thickness": [6.0, 12.0],
+        "manufacturers": ["Industrial_printers", "Large_format_systems"],
+        "advantages": ["high_power", "replaceable", "durable"],
+        "disadvantages": ["requires_bed_material", "complex_installation"],
+        "applications": ["large_format_printers", "industrial_systems"]
+      }
+    },
+
+    "temperature_management": {
+      "control_algorithms": {
+        "pid_control": {
+          "description": "Proportional-Integral-Derivative control",
+          "accuracy": "±1°C",
+          "response_time": "fast",
+          "stability": "high",
+          "tuning_required": "yes",
+          "auto_tuning": "available",
+          "overshoot": "minimal",
+          "applications": ["all_modern_printers"],
+          "advantages": ["precise_control", "stable_temperatures"],
+          "disadvantages": ["requires_tuning", "complex"]
+        },
+
+        "bang_bang_control": {
+          "description": "Simple on/off control",
+          "accuracy": "±5°C",
+          "response_time": "slow",
+          "stability": "medium",
+          "tuning_required": "no",
+          "auto_tuning": "not_available",
+          "overshoot": "significant",
+          "applications": ["budget_printers", "legacy_systems"],
+          "advantages": ["simple", "reliable", "no_tuning"],
+          "disadvantages": ["less_precise", "temperature_fluctuation"]
+        },
+
+        "fuzzy_logic_control": {
+          "description": "Advanced adaptive control",
+          "accuracy": "±0.5°C",
+          "response_time": "very_fast",
+          "stability": "very_high",
+          "tuning_required": "minimal",
+          "auto_tuning": "automatic",
+          "overshoot": "none",
+          "applications": ["high_end_printers", "industrial_systems"],
+          "advantages": ["adaptive", "self_optimizing", "excellent_stability"],
+          "disadvantages": ["complex", "expensive", "requires_processing_power"]
+        }
+      },
+
+      "thermal_protection": {
+        "thermal_runaway_detection": {
+          "description": "Monitors temperature rise rate",
+          "threshold": "5°C/second",
+          "action": "emergency_shutdown",
+          "response_time": "<1_second",
+          "criticality": "high",
+          "implementation": "software_and_hardware"
+        },
+
+        "over_temperature_protection": {
+          "description": "Absolute temperature limit",
+          "threshold": "max_temp + 10°C",
+          "action": "power_cutoff",
+          "response_time": "immediate",
+          "criticality": "critical",
+          "implementation": "hardware_fuse"
+        },
+
+        "under_temperature_protection": {
+          "description": "Minimum temperature monitoring",
+          "threshold": "min_temp - 5°C",
+          "action": "pause_and_alert",
+          "response_time": "<2_seconds",
+          "criticality": "medium",
+          "implementation": "software"
+        },
+
+        "sensor_failure_detection": {
+          "description": "Monitors sensor health",
+          "threshold": "invalid_reading_or_disconnect",
+          "action": "pause_and_alert",
+          "response_time": "<1_second",
+          "criticality": "high",
+          "implementation": "software_and_hardware"
+        }
+      },
+
+      "insulation_systems": {
+        "ceramic_insulation": {
+          "thermal_conductivity": "0.02-0.05 W/mK",
+          "temperature_rating": "up_to_1000°C",
+          "thickness": [3, 10],
+          "form_factor": "sheets_or_custom",
+          "fire_rating": "class_A",
+          "advantages": ["excellent_insulation", "fire_resistant", "durable"],
+          "disadvantages": ["brittle", "expensive", "difficult_to_cut"]
+        },
+
+        "silicone_insulation": {
+          "thermal_conductivity": "0.1-0.2 W/mK",
+          "temperature_rating": "up_to_250°C",
+          "thickness": [1, 5],
+          "form_factor": "pads_or_sheets",
+          "fire_rating": "self_extinguishing",
+          "advantages": ["flexible", "easy_to_install", "moisture_resistant"],
+          "disadvantages": ["lower_insulation", "can_degrade_at_high_temp"]
+        },
+
+        "aerogel_insulation": {
+          "thermal_conductivity": "0.012-0.020 W/mK",
+          "temperature_rating": "up_to_600°C",
+          "thickness": [5, 20],
+          "form_factor": "panels_or_blankets",
+          "fire_rating": "class_A",
+          "advantages": ["best_insulation", "lightweight", "excellent_performance"],
+          "disadvantages": ["very_expensive", "fragile", "difficult_to_handle"]
+        },
+
+        "mineral_wool_insulation": {
+          "thermal_conductivity": "0.03-0.04 W/mK",
+          "temperature_rating": "up_to_750°C",
+          "thickness": [10, 50],
+          "form_factor": "blankets_or_loose_fill",
+          "fire_rating": "non_combustible",
+          "advantages": ["fire_resistant", "good_insulation", "inexpensive"],
+          "disadvantages": ["bulky", "can_irritate", "not_for_enclosed_spaces"]
+        }
+      }
+    },
+
+    "surface_preparation": {
+      "adhesion_methods": {
+        "glue_stick": {
+          "material": "PVA_based_glue",
+          "application_method": "direct_application",
+          "coverage": "uniform_layer",
+          "drying_time": "1-2_minutes",
+          "removal": "water_or_scraper",
+          "effectiveness": {
+            "pla": "good",
+            "petg": "good",
+            "abs": "excellent",
+            "tpu": "fair"
+          },
+          "advantages": ["inexpensive", "easy_to_use", "removable"],
+          "disadvantages": ["messy", "can_affect_surface_finish", "reapply_needed"]
+        },
+
+        "hairspray": {
+          "material": "aerosol_adhesive",
+          "application_method": "spray",
+          "coverage": "light_coating",
+          "drying_time": "30_seconds-1_minute",
+          "removal": "water_or_wiping",
+          "effectiveness": {
+            "pla": "excellent",
+            "petg": "good",
+            "abs": "good",
+            "tpu": "poor"
+          },
+          "advantages": ["quick", "easy_application", "good_for_large_areas"],
+          "disadvantages": ["flammable", "can_clog_nozzle", "strong_odor"]
+        },
+
+        "blue_tape": {
+          "material": "polyethylene_tape",
+          "application_method": "tape_application",
+          "coverage": "overlapping_strips",
+          "drying_time": "none",
+          "removal": "peel_off",
+          "effectiveness": {
+            "pla": "excellent",
+            "petg": "good",
+            "abs": "fair",
+            "tpu": "poor"
+          },
+          "advantages": ["easy_to_use", "consistent", "removable"],
+          "disadvantages": ["can_leave_residue", "limited_reuses", "visible_lines"]
+        },
+
+        "kapton_tape": {
+          "material": "polyimide_tape",
+          "application_method": "tape_application",
+          "coverage": "overlapping_strips",
+          "drying_time": "none",
+          "removal": "peel_off",
+          "effectiveness": {
+            "pla": "good",
+            "petg": "good",
+            "abs": "excellent",
+            "tpu": "fair"
+          },
+          "advantages": ["heat_resistant", "durable", "high_temperature"],
+          "disadvantages": ["expensive", "difficult_to_remove", "can_leave_residue"]
+        },
+
+        "abs_slurry": {
+          "material": "abs_dissolved_in_acetone",
+          "application_method": "brush_or_spray",
+          "coverage": "thin_layer",
+          "drying_time": "5-10_minutes",
+          "removal": "acetone_or_scraping",
+          "effectiveness": {
+            "pla": "poor",
+            "petg": "fair",
+            "abs": "excellent",
+            "tpu": "poor"
+          },
+          "advantages": ["excellent_abs_adhesion", "creates_smooth_surface"],
+          "disadvantages": ["toxic_fumes", "flammable", "difficult_removal"]
+        }
+      },
+
+      "cleaning_methods": {
+        "isopropyl_alcohol": {
+          "concentration": "70-99%",
+          "application": "spray_or_wipe",
+          "drying_time": "1-2_minutes",
+          "effectiveness": "excellent",
+          "safety": "good_ventilation_required",
+          "materials_safe": ["pei", "glass", "buildtak"],
+          "materials_avoid": ["flexible_sheets", "some_plastics"]
+        },
+
+        "acetone": {
+          "concentration": "100%",
+          "application": "spray_or_wipe",
+          "drying_time": "30_seconds-1_minute",
+          "effectiveness": "excellent",
+          "safety": "flammable_good_ventilation",
+          "materials_safe": ["glass", "metal"],
+          "materials_avoid": ["plastics", "pei", "buildtak"]
+        },
+
+        "dish_soap": {
+          "concentration": "diluted_solution",
+          "application": "wipe_with_cloth",
+          "drying_time": "2-5_minutes",
+          "effectiveness": "good",
+          "safety": "safe",
+          "materials_safe": ["most_surfaces"],
+          "materials_avoid": ["electronics", "bearings"]
+        },
+
+        "dedicated_bed_cleaners": {
+          "concentration": "proprietary",
+          "application": "spray_or_wipe",
+          "drying_time": "1-3_minutes",
+          "effectiveness": "excellent",
+          "safety": "varies_by_product",
+          "materials_safe": ["most_print_surfaces"],
+          "materials_avoid": ["check_product_label"]
+        }
+      }
+    },
+
+    "bed_mounting_and_leveling": {
+      "mounting_systems": {
+        "three_point_mounting": {
+          "description": "Three adjustment points define a plane",
+          "precision": "±0.01mm",
+          "adjustment_range": "±5mm",
+          "stability": "high",
+          "complexity": "low",
+          "applications": ["consumer_printers", "delta_printers"],
+          "advantages": ["simple", "stable", "easy_to_level"],
+          "disadvantages": ["limited_flexibility", "can_become_misaligned"]
+        },
+
+        "four_point_mounting": {
+          "description": "Four corner adjustment points",
+          "precision": "±0.02mm",
+          "adjustment_range": "±10mm",
+          "stability": "very_high",
+          "complexity": "medium",
+          "applications": ["cartesian_printers", "large_format"],
+          "advantages": ["stable", "flexible", "good_for_large_beds"],
+          "disadvantages": ["can_bind", "more_complex_adjustment"]
+        },
+
+        "kinematic_mounting": {
+          "description": "Precise constraint system",
+          "precision": "±0.005mm",
+          "adjustment_range": "±2mm",
+          "stability": "excellent",
+          "complexity": "high",
+          "applications": ["high_precision_printers", "industrial_systems"],
+          "advantages": ["extremely_precise", "repeatability", "no_stress"],
+          "disadvantages": ["expensive", "complex", "sensitive_to_dust"]
+        },
+
+        "flexure_mounting": {
+          "description": "Flexible suspension system",
+          "precision": "±0.02mm",
+          "adjustment_range": "±3mm",
+          "stability": "medium",
+          "complexity": "high",
+          "applications": ["high_speed_printers", "vibration_sensitive"],
+          "advantages": ["vibration_isolation", "self_leveling"],
+          "disadvantages": ["complex", "expensive", "limited_load_capacity"]
+        }
+      },
+
+      "leveling_mechanisms": {
+        "thumb_screws": {
+          "description": "Manual adjustment with thumb screws",
+          "precision": "±0.1mm",
+          "adjustment_speed": "slow",
+          "lockability": "no",
+          "ease_of_use": "simple",
+          "cost": "very_low",
+          "applications": ["budget_printers", "manual_systems"],
+          "advantages": ["simple", "inexpensive", "reliable"],
+          "disadvantages": ["time_consuming", "less_precise", "can_vibrate_loose"]
+        },
+
+        "set_screws": {
+          "description": "Precision adjustment with set screws",
+          "precision": "±0.02mm",
+          "adjustment_speed": "medium",
+          "lockability": "yes_with_locknuts",
+          "ease_of_use": "moderate",
+          "cost": "low",
+          "applications": ["consumer_printers", "precision_systems"],
+          "advantages": ["precise", "lockable", "affordable"],
+          "disadvantages": ["require_tools", "slower", "can_strip"]
+        },
+
+        "lead_screws": {
+          "description": "Motorized or manual lead screw adjustment",
+          "precision": "±0.01mm",
+          "adjustment_speed": "fast",
+          "lockability": "yes_with_brakes",
+          "ease_of_use": "easy",
+          "cost": "medium",
+          "applications": ["auto_leveling_systems", "professional_printers"],
+          "advantages": ["precise", "fast", "repeatable"],
+          "disadvantages": ["expensive", "complex", "require_maintenance"]
+        },
+
+        "piezo_actuators": {
+          "description": "Piezoelectric precision adjustment",
+          "precision": "±0.001mm",
+          "adjustment_speed": "very_fast",
+          "lockability": "inherent",
+          "ease_of_use": "automatic",
+          "cost": "very_high",
+          "applications": ["high_end_printers", "research_systems"],
+          "advantages": ["extremely_precise", "fast", "no_mechanical_wear"],
+          "disadvantages": ["very_expensive", "complex", "limited_range"]
+        }
+      }
+    },
+
+    "surface_finishing_treatments": {
+      "treatments": {
+        "micro_abrasion": {
+          "description": "Controlled surface roughening",
+          "grit_range": [800, 2000],
+          "application": "uniform_abrasion",
+          "effect_on_adhesion": "improved",
+          "durability": "permanent",
+          "cost": "low",
+          "materials": ["glass", "metal", "pei"],
+          "advantages": ["permanent_improvement", "controlled_surface"],
+          "disadvantages": ["requires_equipment", "can_over_abrade"]
+        },
+
+        "chemical_etching": {
+          "description": "Chemical surface treatment",
+          "chemicals": ["acids", "bases", "oxidizers"],
+          "application": "controlled_etching",
+          "effect_on_adhesion": "significantly_improved",
+          "durability": "permanent",
+          "cost": "medium",
+          "materials": ["metal", "glass"],
+          "advantages": ["permanent", "excellent_adhesion"],
+          "disadvantages": ["dangerous", "requires_safety_equipment"]
+        },
+
+        "plasma_treatment": {
+          "description": "Plasma surface activation",
+          "gas_types": ["oxygen", "argon", "nitrogen"],
+          "application": "atmospheric_plasma",
+          "effect_on_adhesion": "excellent",
+          "durability": "temporary",
+          "cost": "high",
+          "materials": ["plastics", "metals", "glass"],
+          "advantages": ["excellent_adhesion", "clean_process"],
+          "disadvantages": ["expensive_equipment", "temporary_effect"]
+        },
+
+        "diamond_like_carbon": {
+          "description": "DLC coating application",
+          "thickness": [0.5, 2.0],
+          "application": "vapor_deposition",
+          "effect_on_adhesion": "excellent",
+          "durability": "permanent",
+          "cost": "very_high",
+          "materials": ["metal", "silicon"],
+          "advantages": ["extremely_durable", "non_stick", "hard"],
+          "disadvantages": ["very_expensive", "specialized_equipment"]
+        }
+      },
+
+      "coatings": {
+        "non_stick_coatings": {
+          "materials": ["ptfe", "ceramic_composite", "silicone"],
+          "thickness": [0.01, 0.1],
+          "application": "spray_or_dip",
+          "temperature_rating": [200, 350],
+          "release_properties": "excellent",
+          "durability": "medium",
+          "cost": "medium",
+          "advantages": ["easy_release", "good_for_difficult_materials"],
+          "disadvantages": ["wear_off", "can_affect_print_quality"]
+        },
+
+        "conductive_coatings": {
+          "materials": ["copper", "silver", "graphene"],
+          "thickness": [0.005, 0.05],
+          "application": "spray_or_electroplating",
+          "temperature_rating": [150, 400],
+          "conductivity": "high",
+          "durability": "low",
+          "cost": "high",
+          "advantages": ["can_heat_inductively", "static_control"],
+          "disadvantages": ["expensive", "wear_off", "can_interfere"]
+        },
+
+        "insulating_coatings": {
+          "materials": ["ceramic", "polymer", "silicone"],
+          "thickness": [0.1, 1.0],
+          "application": "spray_or_brush",
+          "temperature_rating": [200, 500],
+          "insulation": "excellent",
+          "durability": "high",
+          "cost": "medium",
+          "advantages": ["thermal_insulation", "electrical_insulation"],
+          "disadvantages": ["can_reduce_heat_transfer", "thick"]
+        }
+      }
+    },
+
+    "maintenance_and_troubleshooting": {
+      "common_issues": {
+        "poor_first_layer_adhesion": {
+          "causes": ["bed_not_level", "incorrect_temperature", "dirty_surface", "wrong_z_offset"],
+          "solutions": ["relevel_bed", "adjust_temperature", "clean_surface", "calibrate_z_offset"],
+          "prevention": ["regular_maintenance", "proper_calibration", "cleaning_schedule"]
+        },
+
+        "warped_bed_surface": {
+          "causes": ["thermal_stress", "mechanical_damage", "moisture_absorption", "manufacturing_defects"],
+          "solutions": ["replace_bed", "resurface", "thermal_treatment"],
+          "prevention": ["gradual_heating", "proper_storage", "avoid_thermal_shock"]
+        },
+
+        "uneven_heating": {
+          "causes": ["heater_failure", "poor_contact", "thermal_mass_issues", "power_supply_problems"],
+          "solutions": ["replace_heater", "improve_contact", "add_thermal_mass", "check_power"],
+          "prevention": ["regular_inspection", "proper_mounting", "adequate_power"]
+        },
+
+        "surface_contamination": {
+          "causes": ["residue_buildup", "dust", "chemical_contamination", "oxidation"],
+          "solutions": ["deep_cleaning", "surface_renewal", "chemical_treatment"],
+          "prevention": ["regular_cleaning", "protective_cover", "proper_storage"]
+        }
+      },
+
+      "maintenance_schedule": {
+        "daily": [
+          "wipe_down_surface",
+          "check_for_debris",
+          "inspect_surface_condition"
+        ],
+        "weekly": [
+          "deep_cleaning",
+          "check_leveling",
+          "inspect_heater_connections"
+        ],
+        "monthly": [
+          "check_temperature_accuracy",
+          "inspect_mounting_hardware",
+          "test_heating_performance"
+        ],
+        "quarterly": [
+          "full_surface_reconditioning",
+          "heater_element_inspection",
+          "mounting_system_check"
+        ],
+        "annually": [
+          "complete_bed_replacement_if_needed",
+          "heater_element_replacement",
+          "full_system_calibration"
+        ]
+      }
+    },
+
+    "specification_reference": {
+      "standard_consumer_bed": {
+        "size": "220x220mm_to_256x256mm",
+        "material": "pei_or_glass",
+        "heating_power": "200-300W",
+        "max_temperature": "100-120°C",
+        "surface_finish": "smooth_or_textured",
+        "leveling_method": "manual_or_automatic",
+        "replacement_cost": "$20-80"
+      },
+
+      "professional_bed": {
+        "size": "300x300mm_to_400x400mm",
+        "material": "glass_or_carborundum",
+        "heating_power": "400-600W",
+        "max_temperature": "120-150°C",
+        "surface_finish": "textured_or_coated",
+        "leveling_method": "automatic",
+        "replacement_cost": "$80-300"
+      },
+
+      "industrial_bed": {
+        "size": "400x400mm_to_1000x1000mm",
+        "material": "specialized_alloy_or_ceramic",
+        "heating_power": "600-2000W",
+        "max_temperature": "150-300°C",
+        "surface_finish": "coated_or_specialized",
+        "leveling_method": "precision_automatic",
+        "replacement_cost": "$300-2000"
+      }
+    }
+  }
+}

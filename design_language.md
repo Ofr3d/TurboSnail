@@ -473,7 +473,7 @@ Following OrcaSlicer's proven workflow structure:
 
 ### Visual Design Specifications
 
-**Design Foundation**: Based on Vecteezy Modern Dashboard Template (vecteezy_dashboard-user-panel-infographic-admin-panel-modern_25868090)
+**Design Foundation**: 
 
 #### Core Layout Structure
 - **System Ribbon**: Ultra-thin top bar (24px height) with system-level functions

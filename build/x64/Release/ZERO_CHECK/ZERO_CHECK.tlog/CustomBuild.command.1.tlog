@@ -1,6 +1,6 @@
-^C:\USERS\O DDD\DESKTOP\MAKO FAMILY\TURBO SNAIL\BUILD\CMAKEFILES\B8E78BBB049787FFDB482C79D14096E1\GENERATE.STAMP.RULE
+^D:\TURBOSNAIL\BUILD\CMAKEFILES\C68F092F985491F6E6F43C7196B98103\GENERATE.STAMP.RULE
 setlocal
-"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/O DdD/Desktop/Mako family/Turbo Snail" "-BC:/Users/O DdD/Desktop/Mako family/Turbo Snail/build" --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file "C:/Users/O DdD/Desktop/Mako family/Turbo Snail/build/TurboSnail.sln"
+"C:\Program Files\CMake\bin\cmake.exe" -SD:/TurboSnail -BD:/TurboSnail/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file D:/TurboSnail/build/TurboSnailWorking.sln
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone

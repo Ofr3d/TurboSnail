@@ -1,13 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="16.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <CustomBuild Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\build\CMakeFiles\b8e78bbb049787ffdb482c79d14096e1\generate.stamp.rule">
+    <CustomBuild Include="D:\TurboSnail\build\CMakeFiles\c68f092f985491f6e6f43c7196b98103\generate.stamp.rule">
       <Filter>CMake Rules</Filter>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="CMake Rules">
-      <UniqueIdentifier>{EC4B7819-CF93-3377-8CB1-065B203D895D}</UniqueIdentifier>
+      <UniqueIdentifier>{81FC650B-2A6A-3B6D-8EE8-7F5DD2353B54}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

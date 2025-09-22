@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TurboSnail - Professional 3D Slicer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            user-select: none;
+        }
+
+        .app-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+        }
+
+        /* 3D Viewport */
+        .viewport {
+            flex: 1;
+            position: relative;
+            background: radial-gradient(circle at center, #2a2a2a 0%, #1a1a1a 100%);
+        }
+
+        #threejsCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Print Bed Perimeter Icons */
+        .perimeter-icons {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .perimeter-icon {
+            position: absolute;
+            background: rgba(42, 42, 42, 0.9);
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .perimeter-icon:hover {
+            background: rgba(0, 123, 255, 0.2);
+            border-color: #007bff;
+            transform: scale(1.05);
+        }
+
+        .perimeter-icon.active {
+            background: rgba(0, 123, 255, 0.3);
+            border-color: #007bff;
+        }
+
+        /* Top-Left Icons */
+        .plate-title {
+            top: 20px;
+            left: 20px;
+        }
+
+        .add-plate {
+            top: 20px;
+            left: 200px;
+        }
+
+        /* Top-Right Icons */
+        .lock-plate {
+            top: 20px;
+            right: 20px;
+        }
+
+        .add-model {
+            top: 20px;
+            right: 120px;
+        }
+
+        .slice-btn {
+            top: 70px;
+            right: 20px;
+            background: rgba(0, 255, 136, 0.2);
+            border-color: #00ff88;
+            color: #00ff88;
+            font-weight: 600;
+        }
+
+        .slice-btn:hover {
+            background: rgba(0, 255, 136, 0.3);
+        }
+
+        .auto-position {
+            top: 70px;
+            right: 120px;
+        }
+
+        /* Right-Edge Icons (Vertical) */
+        .right-edge-tools {
+            position: absolute;
+            right: 20px;
+            top: 140px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tool-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        /* Left-Edge Icons */
+        .left-edge-tools {
+            position: absolute;
+            left: 20px;
+            top: 140px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Bottom-Left Coordinate System */
+        .coordinate-system {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(42, 42, 42, 0.9);
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .axis-marker {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .axis-x { color: #ff4444; }
+        .axis-y { color: #44ff44; }
+        .axis-z { color: #4444ff; }
+
+        /* Floating Overlays */
+        .overlay {
+            position: absolute;
+            background: rgba(42, 42, 42, 0.95);
+            border: 1px solid #444;
+            border-radius: 12px;
+            backdrop-filter: blur(15px);
+            color: #fff;
+            z-index: 20;
+        }
+
+        /* Right Sidebar */
+        .right-sidebar {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 280px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 20px;
+            padding: 16px;
+            border-bottom: 1px solid #333;
+        }
+
+        .sidebar-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #00ff88;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .printer-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00ff88;
+        }
+
+        .status-indicator.idle {
+            background: #ffa500;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .metric-label {
+            color: #aaa;
+        }
+
+        .metric-value {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        /* Layer Slider */
+        .layer-slider-container {
+            margin-top: 12px;
+        }
+
+        .layer-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #333;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .layer-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #00ff88;
+            cursor: pointer;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* Left Sidebar */
+        .left-sidebar {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 320px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        /* Settings Tabs */
+        .tab-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tab-header {
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #333;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tab-header:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-header.active {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: #00ff88;
+        }
+
+        .tab-content {
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .setting-label {
+            font-size: 13px;
+            color: #ccc;
+            flex: 1;
+        }
+
+        .setting-value {
+            font-size: 13px;
+            color: #fff;
+            font-weight: 500;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .setting-input {
+            width: 80px;
+            padding: 4px 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #444;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 12px;
+            text-align: right;
+        }
+
+        .setting-slider {
+            width: 100px;
+            margin-left: 8px;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 36px;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #00ff88;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #fff;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(16px);
+        }
+
+        /* Printer Selector */
+        .printer-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .printer-dropdown {
+            flex: 1;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 13px;
+        }
+
+        .printer-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .printer-action {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .printer-action:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Settings Buttons */
+        .settings-btn {
+            width: 100%;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 8px;
+        }
+
+        .settings-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Simple/Advanced Toggle */
+        .mode-toggle {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .mode-option {
+            flex: 1;
+            padding: 6px 12px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .mode-option.active {
+            background: rgba(0, 255, 136, 0.3);
+            color: #00ff88;
+        }
+
+        /* Tooltips */
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .loading-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #00ff88;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Context Menu */
+        .context-menu {
+            position: absolute;
+            background: rgba(42, 42, 42, 0.95);
+            border: 1px solid #444;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+            min-width: 180px;
+        }
+
+        .context-menu-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            font-size: 13px;
+        }
+
+        .context-menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .context-menu-separator {
+            height: 1px;
+            background: #333;
+            margin: 4px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .right-sidebar, .left-sidebar {
+                width: 260px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .right-sidebar, .left-sidebar {
+                width: 220px;
+            }
+
+            .perimeter-icons {
+                transform: scale(0.9);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 3D Viewport -->
+        <div class="viewport">
+            <canvas id="threejsCanvas"></canvas>
+
+            <!-- Print Bed Perimeter Icons -->
+            <div class="perimeter-icons">
+                <!-- Top-Left -->
+                <div class="perimeter-icon plate-title" title="Plate 1">
+                    <span>✏️</span>
+                    <span>Plate 1</span>
+                </div>
+                <div class="perimeter-icon add-plate" onclick="addPlate()" title="Add Plate">
+                    <span>➕</span>
+                    <span>Add Plate</span>
+                </div>
+
+                <!-- Top-Right -->
+                <div class="perimeter-icon lock-plate" onclick="toggleLock()" title="Lock Plate">
+                    <span>🔒</span>
+                    <span>Lock</span>
+                </div>
+                <div class="perimeter-icon add-model" onclick="addModel()" title="Add Model">
+                    <span>➕</span>
+                    <span>Add Model</span>
+                </div>
+                <div class="perimeter-icon slice-btn" onclick="sliceModel()" title="Slice Model">
+                    <span>▶️</span>
+                    <span>Slice</span>
+                </div>
+                <div class="perimeter-icon auto-position" onclick="autoPosition()" title="Auto Position">
+                    <span>🪄</span>
+                    <span>Auto-Position</span>
+                </div>
+
+                <!-- Right-Edge Tools -->
+                <div class="right-edge-tools">
+                    <div class="perimeter-icon tool-icon" onclick="layOnFace()" title="Lay on Face">
+                        <span>🔽</span>
+                    </div>
+                    <div class="perimeter-icon tool-icon" onclick="autoArrange()" title="Auto Arrange">
+                        <span>🧩</span>
+                    </div>
+                    <div class="perimeter-icon tool-icon" onclick="moveTool()" title="Move Tool">
+                        <span>⬜</span>
+                    </div>
+                    <div class="perimeter-icon tool-icon" onclick="rotateTool()" title="Rotate Tool">
+                        <span>⭕</span>
+                    </div>
+                    <div class="perimeter-icon tool-icon" onclick="scaleTool()" title="Scale Tool">
+                        <span>📏</span>
+                    </div>
+                    <div class="perimeter-icon tool-icon" onclick="cutTool()" title="Cut Tool">
+                        <span>✂️</span>
+                    </div>
+                    <div class="perimeter-icon tool-icon" onclick="paintTool()" title="Paint Tool">
+                        <span>🖌️</span>
+                    </div>
+                    <div class="perimeter-icon tool-icon" onclick="mouseEars()" title="Mouse Ears">
+                        <span>👂</span>
+                    </div>
+                </div>
+
+                <!-- Left-Edge Tools -->
+                <div class="left-edge-tools">
+                    <div class="perimeter-icon tool-icon" onclick="variableLayerHeight()" title="Variable Layer Height">
+                        <span>📊</span>
+                    </div>
+                    <div class="perimeter-icon tool-icon" onclick="splitToObjects()" title="Split to Objects">
+                        <span>🔀</span>
+                    </div>
+                    <div class="perimeter-icon tool-icon" onclick="splitToParts()" title="Split to Parts">
+                        <span>✂️</span>
+                    </div>
+                    <div class="perimeter-icon tool-icon" onclick="assembleTool()" title="Assemble">
+                        <span>🔗</span>
+                    </div>
+                    <div class="perimeter-icon tool-icon" onclick="dovetailTool()" title="Dovetail">
+                        <span>🔩</span>
+                    </div>
+                </div>
+
+                <!-- Bottom-Left Coordinate System -->
+                <div class="coordinate-system">
+                    <div class="axis-marker">
+                        <span class="axis-x">X</span>
+                        <span class="axis-y">Y</span>
+                        <span class="axis-z">Z</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="overlay right-sidebar">
+                <!-- Printer Status -->
+                <div class="sidebar-section">
+                    <div class="section-title">Printer Status</div>
+                    <div class="printer-selector">
+                        <select class="printer-dropdown" id="printerSelect">
+                            <option>Connect to printer...</option>
+                            <option>Ender 3 V2</option>
+                            <option>Prusa i3 MK3S+</option>
+                            <option>Creality CR-10</option>
+                        </select>
+                        <div class="printer-actions">
+                            <div class="printer-action" onclick="refreshPrinters()" title="Refresh">
+                                <span>🔄</span>
+                            </div>
+                            <div class="printer-action" onclick="addPrinter()" title="Add Printer">
+                                <span>➕</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="printer-status">
+                        <div class="status-indicator idle"></div>
+                        <span>Idle</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Nozzle Temp:</span>
+                        <span class="metric-value">--°C</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Bed Temp:</span>
+                        <span class="metric-value">--°C</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Print Progress:</span>
+                        <span class="metric-value">--%</span>
+                    </div>
+                </div>
+
+                <!-- Slice Projections -->
+                <div class="sidebar-section" id="sliceProjections" style="display: none;">
+                    <div class="section-title">Slice Projections</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Est. Print Time:</span>
+                        <span class="metric-value">2h 45m</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Filament Used:</span>
+                        <span class="metric-value">28.5g</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Total Layers:</span>
+                        <span class="metric-value">600</span>
+                    </div>
+                    <div class="layer-slider-container">
+                        <input type="range" class="layer-slider" id="layerSlider" min="0" max="600" value="0">
+                        <div class="slider-labels">
+                            <span>0</span>
+                            <span>300</span>
+                            <span>600</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Buttons -->
+                <div class="sidebar-section">
+                    <div class="section-title">Settings</div>
+                    <button class="settings-btn" onclick="openPrinterSettings()">Printer Settings</button>
+                    <button class="settings-btn" onclick="openFilamentSettings()">Filament Settings</button>
+                </div>
+            </div>
+
+            <!-- Left Sidebar -->
+            <div class="overlay left-sidebar">
+                <div class="section-title">Print Settings</div>
+
+                <!-- Simple/Advanced Toggle -->
+                <div class="mode-toggle">
+                    <div class="mode-option active" onclick="toggleMode('simple')">Simple</div>
+                    <div class="mode-option" onclick="toggleMode('advanced')">Advanced</div>
+                </div>
+
+                <!-- Settings Tabs -->
+                <div class="tab-container">
+                    <!-- Quality Tab -->
+                    <div class="tab-header active" onclick="switchTab('quality')">
+                        <span>🎨 Quality</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="tab-content active" id="quality-tab">
+                        <div class="setting-row">
+                            <span class="setting-label">Layer height</span>
+                            <span class="setting-value">0.2 mm</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">First layer height</span>
+                            <span class="setting-value">0.2 mm</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Line width (default)</span>
+                            <span class="setting-value">0.42 mm</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Resolution</span>
+                            <span class="setting-value">0.012 mm</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Arc fitting</span>
+                            <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                        </div>
+                    </div>
+
+                    <!-- Strength Tab -->
+                    <div class="tab-header" onclick="switchTab('strength')">
+                        <span>💪 Strength</span>
+                        <span>▶</span>
+                    </div>
+                    <div class="tab-content" id="strength-tab">
+                        <div class="setting-row">
+                            <span class="setting-label">Wall loops</span>
+                            <span class="setting-value">2</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Top shell layers</span>
+                            <span class="setting-value">5</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Bottom shell layers</span>
+                            <span class="setting-value">3</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Sparse infill density</span>
+                            <span class="setting-value">15%</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Sparse infill pattern</span>
+                            <span class="setting-value">Cross Hatch</span>
+                        </div>
+                    </div>
+
+                    <!-- Supports Tab -->
+                    <div class="tab-header" onclick="switchTab('supports')">
+                        <span>🏗️ Supports</span>
+                        <span>▶</span>
+                    </div>
+                    <div class="tab-content" id="supports-tab">
+                        <div class="setting-row">
+                            <span class="setting-label">Enable support</span>
+                            <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Type</span>
+                            <span class="setting-value">Normal (auto)</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Style</span>
+                            <span class="setting-value">Grid</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Threshold angle</span>
+                            <span class="setting-value">30°</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">On build plate only</span>
+                            <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                        </div>
+                    </div>
+
+                    <!-- Bed Adhesion Tab -->
+                    <div class="tab-header" onclick="switchTab('bedAdhesion')">
+                        <span>🔗 Bed Adhesion</span>
+                        <span>▶</span>
+                    </div>
+                    <div class="tab-content" id="bedAdhesion-tab">
+                        <div class="setting-row">
+                            <span class="setting-label">Skirt loops</span>
+                            <span class="setting-value">0</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Skirt distance</span>
+                            <span class="setting-value">2 mm</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Brim type</span>
+                            <span class="setting-value">No-brim</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Brim width</span>
+                            <span class="setting-value">5 mm</span>
+                        </div>
+                    </div>
+
+                    <!-- Multimaterial Tab -->
+                    <div class="tab-header" onclick="switchTab('multimaterial')">
+                        <span>🎨 Multimaterial</span>
+                        <span>▶</span>
+                    </div>
+                    <div class="tab-content" id="multimaterial-tab">
+                        <div class="setting-row">
+                            <span class="setting-label">Prime tower</span>
+                            <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Prime tower width</span>
+                            <span class="setting-value">35 mm</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Prime tower volume</span>
+                            <span class="setting-value">45 mm³</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Flush into supports</span>
+                            <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                        </div>
+                    </div>
+
+                    <!-- Extras Tab -->
+                    <div class="tab-header" onclick="switchTab('extras')">
+                        <span>⚙️ Extras</span>
+                        <span>▶</span>
+                    </div>
+                    <div class="tab-content" id="extras-tab">
+                        <div class="setting-row">
+                            <span class="setting-label">Print sequence</span>
+                            <span class="setting-value">By layer</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Spiral vase</span>
+                            <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-label">Fuzzy skin</span>
+                            <span class="setting-value">None</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Overlay -->
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <div>Slicing model...</div>
+                </div>
+            </div>
+
+            <!-- Context Menu -->
+            <div class="context-menu" id="contextMenu">
+                <div class="context-menu-item" onclick="contextAction('duplicate')">Duplicate</div>
+                <div class="context-menu-item" onclick="contextAction('center')">Center on Bed</div>
+                <div class="context-menu-item" onclick="contextAction('mirror')">Mirror</div>
+                <div class="context-menu-separator"></div>
+                <div class="context-menu-item" onclick="contextAction('settings')">Model Settings</div>
+                <div class="context-menu-item" onclick="contextAction('export')">Export as STL</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let scene, camera, renderer, controls;
+        let currentMesh = null;
+        let printBed = null;
+        let grid = null;
+        let isLocked = false;
+        let currentTool = null;
+        let contextMenuTarget = null;
+
+        // Print settings
+        const settings = {
+            layerHeight: 0.2,
+            firstLayerHeight: 0.2,
+            lineWidth: 0.42,
+            resolution: 0.012,
+            arcFitting: true,
+            wallLoops: 2,
+            topShellLayers: 5,
+            bottomShellLayers: 3,
+            infillDensity: 15,
+            infillPattern: 'Cross Hatch',
+            supportsEnabled: false,
+            supportType: 'Normal (auto)',
+            supportStyle: 'Grid',
+            supportThreshold: 30,
+            skirtLoops: 0,
+            skirtDistance: 2,
+            brimType: 'No-brim',
+            brimWidth: 5,
+            primeTower: true,
+            primeTowerWidth: 35,
+            primeTowerVolume: 45,
+            spiralVase: false,
+            fuzzySkin: 'None'
+        };
+
+        // Initialize the application
+        function init() {
+            init3DViewer();
+            setupEventListeners();
+            console.log('TurboSnail UI initialized');
+        }
+
+        // Initialize 3D viewer
+        function init3DViewer() {
+            const canvas = document.getElementById('threejsCanvas');
+            const viewport = document.querySelector('.viewport');
+
+            // Scene setup
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a1a1a);
+
+            // Camera setup
+            camera = new THREE.PerspectiveCamera(75, viewport.clientWidth / viewport.clientHeight, 0.1, 1000);
+            camera.position.set(50, 50, 50);
+            camera.lookAt(0, 0, 0);
+
+            // Renderer setup
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+            renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            // Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.1;
+            controls.target.set(0, 0, 0);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(50, 50, 50);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+
+            // Print bed
+            createPrintBed();
+
+            // Start animation loop
+            animate();
+        }
+
+        // Create print bed
+        function createPrintBed() {
+            // Grid
+            grid = new THREE.GridHelper(100, 50, 0x444444, 0x222222);
+            scene.add(grid);
+
+            // Build plate
+            const plateGeometry = new THREE.PlaneGeometry(100, 100);
+            const plateMaterial = new THREE.MeshLambertMaterial({
+                color: 0x2a2a2a,
+                transparent: true,
+                opacity: 0.8
+            });
+            printBed = new THREE.Mesh(plateGeometry, plateMaterial);
+            printBed.rotation.x = -Math.PI / 2;
+            printBed.receiveShadow = true;
+            scene.add(printBed);
+        }
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Window resize
+            window.addEventListener('resize', onWindowResize);
+
+            // Mouse events
+            document.addEventListener('mousedown', onMouseDown);
+            document.addEventListener('contextmenu', onContextMenu);
+            document.addEventListener('click', onDocumentClick);
+
+            // File drop
+            const viewport = document.querySelector('.viewport');
+            viewport.addEventListener('dragover', onDragOver);
+            viewport.addEventListener('drop', onDrop);
+        }
+
+        // Window resize handler
+        function onWindowResize() {
+            const viewport = document.querySelector('.viewport');
+            camera.aspect = viewport.clientWidth / viewport.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+        }
+
+        // Mouse event handlers
+        function onMouseDown(event) {
+            if (event.button === 0) { // Left click
+                // Hide context menu
+                document.getElementById('contextMenu').style.display = 'none';
+            }
+        }
+
+        function onContextMenu(event) {
+            event.preventDefault();
+
+            const contextMenu = document.getElementById('contextMenu');
+            contextMenu.style.display = 'block';
+            contextMenu.style.left = event.pageX + 'px';
+            contextMenu.style.top = event.pageY + 'px';
+        }
+
+        function onDocumentClick(event) {
+            // Hide context menu when clicking outside
+            if (!event.target.closest('.context-menu')) {
+                document.getElementById('contextMenu').style.display = 'none';
+            }
+        }
+
+        // File drop handlers
+        function onDragOver(event) {
+            event.preventDefault();
+        }
+
+        function onDrop(event) {
+            event.preventDefault();
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                loadFile(files[0]);
+            }
+        }
+
+        // Load file
+        function loadFile(file) {
+            const extension = file.name.split('.').pop().toLowerCase();
+
+            if (extension === 'stl') {
+                loadSTLFile(file);
+            } else {
+                alert('Please load an STL file');
+            }
+        }
+
+        // Load STL file
+        function loadSTLFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const loader = new THREE.STLLoader();
+                    const geometry = loader.parse(event.target.result);
+
+                    // Remove existing mesh
+                    if (currentMesh) {
+                        scene.remove(currentMesh);
+                    }
+
+                    // Create material
+                    const material = new THREE.MeshPhongMaterial({
+                        color: 0x00ff88,
+                        shininess: 30
+                    });
+
+                    // Create mesh
+                    currentMesh = new THREE.Mesh(geometry, material);
+                    currentMesh.castShadow = true;
+                    currentMesh.receiveShadow = true;
+
+                    // Center and position mesh
+                    const box = new THREE.Box3().setFromObject(currentMesh);
+                    const center = box.getCenter(new THREE.Vector3());
+                    currentMesh.position.sub(center);
+                    currentMesh.position.y = (box.max.y - box.min.y) / 2;
+
+                    scene.add(currentMesh);
+
+                    // Fit camera to model
+                    fitCameraToModel();
+
+                    console.log('Model loaded:', file.name);
+                } catch (error) {
+                    console.error('Error loading STL:', error);
+                    alert('Error loading STL file');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Fit camera to model
+        function fitCameraToModel() {
+            if (currentMesh) {
+                const box = new THREE.Box3().setFromObject(currentMesh);
+                const size = box.getSize(new THREE.Vector3());
+                const maxDim = Math.max(size.x, size.y, size.z);
+                const distance = maxDim * 2;
+
+                camera.position.set(distance, distance, distance);
+                camera.lookAt(currentMesh.position);
+                controls.target.copy(currentMesh.position);
+            }
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active class from all headers
+            document.querySelectorAll('.tab-header').forEach(header => {
+                header.classList.remove('active');
+                header.querySelector('span:last-child').textContent = '▶';
+            });
+
+            // Show selected tab
+            const selectedTab = document.getElementById(tabName + '-tab');
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+
+            // Update active header
+            const activeHeader = Array.from(document.querySelectorAll('.tab-header')).find(header =>
+                header.textContent.toLowerCase().includes(tabName.toLowerCase())
+            );
+            if (activeHeader) {
+                activeHeader.classList.add('active');
+                activeHeader.querySelector('span:last-child').textContent = '▼';
+            }
+        }
+
+        // Toggle settings
+        function toggleSetting(element) {
+            element.classList.toggle('active');
+        }
+
+        // Mode toggle
+        function toggleMode(mode) {
+            document.querySelectorAll('.mode-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Here you would show/hide advanced settings
+            console.log('Mode changed to:', mode);
+        }
+
+        // Tool functions
+        function addPlate() {
+            console.log('Adding new plate');
+            alert('Add Plate functionality would be implemented here');
+        }
+
+        function toggleLock() {
+            isLocked = !isLocked;
+            const lockIcon = document.querySelector('.lock-plate');
+            lockIcon.classList.toggle('active');
+            console.log('Lock toggled:', isLocked);
+        }
+
+        function addModel() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.stl';
+            input.onchange = function(e) {
+                if (e.target.files.length > 0) {
+                    loadFile(e.target.files[0]);
+                }
+            };
+            input.click();
+        }
+
+        function sliceModel() {
+            if (!currentMesh) {
+                alert('Please load a model first');
+                return;
+            }
+
+            // Show loading overlay
+            document.getElementById('loadingOverlay').classList.add('show');
+
+            // Simulate slicing
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').classList.remove('show');
+                document.getElementById('sliceProjections').style.display = 'block';
+
+                // Update slice projections
+                const layerCount = Math.floor(120 / settings.layerHeight);
+                const printTime = (layerCount * settings.layerHeight * 2.5).toFixed(1);
+                const filamentUsed = (layerCount * settings.infillDensity * 0.01).toFixed(1);
+
+                document.querySelector('#sliceProjections .metric-row:nth-child(2) .metric-value').textContent = `${printTime}h`;
+                document.querySelector('#sliceProjections .metric-row:nth-child(3) .metric-value').textContent = `${filamentUsed}g`;
+                document.querySelector('#sliceProjections .metric-row:nth-child(4) .metric-value').textContent = layerCount;
+
+                // Update layer slider
+                const layerSlider = document.getElementById('layerSlider');
+                layerSlider.max = layerCount;
+
+                alert('Slicing complete!');
+            }, 2000);
+        }
+
+        function autoPosition() {
+            if (currentMesh) {
+                currentMesh.position.set(0, currentMesh.position.y, 0);
+                console.log('Model auto-positioned');
+            }
+        }
+
+        function layOnFace() {
+            if (currentMesh) {
+                // Simple implementation - rotate to lay flat
+                currentMesh.rotation.x = Math.PI / 2;
+                dropToBed();
+                console.log('Model laid on face');
+            }
+        }
+
+        function autoArrange() {
+            console.log('Auto arrange functionality');
+            alert('Auto arrange would organize multiple models');
+        }
+
+        function moveTool() {
+            currentTool = 'move';
+            console.log('Move tool activated');
+        }
+
+        function rotateTool() {
+            currentTool = 'rotate';
+            console.log('Rotate tool activated');
+        }
+
+        function scaleTool() {
+            currentTool = 'scale';
+            console.log('Scale tool activated');
+        }
+
+        function cutTool() {
+            console.log('Cut tool activated');
+            alert('Cut tool functionality');
+        }
+
+        function paintTool() {
+            console.log('Paint tool activated');
+            alert('Paint tool functionality');
+        }
+
+        function mouseEars() {
+            console.log('Mouse ears tool activated');
+            alert('Mouse ears functionality');
+        }
+
+        function variableLayerHeight() {
+            console.log('Variable layer height tool');
+            alert('Variable layer height functionality');
+        }
+
+        function splitToObjects() {
+            console.log('Split to objects tool');
+            alert('Split to objects functionality');
+        }
+
+        function splitToParts() {
+            console.log('Split to parts tool');
+            alert('Split to parts functionality');
+        }
+
+        function assembleTool() {
+            console.log('Assemble tool');
+            alert('Assemble functionality');
+        }
+
+        function dovetailTool() {
+            console.log('Dovetail tool');
+            alert('Dovetail functionality');
+        }
+
+        function dropToBed() {
+            if (currentMesh) {
+                const box = new THREE.Box3().setFromObject(currentMesh);
+                currentMesh.position.y -= box.min.y;
+            }
+        }
+
+        function refreshPrinters() {
+            console.log('Refreshing printer list');
+        }
+
+        function addPrinter() {
+            console.log('Add printer dialog');
+            alert('Add printer functionality');
+        }
+
+        function openPrinterSettings() {
+            console.log('Open printer settings');
+            alert('Printer settings dialog');
+        }
+
+        function openFilamentSettings() {
+            console.log('Open filament settings');
+            alert('Filament settings dialog');
+        }
+
+        function contextAction(action) {
+            console.log('Context action:', action);
+            document.getElementById('contextMenu').style.display = 'none';
+
+            switch(action) {
+                case 'duplicate':
+                    // Duplicate model
+                    break;
+                case 'center':
+                    if (currentMesh) {
+                        currentMesh.position.set(0, currentMesh.position.y, 0);
+                    }
+                    break;
+                case 'mirror':
+                    // Mirror model
+                    break;
+                case 'settings':
+                    alert('Model settings dialog');
+                    break;
+                case 'export':
+                    alert('Export model functionality');
+                    break;
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

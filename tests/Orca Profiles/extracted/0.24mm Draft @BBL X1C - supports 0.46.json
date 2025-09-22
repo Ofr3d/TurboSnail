@@ -1,0 +1,15 @@
+{
+    "enable_support": "1",
+    "from": "User",
+    "inherits": "0.24mm Draft @BBL X1C",
+    "name": "0.24mm Draft @BBL X1C - supports 0.46",
+    "print_settings_id": "0.24mm Draft @BBL X1C - supports 0.46",
+    "support_base_pattern_spacing": "3",
+    "support_bottom_z_distance": "0.4",
+    "support_interface_spacing": "0.8",
+    "support_interface_top_layers": "3",
+    "support_object_xy_distance": "0.4",
+    "support_remove_small_overhang": "0",
+    "support_top_z_distance": "0.47",
+    "version": "1.10.0.27"
+}

@@ -1,0 +1,185 @@
+# Render Deployment Configuration for TurboSnail API Server
+
+services:
+  - type: web
+    name: turbosnail-api
+    env: node
+    plan: free  # Free tier with limitations
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+
+    # Health check
+    healthCheckPath: /health
+
+    # Environment variables
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000  # Render assigns port automatically
+      - key: FORCE_HTTPS
+        value: "true"
+      - key: MAX_FILE_SIZE
+        value: "50MB"  # Reduced for free tier
+      - key: CORS_ORIGIN
+        value: https://turbosnail.com
+      - key: MQTT_URL
+        value: mqtt://broker.emqx.io:1883
+
+      # Secrets (set in Render dashboard)
+      - key: MONGODB_ATLAS_URL
+        fromSecret: mongodb-url
+      - key: JWT_SECRET
+        fromSecret: jwt-secret
+      - key: MQTT_PASSWORD
+        fromSecret: mqtt-password
+
+    # Disk storage (not available on free tier)
+    # disk:
+    #   name: uploads
+    #   mountPath: /app/uploads
+    #   sizeGB: 1
+
+# Database service (PostgreSQL)
+  - type: pgsql
+    name: turbosnail-db
+    plan: free  # Free for 90 days, then deleted
+    databaseName: turbosnail
+    user: turbosnail_user
+
+    # Initial database setup
+    initScript: |
+      CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+      CREATE EXTENSION IF NOT EXISTS "pg_trgm";
+
+# Redis service (not available on free tier)
+# - type: redis
+#   name: turbosnail-cache
+#   plan: starter  # Minimum paid plan
+#   maxmemoryPolicy: allkeys-lru
+
+# Static site for documentation
+  - type: static
+    name: turbosnail-docs
+    buildCommand: |
+      echo "Building documentation..."
+      mkdir -p public
+      cat > public/index.html << 'EOF'
+      <!DOCTYPE html>
+      <html>
+      <head>
+          <title>TurboSnail API Documentation</title>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <style>
+              body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 2rem; }
+              .header { background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 2rem; }
+              .endpoint { background: #fff; border: 1px solid #e9ecef; padding: 1rem; margin: 1rem 0; border-radius: 4px; }
+              .method { padding: 0.25rem 0.5rem; border-radius: 3px; font-weight: bold; color: white; }
+              .get { background: #28a745; }
+              .post { background: #007bff; }
+              .put { background: #ffc107; color: black; }
+              .delete { background: #dc3545; }
+              code { background: #f8f9fa; padding: 0.2rem 0.4rem; border-radius: 3px; }
+          </style>
+      </head>
+      <body>
+          <div class="header">
+              <h1>🐌 TurboSnail API Documentation</h1>
+              <p>Production-grade 3D slicer cloud API for Bambu Lab integration</p>
+              <p><strong>Base URL:</strong> <code>https://turbosnail-api.onrender.com</code></p>
+          </div>
+
+          <h2>Authentication</h2>
+          <div class="endpoint">
+              <h3><span class="method post">POST</span> /api/auth/register</h3>
+              <p>Register a new user account</p>
+              <pre><code>{
+        "username": "string",
+        "email": "string",
+        "password": "string"
+      }</code></pre>
+          </div>
+
+          <div class="endpoint">
+              <h3><span class="method post">POST</span> /api/auth/login</h3>
+              <p>Login with username/email and password</p>
+              <pre><code>{
+        "username": "string",
+        "password": "string"
+      }</code></pre>
+          </div>
+
+          <h2>Printer Management</h2>
+          <div class="endpoint">
+              <h3><span class="method get">GET</span> /api/printers</h3>
+              <p>Get all registered printers for authenticated user</p>
+              <p><strong>Auth:</strong> Bearer token required</p>
+          </div>
+
+          <div class="endpoint">
+              <h3><span class="method post">POST</span> /api/printers</h3>
+              <p>Register a new Bambu Lab printer</p>
+              <pre><code>{
+        "deviceId": "string",
+        "name": "string",
+        "model": "P1S|P1P|A1|X1C",
+        "ipAddress": "192.168.1.100",
+        "accessCode": "string"
+      }</code></pre>
+          </div>
+
+          <h2>Print Jobs</h2>
+          <div class="endpoint">
+              <h3><span class="method post">POST</span> /api/jobs/upload</h3>
+              <p>Upload G-code file for printing</p>
+              <p><strong>Content-Type:</strong> multipart/form-data</p>
+              <p><strong>Max size:</strong> 50MB on free tier</p>
+          </div>
+
+          <div class="endpoint">
+              <h3><span class="method get">GET</span> /api/jobs</h3>
+              <p>Get print job history</p>
+          </div>
+
+          <h2>Printer Control</h2>
+          <div class="endpoint">
+              <h3><span class="method post">POST</span> /api/printers/{id}/command</h3>
+              <p>Send control command to printer</p>
+              <pre><code>{
+        "command": "start|pause|resume|cancel|home"
+      }</code></pre>
+          </div>
+
+          <h2>System Health</h2>
+          <div class="endpoint">
+              <h3><span class="method get">GET</span> /health</h3>
+              <p>System health check</p>
+          </div>
+
+          <div class="endpoint">
+              <h3><span class="method get">GET</span> /health/ssl</h3>
+              <p>SSL/TLS certificate status</p>
+          </div>
+
+          <footer style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #e9ecef; color: #6c757d;">
+              <p>© 2025 TurboSnail - Production-Grade 3D Slicer</p>
+          </footer>
+      </body>
+      </html>
+      EOF
+    staticPublishPath: public
+
+    # Custom domain (optional)
+    # customDomains:
+    #   - name: docs.turbosnail.com
+
+# Environment-specific configurations
+environments:
+  - name: production
+    # Automatic HTTPS and custom domain support
+    # SSL certificates automatically managed by Render
+
+  - name: preview
+    # Preview deployments for pull requests
+    previewsEnabled: true

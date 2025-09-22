@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Icon Test</title>
+    <style>
+        :root {
+            --primary-text: #1a1a1a;
+            --secondary-text: #666666;
+            --accent: #2563eb;
+        }
+
+        body {
+            margin: 0;
+            padding: 50px;
+            background: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .print-bed-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            background: #fff;
+            border: 2px solid #ccc;
+            margin: 50px auto;
+        }
+
+        .perimeter-icon {
+            position: absolute;
+            background: rgba(26, 26, 26, 0.9);
+            border: 1px solid var(--accent);
+            color: var(--primary-text);
+            font-size: 18px;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: transform 0.15s ease, background 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .perimeter-icon:hover {
+            transform: scale(1.15);
+            color: white;
+            background: rgba(37, 99, 235, 0.9);
+            border-color: white;
+        }
+
+        .plate-title {
+            top: -40px;
+            left: -20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: auto;
+            padding: 0 8px;
+            background: rgba(37, 99, 235, 0.9);
+            color: white;
+        }
+
+        .add-plate {
+            top: -40px;
+            left: 80px;
+            font-size: 18px;
+        }
+
+        .view-control {
+            font-size: 16px;
+            top: -40px;
+            left: 140px;
+        }
+
+        .view-control:nth-of-type(2) {
+            left: 180px;
+        }
+
+        .view-control:nth-of-type(3) {
+            left: 220px;
+        }
+
+        .lock-plate {
+            top: -40px;
+            right: -20px;
+        }
+
+        .add-model {
+            top: -40px;
+            right: 50px;
+        }
+
+        .slice-btn {
+            top: 20px;
+            right: -20px;
+            font-size: 24px;
+            color: var(--accent);
+        }
+
+        .auto-position {
+            top: 20px;
+            right: 40px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Perimeter Icons Test</h1>
+    <p>The icons below should be visible around the print bed container:</p>
+
+    <div class="print-bed-container">
+        <!-- Top-Left -->
+        <div class="perimeter-icon plate-title" onclick="alert('Plate 1 clicked')">Plate 1</div>
+        <div class="perimeter-icon add-plate" onclick="alert('Add plate clicked')" title="Add Plate">➕</div>
+        <!-- View Controls -->
+        <div class="perimeter-icon view-control" onclick="alert('Top view clicked')" title="Top View">⬇️</div>
+        <div class="perimeter-icon view-control" onclick="alert('Bottom view clicked')" title="Bottom View">⬆️</div>
+        <div class="perimeter-icon view-control" onclick="alert('Perspective view clicked')" title="Perspective View">🔄</div>
+
+        <!-- Top-Right -->
+        <div class="perimeter-icon lock-plate" onclick="alert('Lock plate clicked')" title="Lock Plate">🔒</div>
+        <div class="perimeter-icon add-model" onclick="alert('Add model clicked')" title="Add Model">➕</div>
+        <div class="perimeter-icon slice-btn" onclick="alert('Slice clicked')" title="Slice">▶️</div>
+        <div class="perimeter-icon auto-position" onclick="alert('Auto-position clicked')" title="Auto-Position">🪄</div>
+    </div>
+
+    <p>If you can see the icons around the box above, they are working correctly!</p>
+</body>
+</html>

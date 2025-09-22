@@ -1,0 +1,66 @@
+cmake_minimum_required(VERSION 3.27)
+project(TurboSnail VERSION 1.0.0 LANGUAGES CXX)
+
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Vcpkg integration
+set(CMAKE_TOOLCHAIN_FILE ${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake
+    CACHE STRING "Vcpkg toolchain file")
+
+# Core dependencies
+find_package(imgui REQUIRED CONFIG)
+find_package(spdlog REQUIRED)
+find_package(nlohmann_json REQUIRED)
+find_package(fmt REQUIRED)
+find_package(assimp REQUIRED)
+find_package(Clipper2 REQUIRED)
+
+# Windows-specific dependencies
+if(WIN32)
+    find_package(DirectX11 REQUIRED)
+    find_package(d3d11 REQUIRED)
+    find_package(d3dcompiler REQUIRED)
+endif()
+
+# Include directories
+include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+
+# Source files
+set(TURBOSNAIL_SOURCES
+    # ImGui backend implementations
+    imgui_impl_win32.cpp
+    imgui_impl_dx11.cpp
+
+    # Main application
+    turbo_snail_main.cpp
+)
+
+# Main executable
+add_executable(turbo-snail ${TURBOSNAIL_SOURCES})
+
+# Link libraries
+target_link_libraries(turbo-snail
+    imgui::imgui
+    spdlog::spdlog
+    nlohmann_json::nlohmann_json
+    fmt::fmt
+    assimp::assimp
+    Clipper2::Clipper2
+)
+
+# Windows-specific linking
+if(WIN32)
+    target_link_libraries(turbo-snail
+        DirectX11::DirectX11
+        d3d11::d3d11
+        d3dcompiler::d3dcompiler
+    )
+    target_compile_definitions(turbo-snail PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_compile_options(turbo-snail PRIVATE /W4)
+endif()
+
+# Install rules
+install(TARGETS turbo-snail DESTINATION bin)

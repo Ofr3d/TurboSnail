@@ -1,0 +1,244 @@
+{
+  "printers": [
+    {
+      "id": "bambu_lab_p1s_0.4",
+      "manufacturer": "Bambu Lab",
+      "model": "P1S",
+      "nozzle_diameter": 0.4,
+      "technology": "FFF/FDM",
+      "build_volume": {
+        "x": 256,
+        "y": 256,
+        "z": 256
+      },
+      "default_materials": ["PLA", "PLA+", "PETG", "ABS", "TPU"],
+      "camera_supported": true,
+      "camera_urls": [
+        "/webcam/?action=stream",
+        "/camera/stream",
+        "/api/v1/camera/stream",
+        "/camera",
+        "/mjpeg_stream"
+      ]
+    },
+    {
+      "id": "bambu_lab_x1c_0.4",
+      "manufacturer": "Bambu Lab",
+      "model": "X1C",
+      "nozzle_diameter": 0.4,
+      "technology": "FFF/FDM",
+      "build_volume": {
+        "x": 256,
+        "y": 256,
+        "z": 256
+      },
+      "default_materials": ["PLA", "PLA+", "PETG", "ABS", "TPU"],
+      "camera_supported": true,
+      "camera_urls": [
+        "/webcam/?action=stream",
+        "/camera/stream",
+        "/api/v1/camera/stream",
+        "/camera",
+        "/mjpeg_stream"
+      ]
+    }
+  ],
+  "filaments": [
+    {
+      "id": "generic_pla",
+      "name": "Generic PLA",
+      "manufacturer": "Generic",
+      "material": "PLA",
+      "temperature_range": {
+        "min": 190,
+        "max": 220,
+        "optimal": 205
+      },
+      "bed_temperature_range": {
+        "min": 50,
+        "max": 60,
+        "optimal": 55
+      },
+      "cooling_fan_required": true,
+      "properties": {
+        "strength": "Medium",
+        "flexibility": "Low",
+        "weather_resistance": "Low",
+        "food_safe": true,
+        "biodegradable": true
+      },
+      "best_for": ["Prototypes", "Decorative items", "General purpose"],
+      "flow_rate_calibrated": false
+    },
+    {
+      "id": "esun_pla_plus",
+      "name": "eSUN PLA+",
+      "manufacturer": "eSUN",
+      "material": "PLA+",
+      "temperature_range": {
+        "min": 200,
+        "max": 230,
+        "optimal": 215
+      },
+      "bed_temperature_range": {
+        "min": 50,
+        "max": 70,
+        "optimal": 60
+      },
+      "cooling_fan_required": true,
+      "properties": {
+        "strength": "High",
+        "flexibility": "Low",
+        "weather_resistance": "Medium",
+        "food_safe": false,
+        "biodegradable": true
+      },
+      "best_for": ["Functional parts", "Mechanical components", "Load-bearing items"],
+      "flow_rate_calibrated": false
+    }
+  ],
+  "process_profiles": [
+    {
+      "id": "high_quality_0.12",
+      "name": "0.12mm High Quality",
+      "layer_height": 0.12,
+      "quality_level": "High",
+      "speed_category": "Slow",
+      "best_for": ["Miniatures", "Detailed models", "Fine features"],
+      "compatible_printers": ["bambu_lab_p1s_0.4", "bambu_lab_x1c_0.4"],
+      "settings": {
+        "wall_loops": 3,
+        "infill_density": "15-30%",
+        "infill_pattern": "grid",
+        "support_style": "tree_hybrid",
+        "support_threshold_angle": 40,
+        "ironing_enabled": true,
+        "precise_z_height": true
+      }
+    },
+    {
+      "id": "standard_0.20",
+      "name": "0.20mm Standard",
+      "layer_height": 0.20,
+      "quality_level": "Standard",
+      "speed_category": "Medium",
+      "best_for": ["General purpose", "Everyday items", "Balanced quality/speed"],
+      "compatible_printers": ["bambu_lab_p1s_0.4", "bambu_lab_x1c_0.4"],
+      "settings": {
+        "wall_loops": 3,
+        "infill_density": "30%",
+        "infill_pattern": "grid",
+        "wall_generator": "arachne",
+        "bridge_flow": 0.98,
+        "brim_type": "no_brim",
+        "support_style": "tree_hybrid",
+        "support_threshold_angle": 40,
+        "ironing_enabled": true,
+        "ironing_flow": "20%",
+        "precise_z_height": true,
+        "reduce_crossing_wall": true,
+        "support_interface_pattern": "rectilinear_interlaced",
+        "support_interface_spacing": 0.22,
+        "support_bottom_z_distance": 0.25,
+        "support_top_z_distance": 0.24
+      }
+    },
+    {
+      "id": "hollow_0.20",
+      "name": "0.20mm Hollow/Vase",
+      "layer_height": 0.20,
+      "quality_level": "Standard",
+      "speed_category": "Medium-Fast",
+      "best_for": ["Vases", "Hollow objects", "Material-efficient prints"],
+      "compatible_printers": ["bambu_lab_p1s_0.4", "bambu_lab_x1c_0.4"],
+      "settings": {
+        "wall_loops": 3,
+        "infill_density": "0%",
+        "infill_pattern": "zig-zag",
+        "wall_generator": "arachne",
+        "bridge_flow": 0.975,
+        "elefant_foot_compensation": 0.2,
+        "seam_gap": "8%",
+        "seam_slope_type": "all",
+        "wall_sequence": "inner-outer-inner wall",
+        "precise_outer_wall": true,
+        "precise_z_height": true,
+        "reduce_crossing_wall": true,
+        "support_bottom_z_distance": 0.3,
+        "support_top_z_distance": 0.28
+      }
+    },
+    {
+      "id": "draft_0.24",
+      "name": "0.24mm Draft",
+      "layer_height": 0.24,
+      "quality_level": "Draft",
+      "speed_category": "Fast",
+      "best_for": ["Rapid prototypes", "Large prints", "Functional parts"],
+      "compatible_printers": ["bambu_lab_p1s_0.4", "bambu_lab_x1c_0.4"],
+      "settings": {
+        "wall_loops": 2,
+        "infill_density": "15-20%",
+        "infill_pattern": "grid"
+      }
+    },
+    {
+      "id": "extra_draft_0.28",
+      "name": "0.28mm Extra Draft",
+      "layer_height": 0.28,
+      "quality_level": "Extra Draft",
+      "speed_category": "Very Fast",
+      "best_for": ["Quick prototypes", "Large functional parts", "Speed-critical prints"],
+      "compatible_printers": ["bambu_lab_p1s_0.4", "bambu_lab_x1c_0.4"],
+      "settings": {
+        "wall_loops": 2,
+        "infill_density": "10-15%",
+        "infill_pattern": "grid"
+      }
+    }
+  ],
+  "camera_configurations": {
+    "bambu_lab_standard": {
+      "protocols": ["HTTP", "MJPEG"],
+      "url_patterns": [
+        "/webcam/?action=stream",
+        "/camera/stream",
+        "/api/v1/camera/stream",
+        "/camera",
+        "/mjpeg_stream",
+        "/video",
+        "/live"
+      ],
+      "ports": [80, 8080],
+      "authentication": {
+        "required": false,
+        "method": "basic",
+        "username": "bblp"
+      }
+    },
+    "wifi_ip_camera": {
+      "protocols": ["HTTP", "RTSP", "MJPEG"],
+      "url_patterns": [
+        "/video",
+        "/mjpeg_stream",
+        "/stream",
+        "/cam",
+        "/live"
+      ],
+      "ports": [80, 8080, 554],
+      "authentication": {
+        "required": false,
+        "method": "none"
+      }
+    }
+  },
+  "metadata": {
+    "extracted_from": "OrcaSlicer profiles",
+    "version_range": "1.9.0.23 - 1.10.0.26",
+    "extraction_date": "2025-01-17",
+    "total_printers": 2,
+    "total_filaments": 2,
+    "total_process_profiles": 5,
+    "camera_url_formats": 9
+  }
+}

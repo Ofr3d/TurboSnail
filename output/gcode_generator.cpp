@@ -13,7 +13,7 @@
 // Advanced modules integration
 #include "../algorithms/pathfinding/smart_width_distributor.hpp"
 #include "../algorithms/toolpath/critical_zone_optimizer.hpp"
-#include "../core/ai/orientation_optimizer.hpp"
+#include "../engine/ai/orientation_optimizer.hpp"
 
 #include <chrono>
 #include <algorithm>
@@ -50,9 +50,12 @@ GCodeGenerator::GCodeGenerator() {
     current_feed_rate_ = 0.0;
     retracted_ = false;
     current_tool_ = 0;
-    
+
     // Initialize macro system
     macro_manager_ = std::make_unique<config::MacroManager>();
+
+    // Initialize optimization system
+    optimization_manager_ = std::make_unique<optimization::IndustrialOptimizationManager>();
 }
 
 GCodeResult GCodeGenerator::generate_gcode(const std::vector<geometry::Polygons>& layer_contours,
@@ -135,9 +138,118 @@ GCodeResult GCodeGenerator::generate_gcode(const std::vector<geometry::Polygons>
     result.generation_time = std::chrono::duration<double>(end_time - start_time).count();
     
     logger.info("✅ G-code generation completed successfully");
-    logger.info("📊 " + std::to_string(result.total_lines) + " lines, " + 
+    logger.info("📊 " + std::to_string(result.total_lines) + " lines, " +
                std::to_string(static_cast<int>(result.estimated_print_time / 60)) + " min print time");
-    
+
+    return result;
+}
+
+GCodeResult GCodeGenerator::generate_advanced_gcode(const std::vector<geometry::Polygons>& layer_contours,
+                                                   const std::vector<double>& layer_heights,
+                                                   const GCodeSettings& settings,
+                                                   bool enable_optimization) {
+    auto start_time = std::chrono::high_resolution_clock::now();
+    auto& logger = utils::Logger::instance();
+
+    logger.info("🚀 Starting advanced industrial-grade G-code generation with optimization...");
+
+    // Generate basic G-code first
+    GCodeResult result = generate_gcode(layer_contours, layer_heights, settings);
+
+    if (!result.success || !enable_optimization) {
+        logger.info("⚠️ Skipping optimization - using basic G-code generation");
+        return result;
+    }
+
+    // Configure optimization parameters based on settings
+    optimization::MotionControlParams motion_params;
+    optimization::SpeedOptimizationParams speed_params;
+    optimization::QualityEnhancementParams quality_params;
+    optimization::OutputOptimizationParams output_params;
+
+    // Configure motion planning parameters
+    motion_params.enable_pressure_advance = true;
+    motion_params.pressure_advance_factor = 0.05;
+    motion_params.enable_z_hop = true;
+    motion_params.z_hop_height = 0.4;
+    motion_params.enable_coasting = true;
+    motion_params.coasting_distance = 0.2;
+    motion_params.enable_wiping = true;
+    motion_params.wipe_distance = 1.0;
+    motion_params.corner_speed_factor = 0.5;
+    motion_params.enable_linear_advance = true;
+    motion_params.linear_advance_factor = 0.04;
+
+    // Configure speed optimization parameters
+    speed_params.enable_adaptive_speed = true;
+    speed_params.small_feature_threshold = 2.0;
+    speed_params.small_feature_speed_factor = 0.5;
+    speed_params.enable_layer_time_optimization = true;
+    speed_params.minimum_layer_time = 5.0;
+    speed_params.bridge_speed_factor = 0.4;
+    speed_params.overhang_speed_factor = 0.6;
+    speed_params.infill_speed_factor = 1.2;
+    speed_params.travel_speed_factor = 1.5;
+
+    // Configure quality enhancement parameters
+    quality_params.seam_strategy = optimization::QualityEnhancementParams::SeamStrategy::HIDDEN;
+    quality_params.optimize_outer_perimeters = true;
+    quality_params.outer_perimeter_speed_factor = 0.8;
+    quality_params.enable_small_feature_detection = true;
+    quality_params.optimize_travel_paths = true;
+    quality_params.enable_collision_avoidance = true;
+
+    // Configure output optimization parameters
+    output_params.enable_gcode_compression = true;
+    output_params.remove_duplicate_coordinates = true;
+    output_params.enable_arc_fitting = true;
+    output_params.arc_fitting_tolerance = 0.01;
+    output_params.enable_travel_optimization = true;
+    output_params.enable_advanced_time_estimation = true;
+    output_params.include_detailed_comments = true;
+    output_params.include_layer_statistics = true;
+
+    // Configure optimization manager
+    optimization_manager_->configure_motion_params(motion_params);
+    optimization_manager_->configure_speed_params(speed_params);
+    optimization_manager_->configure_quality_params(quality_params);
+    optimization_manager_->configure_output_params(output_params);
+
+    // Set up progress callback
+    optimization_manager_->set_progress_callback([this](double progress, const std::string& stage) {
+        update_progress(0.1 + 0.8 * progress);
+        auto& logger = utils::Logger::instance();
+        logger.debug("Optimization stage: " + stage + " (" + std::to_string(static_cast<int>(progress * 100)) + "%)");
+    });
+
+    // Apply industrial-grade optimization
+    logger.info("⚡ Applying industrial-grade motion planning optimization...");
+    std::string optimized_gcode = optimization_manager_->optimize_gcode(result.gcode, settings);
+
+    // Update result with optimized G-code
+    result.gcode = optimized_gcode;
+    result.total_lines = std::count(optimized_gcode.begin(), optimized_gcode.end(), '\n');
+
+    // Merge optimization statistics
+    const auto& opt_stats = optimization_manager_->get_combined_stats();
+    result.total_moves += opt_stats.total_moves;
+    result.retraction_count += opt_stats.retraction_count;
+
+    // Add optimization metadata to result
+    result.estimated_print_time -= opt_stats.total_time_saved;
+    result.filament_used -= opt_stats.total_filament_saved;
+
+    auto end_time = std::chrono::high_resolution_clock::now();
+    result.generation_time = std::chrono::duration<double>(end_time - start_time).count();
+
+    logger.info("🎯 Industrial-grade optimization completed successfully");
+    logger.info("📈 Optimization results:");
+    logger.info("   - Time saved: " + std::to_string(static_cast<int>(opt_stats.total_time_saved)) + " seconds");
+    logger.info("   - Filament saved: " + std::to_string(static_cast<int>(opt_stats.total_filament_saved)) + " mm");
+    logger.info("   - Arcs created: " + std::to_string(opt_stats.arcs_fitted));
+    logger.info("   - Corners optimized: " + std::to_string(opt_stats.corners_optimized));
+    logger.info("   - Commands compressed: " + std::to_string(opt_stats.redundant_commands_removed));
+
     return result;
 }
 

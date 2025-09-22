@@ -7,10 +7,10 @@
 #pragma once
 
 #include "../interop/websocket_server.hpp"
-#include "../core/config/print_config.hpp"
-#include "../core/config/quality_preset.hpp"
+#include "../engine/config/print_config.hpp"
+#include "../engine/config/quality_preset.hpp"
 #include "../io/multi_format_loader.hpp"
-#include "../core/slicing/mesh_plane_intersection.hpp"
+#include "../engine/slicing/mesh_plane_intersection.hpp"
 #include "../output/gcode_generator.hpp"
 #include "../printer/bambu_printer.hpp"
 #include <memory>

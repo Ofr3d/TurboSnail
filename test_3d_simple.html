@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>3D Test</title>
+    <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.152.2/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <canvas id="canvas" style="width: 800px; height: 600px; border: 2px solid red;"></canvas>
+    <button onclick="createCube()">Create Cube</button>
+    
+    <script>
+        let scene, camera, renderer, controls;
+        
+        function init() {
+            console.log('THREE object:', typeof THREE);
+            
+            const canvas = document.getElementById('canvas');
+            
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x222222);
+            
+            // Camera
+            camera = new THREE.PerspectiveCamera(75, 800/600, 0.1, 1000);
+            camera.position.set(5, 5, 5);
+            
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ canvas: canvas });
+            renderer.setSize(800, 600);
+            
+            // Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            
+            // Light
+            const light = new THREE.DirectionalLight(0xffffff, 1);
+            light.position.set(5, 5, 5);
+            scene.add(light);
+            
+            // Animate
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+            
+            console.log('3D initialized');
+        }
+        
+        function createCube() {
+            const geometry = new THREE.BoxGeometry();
+            const material = new THREE.MeshPhongMaterial({ color: 0x00ff00 });
+            const cube = new THREE.Mesh(geometry, material);
+            scene.add(cube);
+            console.log('Cube added');
+        }
+        
+        window.onload = init;
+    </script>
+</body>
+</html>

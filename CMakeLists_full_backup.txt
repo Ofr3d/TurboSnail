@@ -1,0 +1,236 @@
+cmake_minimum_required(VERSION 3.27)
+project(TurboSnail VERSION 1.0.0 LANGUAGES CXX)
+
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Platform detection
+if(WIN32)
+    set(PLATFORM_WINDOWS TRUE)
+elseif(APPLE)
+    set(PLATFORM_MACOS TRUE)
+elseif(UNIX)
+    set(PLATFORM_LINUX TRUE)
+endif()
+
+# Vcpkg integration
+set(CMAKE_TOOLCHAIN_FILE ${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake
+    CACHE STRING "Vcpkg toolchain file")
+
+# Core dependencies
+find_package(Boost REQUIRED COMPONENTS filesystem system geometry)
+find_package(imgui REQUIRED CONFIG)
+find_package(spdlog REQUIRED)
+find_package(nlohmann_json REQUIRED)
+find_package(fmt REQUIRED)
+find_package(assimp REQUIRED)
+find_package(Clipper2 REQUIRED)
+find_package(OpenCL REQUIRED)
+find_package(glfw3 REQUIRED)
+find_package(OpenGL REQUIRED)
+
+# Windows-specific dependencies
+if(PLATFORM_WINDOWS)
+    find_package(DirectX11 REQUIRED)
+    find_package(d3d11 REQUIRED)
+    find_package(d3dcompiler REQUIRED)
+endif()
+
+# Include directories
+include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/engine)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/ui)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/utils)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/config)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/input)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/output)
+
+# Source files grouping
+set(TURBOSNAIL_SOURCES
+    # ImGui backend implementations
+    imgui_impl_win32.cpp
+    imgui_impl_dx11.cpp
+
+    # Main application
+    turbo_snail_main.cpp
+
+    # Engine core
+    engine/mesh.hpp
+    engine/types.hpp
+
+    # Engine modules
+    engine/ai/orientation_optimizer.cpp
+    engine/config/material_profile.cpp
+    engine/config/print_config.cpp
+    engine/config/printer_profile.cpp
+    engine/config/quality_preset.cpp
+    engine/config/macro_system.cpp
+    engine/config/turbo_snail_purge.cpp
+    engine/geometry/advanced_polygon_ops.cpp
+    engine/geometry/geometry_types.cpp
+    engine/pathfinding/smart_width_distributor.cpp
+    engine/performance/spatial_accelerator.cpp
+    engine/slicing/mesh_plane_intersection.cpp
+    engine/toolpath/critical_zone_optimizer.cpp
+    engine/toolpath/support_generator.cpp
+    engine/gpu_slicer.cpp
+
+    # Input/Output
+    input/multi_format_loader.cpp
+    output/gcode_generator.cpp
+
+    # UI Core
+    ui/imgui/modern_dashboard.cpp
+
+    # UI Components (kept in imgui directory)
+    ui/imgui/d3d11_model_viewer.cpp
+    ui/imgui/file_dialog.cpp
+    ui/imgui/gui_state.cpp
+    ui/imgui/filament_colors.cpp
+    ui/imgui/minimal_settings.cpp
+    ui/imgui/minimal_sidebar.cpp
+    ui/imgui/enhanced_sidebar.cpp
+    ui/imgui/error_dialog.cpp
+    ui/imgui/user_workflow.cpp
+    ui/imgui/model_viewer_3d.cpp
+    ui/imgui/opengl_model_viewer.cpp
+    ui/imgui/orcaslicer_interface.cpp
+    ui/imgui/authentic_orcaslicer.cpp
+
+    # MakoSlicer components
+    ui/imgui/mako_mesh_renderer.cpp
+    ui/imgui/mako_settings_panel.cpp
+    ui/imgui/mako_config_integration.cpp
+    ui/imgui/mako_bed_interaction.cpp
+    ui/imgui/mako_dashboard_integration.cpp
+    ui/imgui/orcaslicer_settings.cpp
+
+    # Utilities
+    utils/logging.cpp
+    utils/math_utils.cpp
+    utils/memory_pool.cpp
+    utils/performance_timer.cpp
+
+    # API
+    api/turbo_snail_interop.cpp
+)
+
+set(TURBOSNAIL_HEADERS
+    # Engine headers
+    engine/ai/orientation_optimizer.hpp
+    engine/config/material_profile.hpp
+    engine/config/print_config.hpp
+    engine/config/printer_profile.hpp
+    engine/config/quality_preset.hpp
+    engine/config/macro_system.hpp
+    engine/config/turbo_snail_purge.hpp
+    engine/geometry/advanced_polygon_ops.hpp
+    engine/geometry/geometry_types.hpp
+    engine/pathfinding/smart_width_distributor.hpp
+    engine/performance/spatial_accelerator.hpp
+    engine/slicing/mesh_plane_intersection.hpp
+    engine/toolpath/critical_zone_optimizer.hpp
+    engine/toolpath/support_generator.hpp
+    engine/gpu_slicer.hpp
+
+    # Input/Output headers
+    input/multi_format_loader.hpp
+    input/loader.hpp
+    input/viewer.hpp
+    output/gcode_generator.hpp
+
+    # UI headers
+    ui/imgui/modern_dashboard.hpp
+    ui/imgui/d3d11_model_viewer.hpp
+    ui/imgui/file_dialog.hpp
+    ui/imgui/gui_state.hpp
+    ui/imgui/filament_colors.hpp
+    ui/imgui/minimal_settings.hpp
+    ui/imgui/minimal_sidebar.hpp
+    ui/imgui/enhanced_sidebar.hpp
+    ui/imgui/error_dialog.hpp
+    ui/imgui/user_workflow.hpp
+    ui/imgui/model_viewer_3d.hpp
+    ui/imgui/opengl_model_viewer.hpp
+    ui/imgui/orcaslicer_interface.hpp
+    ui/imgui/orcaslicer_settings.hpp
+    ui/imgui/authentic_orcaslicer.cpp
+
+    # MakoSlicer headers
+    ui/imgui/mako_mesh_renderer.hpp
+    ui/imgui/mako_settings_panel.hpp
+    ui/imgui/mako_config_integration.cpp
+    ui/imgui/mako_bed_interaction.hpp
+    ui/imgui/mako_dashboard_integration.hpp
+
+    # Utility headers
+    utils/logging.hpp
+    utils/math_utils.hpp
+    utils/memory_pool.hpp
+    utils/performance_timer.hpp
+)
+
+# Test executables
+add_executable(turbo-snail-test-suite
+    tests/test_basic.cpp
+    tests/test_loader.cpp
+    tests/test_slicer.cpp
+    tests/test_config.cpp
+)
+
+# Main executable
+add_executable(turbo-snail ${TURBOSNAIL_SOURCES} ${TURBOSNAIL_HEADERS})
+
+# Link libraries
+target_link_libraries(turbo-snail
+    Boost::filesystem
+    Boost::system
+    Boost::geometry
+    imgui::imgui
+    spdlog::spdlog
+    nlohmann_json::nlohmann_json
+    fmt::fmt
+    assimp::assimp
+    Clipper2::Clipper2
+    OpenCL::OpenCL
+    glfw::glfw
+    OpenGL::OpenGL
+)
+
+# Windows-specific linking
+if(PLATFORM_WINDOWS)
+    target_link_libraries(turbo-snail
+        DirectX11::DirectX11
+        d3d11::d3d11
+        d3dcompiler::d3dcompiler
+    )
+endif()
+
+# Test suite linking
+target_link_libraries(turbo-snail-test-suite
+    Boost::filesystem
+    Boost::system
+    Boost::geometry
+    imgui::imgui
+    spdlog::spdlog
+    nlohmann_json::nlohmann_json
+    fmt::fmt
+    assimp::assimp
+    Clipper2::Clipper2
+)
+
+# Platform-specific compile flags
+if(PLATFORM_WINDOWS)
+    target_compile_definitions(turbo-snail PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_compile_options(turbo-snail PRIVATE /W4)
+elseif(PLATFORM_MACOS)
+    target_compile_options(turbo-snail PRIVATE -Wall -Wextra)
+elseif(PLATFORM_LINUX)
+    target_compile_options(turbo-snail PRIVATE -Wall -Wextra)
+endif()
+
+# Install rules
+install(TARGETS turbo-snail DESTINATION bin)
+install(TARGETS turbo-snail-test-suite DESTINATION bin/tests)

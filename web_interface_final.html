@@ -1,0 +1,2507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TurboSnail 3D</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            user-select: none;
+        }
+
+        .container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: #f8f9fa;
+        }
+
+        .viewport {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        #canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Icon labels */
+        .icon-label {
+            position: absolute;
+            color: #000000;
+            font-size: 12px;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 1000;
+            transform: translate(-50%, -50%);
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+
+        /* Axis labels */
+        .axis-label {
+            position: absolute;
+            font-size: 14px;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 1001;
+            transform: translate(-50%, -50%);
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+
+        /* Floating Overlay Panels */
+        .floating-panel {
+            position: absolute;
+            background: rgba(240, 240, 240, 0.15);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 13px;
+            color: #333;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .floating-panel:hover {
+            background: rgba(240, 240, 240, 0.25);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Right Sidebar */
+        .right-sidebar {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 320px;
+            z-index: 100;
+        }
+
+        .panel-section {
+            margin-bottom: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #222;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .metric-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            font-size: 12px;
+        }
+
+        .metric-label {
+            color: #666;
+        }
+
+        .metric-value {
+            font-weight: 500;
+            color: #222;
+        }
+
+        .status-idle {
+            color: #666;
+            font-style: italic;
+        }
+
+        .status-active {
+            color: #16a34a;
+        }
+
+        /* Layer Slider */
+        .layer-slider-container {
+            position: absolute;
+            top: 50%;
+            right: 320px;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 200px;
+            z-index: 101;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .layer-slider {
+            writing-mode: vertical-lr;
+            direction: rtl;
+            width: 200px;
+            height: 40px;
+            background: transparent;
+            outline: none;
+            transform-origin: center;
+        }
+
+        /* Left Sidebar */
+        .left-sidebar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 280px;
+            z-index: 100;
+        }
+
+        .tab-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tab-header {
+            display: flex;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 8px 12px;
+            background: none;
+            border: none;
+            font-size: 12px;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.2s ease;
+        }
+
+        .tab-button.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: #222;
+            font-weight: 500;
+        }
+
+        .tab-button:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-content {
+            padding: 16px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        /* Settings Controls */
+        .setting-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+
+        .setting-icon {
+            font-size: 14px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .setting-label {
+            flex: 1;
+            font-size: 12px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .setting-control {
+            min-width: 120px;
+        }
+
+        .range-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .range-control input[type="range"] {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .range-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: #2563eb;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .range-value {
+            min-width: 45px;
+            text-align: right;
+            font-size: 11px;
+            font-weight: 500;
+            color: #222;
+        }
+
+        .dropdown-control select {
+            width: 100%;
+            padding: 4px 8px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            font-size: 11px;
+            color: #222;
+        }
+
+        .toggle-control {
+            position: relative;
+            width: 40px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .toggle-control.active {
+            background: #2563eb;
+        }
+
+        .toggle-control::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s ease;
+        }
+
+        .toggle-control.active::after {
+            transform: translateX(20px);
+        }
+
+        /* Printer Selector */
+        .printer-selector {
+            margin-bottom: 16px;
+        }
+
+        .printer-dropdown {
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 6px;
+            font-size: 12px;
+            color: #222;
+        }
+
+        .printer-connected {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .printer-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .printer-btn {
+            background: none;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: background 0.2s ease;
+        }
+
+        .printer-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Camera View */
+        .camera-view {
+            position: absolute;
+            top: 20px;
+            right: 320px;
+            width: 200px;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            display: none;
+            z-index: 102;
+        }
+
+        .camera-view.active {
+            display: block;
+        }
+
+        .camera-header {
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .camera-close {
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .camera-feed {
+            width: 100%;
+            height: calc(100% - 32px);
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 12px;
+        }
+
+        /* Simple/Advanced Toggle */
+        .mode-toggle {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 2px;
+            margin-bottom: 12px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 6px 12px;
+            background: none;
+            border: none;
+            font-size: 11px;
+            cursor: pointer;
+            color: #666;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+            color: #222;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="viewport" id="viewport">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="left-sidebar">
+            <!-- Printer Selector -->
+            <div class="panel-section printer-selector">
+                <div class="panel-title">🖨️ Printer</div>
+                <select class="printer-dropdown" id="printerSelector">
+                    <option value="">Connect to printer...</option>
+                    <option value="bambu-p1s">Bambu Lab P1S</option>
+                    <option value="ender3">Ender 3</option>
+                    <option value="voron">Voron 2.4</option>
+                    <option value="prusa">Prusa i3 MK3S+</option>
+                    <option value="add-new">+ Add New Printer</option>
+                </select>
+                <div class="printer-connected" id="printerConnected" style="display: none;">
+                    <span>🖨️ Bambu Lab P1S</span>
+                    <div class="printer-controls">
+                        <button class="printer-btn" onclick="toggleCamera()" title="Camera View">📹</button>
+                        <button class="printer-btn" onclick="disconnectPrinter()" title="Disconnect">❌</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Printer Metrics -->
+            <div class="panel-section">
+                <div class="panel-title">📊 Printer Metrics</div>
+                <div class="metric-item">
+                    <span class="metric-label">Status:</span>
+                    <span class="metric-value status-idle" id="printerStatus">Idle</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">Nozzle Temp:</span>
+                    <span class="metric-value" id="nozzleTemp">22°C</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">Bed Temp:</span>
+                    <span class="metric-value" id="bedTemp">22°C</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">Fan Speed:</span>
+                    <span class="metric-value" id="fanSpeed">0%</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">Progress:</span>
+                    <span class="metric-value" id="printProgress">0%</span>
+                </div>
+            </div>
+
+            <!-- Slice Projections -->
+            <div class="panel-section" id="sliceProjections" style="display: none;">
+                <div class="panel-title">📈 Slice Projections</div>
+                <div class="metric-item">
+                    <span class="metric-label">Est. Time:</span>
+                    <span class="metric-value" id="estTime">--:--</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">Material:</span>
+                    <span class="metric-value" id="materialUsage">--g</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">Layers:</span>
+                    <span class="metric-value" id="layerCount">--</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">Supports:</span>
+                    <span class="metric-value" id="supportVol">--g</span>
+                </div>
+            </div>
+
+            <!-- Live Print Controls -->
+            <div class="panel-section" id="liveControls" style="display: none;">
+                <div class="panel-title">▶️ Live Controls</div>
+                <div class="metric-item">
+                    <span class="metric-label">Speed:</span>
+                    <div class="setting-control">
+                        <input type="range" min="25" max="200" value="100" id="speedControl">
+                        <span>100%</span>
+                    </div>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">Flow:</span>
+                    <div class="setting-control">
+                        <input type="range" min="50" max="150" value="100" id="flowControl">
+                        <span>100%</span>
+                    </div>
+                </div>
+                <div class="metric-item">
+                    <button class="printer-btn" onclick="pausePrint()">⏸️ Pause</button>
+                    <button class="printer-btn" onclick="stopPrint()">⏹️ Stop</button>
+                </div>
+            </div>
+
+            <!-- Settings Buttons -->
+            <div class="panel-section">
+                <div class="panel-title">⚙️ Settings</div>
+                <button class="printer-btn" onclick="toggleSettingsPanel()" style="width: 100%; margin-bottom: 8px;">Print Settings</button>
+                <button class="printer-btn" onclick="togglePrinterSettings()" style="width: 100%; margin-bottom: 8px;">Printer Settings</button>
+                <button class="printer-btn" onclick="toggleFilamentSettings()" style="width: 100%;">Filament Settings</button>
+            </div>
+        </div>
+
+        <!-- Layer Slider -->
+        <div class="layer-slider-container" id="layerSlider" style="display: none;">
+            <input type="range" class="layer-slider" id="layerRange" min="0" max="100" value="0" orient="vertical">
+            <div style="text-align: center; font-size: 10px; margin-top: 8px;">Layer: <span id="currentLayer">0</span></div>
+        </div>
+
+        <!-- Right Sidebar - Print Settings Tabs -->
+        <div class="right-sidebar" id="rightSidebar" style="display: none;">
+            <div class="tab-container">
+                <!-- Simple/Advanced Toggle -->
+                <div style="padding: 12px;">
+                    <div class="mode-toggle">
+                        <button class="mode-btn active" onclick="setMode('simple', this)">Simple</button>
+                        <button class="mode-btn" onclick="setMode('advanced', this)">Advanced</button>
+                    </div>
+                </div>
+
+                <!-- Tab Headers -->
+                <div class="tab-header">
+                    <button class="tab-button active" onclick="switchTab('quality', this)">Quality</button>
+                    <button class="tab-button" onclick="switchTab('strength', this)">Strength</button>
+                    <button class="tab-button" onclick="switchTab('supports', this)">Supports</button>
+                    <button class="tab-button" onclick="switchTab('adhesion', this)">Adhesion</button>
+                    <button class="tab-button" onclick="switchTab('multimaterial', this)">Multi</button>
+                    <button class="tab-button" onclick="switchTab('extras', this)">Extras</button>
+                    <button class="tab-button" onclick="switchTab('speed', this)">Speed</button>
+                    <button class="tab-button" onclick="switchTab('material', this)">Material</button>
+                    <button class="tab-button" onclick="switchTab('retraction', this)">Retract</button>
+                    <button class="tab-button" onclick="switchTab('machine', this)">Machine</button>
+                    <button class="tab-button" onclick="switchTab('special', this)">Special</button>
+                    <button class="tab-button" onclick="switchTab('support-custom', this)">Support+</button>
+                    <button class="tab-button" onclick="switchTab('sequence', this)">Sequence</button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="tab-content">
+                    <!-- Quality Tab -->
+                    <div class="tab-pane active" id="quality-tab">
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Layer height</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0.06" max="0.56" step="0.01" value="0.2" id="layerHeight">
+                                <span class="range-value">0.20mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">First layer height</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0.05" max="0.4" step="0.01" value="0.2" id="firstLayerHeight">
+                                <span class="range-value">0.20mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Line width</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0.1" max="1.0" step="0.01" value="0.42" id="lineWidth">
+                                <span class="range-value">0.42mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Resolution</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="resolution">
+                                    <option value="0.006">0.006mm</option>
+                                    <option value="0.008">0.008mm</option>
+                                    <option value="0.01">0.01mm</option>
+                                    <option value="0.012" selected>0.012mm</option>
+                                    <option value="0.015">0.015mm</option>
+                                    <option value="0.02">0.02mm</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Seam position</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="seamPosition">
+                                    <option value="aligned" selected>aligned</option>
+                                    <option value="nearest">nearest</option>
+                                    <option value="random">random</option>
+                                    <option value="back">back</option>
+                                    <option value="aligned back">aligned back</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Scarf joint</span>
+                            <div class="setting-control toggle-control active" id="scarfJoint" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row" id="scarfJointSettings">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Scarf joint angle</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="180" step="1" value="155" id="scarfJointAngle">
+                                <span class="range-value">155°</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Elephant foot compensation</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="-0.5" max="0.5" step="0.05" value="0" id="elephantFootComp">
+                                <span class="range-value">0.00mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Elephant foot comp. layers</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="10" step="1" value="1" id="elephantFootLayers">
+                                <span class="range-value">1</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">X-Y hole compensation</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="-0.5" max="0.5" step="0.05" value="0" id="xyHoleComp">
+                                <span class="range-value">0.00mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">X-Y contour compensation</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="-0.5" max="0.5" step="0.05" value="0" id="xyContourComp">
+                                <span class="range-value">0.00mm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Strength Tab -->
+                    <div class="tab-pane" id="strength-tab">
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Wall loops</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="1" max="10" step="1" value="2" id="wallLoops">
+                                <span class="range-value">2</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Top shell layers</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="1" max="10" step="1" value="3" id="topShellLayers">
+                                <span class="range-value">3</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Bottom shell layers</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="1" max="10" step="1" value="3" id="bottomShellLayers">
+                                <span class="range-value">3</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Sparse infill density</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="100" step="1" value="15" id="infillDensity">
+                                <span class="range-value">15%</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Sparse infill pattern</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="infillPattern">
+                                    <option value="crosshatch" selected>crosshatch</option>
+                                    <option value="grid">grid</option>
+                                    <option value="lines">lines</option>
+                                    <option value="rectilinear">rectilinear</option>
+                                    <option value="triangles">triangles</option>
+                                    <option value="honeycomb">honeycomb</option>
+                                    <option value="cubic">cubic</option>
+                                    <option value="gyroid">gyroid</option>
+                                    <option value="3d infill">3d infill</option>
+                                    <option value="concentric">concentric</option>
+                                    <option value="zig-zag">zig-zag</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Internal solid infill pattern</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="internalSolidInfillPattern">
+                                    <option value="monotonic" selected>monotonic</option>
+                                    <option value="monotonic line">monotonic line</option>
+                                    <option value="align">align</option>
+                                    <option value="hilbert curve">hilbert curve</option>
+                                    <option value="archimedean chords">archimedean chords</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Infill/wall overlap</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="50" step="1" value="15" id="infillOverlap">
+                                <span class="range-value">15%</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Wall generator</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="wallGenerator">
+                                    <option value="classic" selected>classic</option>
+                                    <option value="arachne">arachne</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Minimum sparse infill threshold</span>
+                            <div class="setting-control">
+                                <input type="number" min="0" max="100" step="1" value="15" id="minInfillThreshold" style="width: 60px;">
+                                <span style="font-size: 10px;">mm²</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Supports Tab -->
+                    <div class="tab-pane" id="supports-tab">
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Enable support</span>
+                            <div class="setting-control toggle-control" id="enableSupport" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Support type</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="supportType">
+                                    <option value="normal(auto)" selected>normal(auto)</option>
+                                    <option value="tree(organic)">tree(organic)</option>
+                                    <option value="supports everywhere">supports everywhere</option>
+                                    <option value="for support enforcers only">for support enforcers only</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Support style</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="supportStyle">
+                                    <option value="default" selected>default</option>
+                                    <option value="grid">grid</option>
+                                    <option value="lines">lines</option>
+                                    <option value="zig-zag">zig-zag</option>
+                                    <option value="cross">cross</option>
+                                    <option value="concentric">concentric</option>
+                                    <option value="snug">snug</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Support threshold angle</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="90" step="1" value="30" id="supportAngle">
+                                <span class="range-value">30°</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Support on build plate only</span>
+                            <div class="setting-control toggle-control" id="supportBuildPlateOnly" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Raft layers</span>
+                            <div class="setting-control">
+                                <input type="number" min="0" max="10" value="0" id="raftLayers" style="width: 50px;">
+                                <span style="font-size: 10px;">layers</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Support interface layers</span>
+                            <div class="setting-control">
+                                <input type="number" min="0" max="10" value="2" id="supportInterfaceTop" style="width: 45px; margin-right: 8px;">
+                                <span style="font-size: 10px;">Top</span>
+                                <input type="number" min="0" max="10" value="2" id="supportInterfaceBottom" style="width: 45px; margin-left: 8px;">
+                                <span style="font-size: 10px;">Bottom</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Support interface pattern</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="supportInterfacePattern">
+                                    <option value="auto" selected>auto</option>
+                                    <option value="rectilinear">rectilinear</option>
+                                    <option value="concentric">concentric</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Top Z distance</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="0.5" step="0.05" value="0.2" id="supportTopZ">
+                                <span class="range-value">0.20mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Bottom Z distance</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="0.5" step="0.05" value="0.2" id="supportBottomZ">
+                                <span class="range-value">0.20mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Support/object XY distance</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0.1" max="1.0" step="0.05" value="0.35" id="supportXYDistance">
+                                <span class="range-value">0.35mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Support density</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="5" max="50" step="1" value="15" id="supportDensity">
+                                <span class="range-value">15%</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Support line width</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0.2" max="1.0" step="0.05" value="0.42" id="supportLineWidth">
+                                <span class="range-value">0.42mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🌳</span>
+                            <span class="setting-label">Tree support angle</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="10" max="90" step="1" value="45" id="treeSupportAngle">
+                                <span class="range-value">45°</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🌳</span>
+                            <span class="setting-label">Tree support diameter</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="1" max="10" step="0.5" value="2" id="treeSupportDiameter">
+                                <span class="range-value">2.0mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🌳</span>
+                            <span class="setting-label">Tree support wall count</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="5" step="1" value="0" id="treeSupportWallCount">
+                                <span class="range-value">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bed Adhesion Tab -->
+                    <div class="tab-pane" id="adhesion-tab">
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Skirt loops</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="10" step="1" value="0" id="skirtLoops">
+                                <span class="range-value">0</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Skirt distance</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="20" step="1" value="2" id="skirtDistance">
+                                <span class="range-value">2mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Brim type</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="brimType">
+                                    <option value="no-brim">no-brim</option>
+                                    <option value="outer brim only" selected>outer brim only</option>
+                                    <option value="inner brim only">inner brim only</option>
+                                    <option value="outer and inner brim">outer and inner brim</option>
+                                    <option value="auto_brim">auto_brim</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Brim width</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="20" step="1" value="5" id="brimWidth">
+                                <span class="range-value">5mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Brim object gap</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="0.5" step="0.05" value="0.1" id="brimGap">
+                                <span class="range-value">0.10mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Draft shield</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="draftShield">
+                                    <option value="disabled" selected>disabled</option>
+                                    <option value="enabled">enabled</option>
+                                    <option value="limited">limited</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Raft type</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="raftType">
+                                    <option value="default" selected>default</option>
+                                    <option value="grid">grid</option>
+                                    <option value="lines">lines</option>
+                                    <option value="circles">circles</option>
+                                    <option value="pattern">pattern</option>
+                                    <option value="fractal">fractal</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Multimaterial Tab -->
+                    <div class="tab-pane" id="multimaterial-tab">
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Prime tower</span>
+                            <div class="setting-control toggle-control active" id="primeTower" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Prime tower width</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="20" max="100" step="5" value="35" id="primeTowerWidth">
+                                <span class="range-value">35mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Prime tower volume</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="10" max="100" step="5" value="45" id="primeTowerVolume">
+                                <span class="range-value">45mm³</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Wipe tower</span>
+                            <div class="setting-control toggle-control" id="wipeTower" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Flush into supports</span>
+                            <div class="setting-control toggle-control active" id="flushSupports" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Flush into infill</span>
+                            <div class="setting-control toggle-control" id="flushInfill" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Flush into model</span>
+                            <div class="setting-control toggle-control" id="flushModel" onclick="toggleSetting(this)"></div>
+                        </div>
+                    </div>
+
+                    <!-- Extras Tab -->
+                    <div class="tab-pane" id="extras-tab">
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Print sequence</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="printSequence">
+                                    <option value="by layer" selected>by layer</option>
+                                    <option value="by object">by object</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Spiral vase</span>
+                            <div class="setting-control toggle-control" id="spiralVase" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Ironing</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="ironing" onchange="toggleIroningSettings()">
+                                    <option value="no ironing" selected>no ironing</option>
+                                    <option value="all solid layers">all solid layers</option>
+                                    <option value="top solid layers">top solid layers</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="ironingSettings" style="display: none;">
+                            <div class="setting-row">
+                                <span class="setting-icon">📊</span>
+                                <span class="setting-label">Ironing flow</span>
+                                <div class="setting-control range-control">
+                                    <input type="range" min="5" max="30" step="1" value="10" id="ironingFlow">
+                                    <span class="range-value">10%</span>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <span class="setting-icon">📊</span>
+                                <span class="setting-label">Ironing spacing</span>
+                                <div class="setting-control range-control">
+                                    <input type="range" min="0.1" max="0.5" step="0.01" value="0.15" id="ironingSpacing">
+                                    <span class="range-value">0.15mm</span>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <span class="setting-icon">📊</span>
+                                <span class="setting-label">Ironing speed</span>
+                                <div class="setting-control range-control">
+                                    <input type="range" min="10" max="60" step="1" value="30" id="ironingSpeed">
+                                    <span class="range-value">30mm/s</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Detect thin walls</span>
+                            <div class="setting-control toggle-control" id="detectThinWalls" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Single extruder multimaterial</span>
+                            <div class="setting-control toggle-control active" id="singleExtruderMM" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Avoid crossing perimeters</span>
+                            <div class="setting-control toggle-control" id="avoidCrossing" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Wipe before external travel</span>
+                            <div class="setting-control toggle-control" id="wipeBeforeTravel" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row" style="flex-direction: column; align-items: flex-start;">
+                            <span class="setting-label" style="margin-bottom: 8px;">📝 G-code macros</span>
+                            <div style="width: 100%; display: flex; flex-direction: column; gap: 8px;">
+                                <div>
+                                    <span style="font-size: 10px; color: #666;">Pre-print:</span>
+                                    <textarea style="width: 100%; height: 40px; font-size: 10px; padding: 4px; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; background: rgba(255,255,255,0.1); color: #333;" id="prePrintGcode"></textarea>
+                                </div>
+                                <div>
+                                    <span style="font-size: 10px; color: #666;">Mid-print:</span>
+                                    <textarea style="width: 100%; height: 40px; font-size: 10px; padding: 4px; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; background: rgba(255,255,255,0.1); color: #333;" id="midPrintGcode"></textarea>
+                                </div>
+                                <div>
+                                    <span style="font-size: 10px; color: #666;">Post-print:</span>
+                                    <textarea style="width: 100%; height: 40px; font-size: 10px; padding: 4px; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; background: rgba(255,255,255,0.1); color: #333;" id="postPrintGcode"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Speed Settings Tab -->
+                    <div class="tab-pane" id="speed-tab">
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Outer wall speed</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="10" max="150" step="5" value="120" id="outerWallSpeed">
+                                <span class="range-value">120mm/s</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Inner wall speed</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="10" max="200" step="10" value="40" id="innerWallSpeed">
+                                <span class="range-value">40mm/s</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Infill speed</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="20" max="200" step="10" value="50" id="infillSpeed">
+                                <span class="range-value">50mm/s</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Top/bottom skin speed</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="10" max="100" step="5" value="30" id="skinSpeed">
+                                <span class="range-value">30mm/s</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Support material speed</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="10" max="100" step="5" value="40" id="supportSpeed">
+                                <span class="range-value">40mm/s</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">First layer speed</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="5" max="50" step="5" value="20" id="firstLayerSpeed">
+                                <span class="range-value">20mm/s</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Travel speed</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="50" max="500" step="25" value="400" id="travelSpeed">
+                                <span class="range-value">400mm/s</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Small perimeter speed</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="10" max="100" step="5" value="25" id="smallPerimeterSpeed">
+                                <span class="range-value">25mm/s</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Material Settings Tab -->
+                    <div class="tab-pane" id="material-tab">
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Material type</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="materialType">
+                                    <optgroup label="High Temperature">
+                                        <option value="ABS">ABS</option>
+                                        <option value="ASA">ASA</option>
+                                        <option value="PC">PC</option>
+                                        <option value="PA">PA</option>
+                                        <option value="PA-CF">PA-CF</option>
+                                        <option value="PET-CF">PET-CF</option>
+                                    </optgroup>
+                                    <optgroup label="Low Temperature">
+                                        <option value="PLA" selected>PLA</option>
+                                        <option value="TPU">TPU</option>
+                                        <option value="PLA-CF">PLA-CF</option>
+                                        <option value="PVA">PVA</option>
+                                    </optgroup>
+                                    <optgroup label="Compatible">
+                                        <option value="PETG">PETG</option>
+                                        <option value="HIPS">HIPS</option>
+                                        <option value="PP">PP</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🌡️</span>
+                            <span class="setting-label">Nozzle temperature</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="150" max="350" step="5" value="220" id="nozzleTemp">
+                                <span class="range-value">220°C</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🌡️</span>
+                            <span class="setting-label">Bed temperature</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="150" step="5" value="55" id="bedTemp">
+                                <span class="range-value">55°C</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Flow rate</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="80" max="120" step="1" value="98" id="flowRate">
+                                <span class="range-value">98%</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Cooling</span>
+                            <div class="setting-control toggle-control active" id="cooling" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Minimum layer time</span>
+                            <div class="setting-control">
+                                <input type="number" min="0" max="60" step="1" value="4" id="minLayerTime" style="width: 50px;">
+                                <span style="font-size: 10px;">s</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Retraction Settings Tab -->
+                    <div class="tab-pane" id="retraction-tab">
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Retraction length</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="10" step="0.1" value="0.8" id="retractionLength">
+                                <span class="range-value">0.8mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Retraction speed</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="10" max="100" step="5" value="30" id="retractionSpeed">
+                                <span class="range-value">30mm/s</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Deretraction speed</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="10" max="100" step="5" value="30" id="deretractionSpeed">
+                                <span class="range-value">30mm/s</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Retraction minimum travel</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="10" step="0.5" value="1" id="retractionMinTravel">
+                                <span class="range-value">1.0mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Z hop</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="5" step="0.1" value="0.4" id="zHop">
+                                <span class="range-value">0.4mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Wipe distance</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="10" step="0.5" value="0" id="wipeDistance">
+                                <span class="range-value">0.0mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Retract before wipe</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="100" step="1" value="0" id="retractBeforeWipe">
+                                <span class="range-value">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Machine Settings Tab -->
+                    <div class="tab-pane" id="machine-tab">
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Nozzle diameter</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="nozzleDiameter">
+                                    <option value="0.2">0.2mm</option>
+                                    <option value="0.25">0.25mm</option>
+                                    <option value="0.3">0.3mm</option>
+                                    <option value="0.4" selected>0.4mm</option>
+                                    <option value="0.5">0.5mm</option>
+                                    <option value="0.6">0.6mm</option>
+                                    <option value="0.8">0.8mm</option>
+                                    <option value="1.0">1.0mm</option>
+                                    <option value="1.2">1.2mm</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">G-code flavor</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="gcodeFlavor">
+                                    <option value="Marlin" selected>Marlin</option>
+                                    <option value="RepRap">RepRap</option>
+                                    <option value="Teacup">Teacup</option>
+                                    <option value="Makerware">Makerware</option>
+                                    <option value="Sailfish">Sailfish</option>
+                                    <option value="Mach3">Mach3</option>
+                                    <option value="UltiGCode">UltiGCode</option>
+                                    <option value="Smoothie">Smoothie</option>
+                                    <option value="Repetier">Repetier</option>
+                                    <option value="Grbl">Grbl</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Use relative e distances</span>
+                            <div class="setting-control toggle-control" id="relativeEDistances" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Extruder offset</span>
+                            <div class="setting-control">
+                                <span style="font-size: 10px; margin-right: 4px;">X:</span>
+                                <input type="number" min="-100" max="100" step="0.1" value="0" id="extruderOffsetX" style="width: 50px;">
+                                <span style="font-size: 10px; margin: 0 4px;">Y:</span>
+                                <input type="number" min="-100" max="100" step="0.1" value="0" id="extruderOffsetY" style="width: 50px;">
+                                <span style="font-size: 10px; margin-left: 4px;">mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row" style="flex-direction: column; align-items: flex-start;">
+                            <span class="setting-label" style="margin-bottom: 8px;">📊 Machine limits</span>
+                            <div style="width: 100%; display: flex; flex-direction: column; gap: 6px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-size: 10px;">Max velocity X/Y:</span>
+                                    <input type="number" min="0" max="1000" value="500" id="maxVelocityXY" style="width: 60px; font-size: 10px;">
+                                    <span style="font-size: 10px;">mm/s</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-size: 10px;">Max acceleration X/Y:</span>
+                                    <input type="number" min="0" max="50000" value="20000" id="maxAccelerationXY" style="width: 60px; font-size: 10px;">
+                                    <span style="font-size: 10px;">mm/s²</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-size: 10px;">Max jerk X/Y:</span>
+                                    <input type="number" min="0" max="50" value="9" id="maxJerkXY" style="width: 60px; font-size: 10px;">
+                                    <span style="font-size: 10px;">mm/s³</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-size: 10px;">Max velocity Z:</span>
+                                    <input type="number" min="0" max="100" value="20" id="maxVelocityZ" style="width: 60px; font-size: 10px;">
+                                    <span style="font-size: 10px;">mm/s</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-size: 10px;">Max acceleration Z:</span>
+                                    <input type="number" min="0" max="5000" value="500" id="maxAccelerationZ" style="width: 60px; font-size: 10px;">
+                                    <span style="font-size: 10px;">mm/s²</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-size: 10px;">Max jerk Z:</span>
+                                    <input type="number" min="0" max="10" value="3" id="maxJerkZ" style="width: 60px; font-size: 10px;">
+                                    <span style="font-size: 10px;">mm/s³</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Special Modes Tab -->
+                    <div class="tab-pane" id="special-tab">
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Bridge flow</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="50" max="150" step="5" value="95" id="bridgeFlow">
+                                <span class="range-value">95%</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Bridge speed</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="10" max="100" step="5" value="25" id="bridgeSpeed">
+                                <span class="range-value">25mm/s</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Overhang threshold</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="100" step="5" value="50" id="overhangThreshold">
+                                <span class="range-value">50%</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Gap fill</span>
+                            <div class="setting-control toggle-control active" id="gapFill" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Adaptive layer height</span>
+                            <div class="setting-control toggle-control" id="adaptiveLayerHeight" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Variable layer height</span>
+                            <div class="setting-control toggle-control" id="variableLayerHeight" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Quality/Speed balance</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="100" step="1" value="50" id="qualitySpeedBalance">
+                                <span class="range-value">50%</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Smooth radius</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="10" step="0.5" value="2" id="smoothRadius">
+                                <span class="range-value">2.0mm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Support Customization Tab -->
+                    <div class="tab-pane" id="support-custom-tab">
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Support overhang threshold</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="90" step="1" value="30" id="supportOverhangThreshold">
+                                <span class="range-value">30°</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Support density</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="5" max="50" step="1" value="15" id="supportCustomDensity">
+                                <span class="range-value">15%</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Support spacing</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0.5" max="5" step="0.5" value="2.5" id="supportSpacing">
+                                <span class="range-value">2.5mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Support expansion</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="0" max="5" step="0.5" value="0" id="supportExpansion">
+                                <span class="range-value">0.0mm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Print Sequence Tab -->
+                    <div class="tab-pane" id="sequence-tab">
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Order by region</span>
+                            <div class="setting-control toggle-control" id="orderByRegion" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">Sequential printing</span>
+                            <div class="setting-control toggle-control" id="sequentialPrinting" onclick="toggleSetting(this)"></div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">Extruder clearance</span>
+                            <div class="setting-control range-control">
+                                <input type="range" min="5" max="50" step="5" value="20" id="extruderClearance">
+                                <span class="range-value">20mm</span>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">Wall infill order</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="wallInfillOrder">
+                                    <option value="inner wall/outer wall/infill" selected>inner wall/outer wall/infill</option>
+                                    <option value="outer wall/inner wall/infill">outer wall/inner wall/infill</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Camera View -->
+        <div class="camera-view" id="cameraView">
+            <div class="camera-header">
+                <span>📹 Live Camera</span>
+                <button class="camera-close" onclick="toggleCamera()">✕</button>
+            </div>
+            <div class="camera-feed">
+                Camera feed will appear here
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let scene, camera, renderer, controls;
+        let currentMode = 'simple';
+        let currentTab = 'quality';
+        let printerConnected = false;
+        let settingsVisible = true;
+
+        // UI Control Functions
+        function toggleSetting(element) {
+            element.classList.toggle('active');
+            const isActive = element.classList.contains('active');
+            console.log('Setting toggled:', element.id, isActive);
+
+            // Handle dependent settings
+            if (element.id === 'scarfJoint') {
+                const scarfSettings = document.getElementById('scarfJointSettings');
+                if (scarfSettings) {
+                    scarfSettings.style.display = isActive ? 'flex' : 'none';
+                }
+            }
+        }
+
+        function toggleIroningSettings() {
+            const ironingSelect = document.getElementById('ironing');
+            const ironingSettings = document.getElementById('ironingSettings');
+            const isEnabled = ironingSelect.value !== 'no ironing';
+
+            if (ironingSettings) {
+                ironingSettings.style.display = isEnabled ? 'block' : 'none';
+            }
+        }
+
+        function updateRangeValue(input) {
+            const valueSpan = input.nextElementSibling;
+            let value = parseFloat(input.value);
+            let unit = '';
+
+            // Determine unit based on input id or step value
+            if (input.id.includes('temp') || input.id.includes('Temp')) {
+                unit = '°C';
+            } else if (input.id.includes('speed') || input.id.includes('Speed')) {
+                unit = 'mm/s';
+            } else if (input.id.includes('Density') || input.id.includes('Overlap') || input.id.includes('flow') || input.id.includes('Flow')) {
+                unit = '%';
+            } else if (input.id.includes('angle') || input.id.includes('Angle')) {
+                unit = '°';
+            } else if (input.id.includes('volume') || input.id.includes('Volume')) {
+                unit = 'mm³';
+            } else if (input.id.includes('Layers') || input.id.includes('layers') || input.id.includes('Loops') || input.id.includes('wallCount')) {
+                unit = '';
+            } else if (input.id.includes('threshold') || input.id.includes('Threshold')) {
+                if (input.id.includes('infill')) {
+                    unit = 'mm²';
+                } else {
+                    unit = '%';
+                }
+            } else {
+                unit = 'mm';
+            }
+
+            // Format value based on precision
+            if (input.step && parseFloat(input.step) < 0.1) {
+                value = value.toFixed(2);
+            } else if (input.step && parseFloat(input.step) < 1) {
+                value = value.toFixed(1);
+            } else {
+                value = Math.round(value);
+            }
+
+            valueSpan.textContent = value + unit;
+        }
+
+        // Initialize all range inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            const rangeInputs = document.querySelectorAll('input[type="range"]');
+            rangeInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    updateRangeValue(this);
+                });
+                // Initialize display
+                updateRangeValue(input);
+            });
+
+            // Initialize scarf joint settings visibility
+            const scarfJoint = document.getElementById('scarfJoint');
+            if (scarfJoint) {
+                const isActive = scarfJoint.classList.contains('active');
+                const scarfSettings = document.getElementById('scarfJointSettings');
+                if (scarfSettings) {
+                    scarfSettings.style.display = isActive ? 'flex' : 'none';
+                }
+            }
+        });
+
+        function switchTab(tabName, targetElement) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.remove('active');
+            });
+
+            // Remove active from all buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+
+            // Activate the clicked button
+            if (targetElement) {
+                targetElement.classList.add('active');
+            }
+
+            currentTab = tabName;
+            console.log('Switched to tab:', tabName);
+        }
+
+        function setMode(mode, targetElement) {
+            currentMode = mode;
+
+            // Update button states
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Activate the clicked button
+            if (targetElement) {
+                targetElement.classList.add('active');
+            }
+
+            // Show/hide advanced settings based on mode
+            console.log('Mode changed to:', mode);
+        }
+
+        function toggleSettingsPanel() {
+            const sidebar = document.getElementById('rightSidebar');
+            sidebar.style.display = sidebar.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function togglePrinterSettings() {
+            console.log('Toggle printer settings panel');
+        }
+
+        function toggleFilamentSettings() {
+            console.log('Toggle filament settings panel');
+        }
+
+        function toggleCamera() {
+            const camera = document.getElementById('cameraView');
+            camera.classList.toggle('active');
+        }
+
+        function connectPrinter() {
+            const selector = document.getElementById('printerSelector');
+            const connected = document.getElementById('printerConnected');
+            const selectorDiv = selector.parentElement;
+
+            if (selector.value && selector.value !== 'add-new') {
+                printerConnected = true;
+                selectorDiv.style.display = 'none';
+                connected.style.display = 'flex';
+
+                // Update printer status
+                document.getElementById('printerStatus').textContent = 'Connected';
+                document.getElementById('printerStatus').className = 'metric-value status-active';
+
+                console.log('Connected to printer:', selector.value);
+            }
+        }
+
+        function disconnectPrinter() {
+            const selector = document.getElementById('printerSelector');
+            const connected = document.getElementById('printerConnected');
+            const selectorDiv = selector.parentElement;
+
+            printerConnected = false;
+            selectorDiv.style.display = 'block';
+            connected.style.display = 'none';
+            selector.value = '';
+
+            // Update printer status
+            document.getElementById('printerStatus').textContent = 'Idle';
+            document.getElementById('printerStatus').className = 'metric-value status-idle';
+
+            console.log('Disconnected from printer');
+        }
+
+        function pausePrint() {
+            console.log('Print paused');
+            document.getElementById('printerStatus').textContent = 'Paused';
+        }
+
+        function stopPrint() {
+            console.log('Print stopped');
+            document.getElementById('printerStatus').textContent = 'Idle';
+            document.getElementById('printProgress').textContent = '0%';
+        }
+
+        // Range input handlers
+        function setupRangeInputs() {
+            const rangeInputs = document.querySelectorAll('input[type="range"]');
+
+            rangeInputs.forEach(input => {
+                const updateValue = () => {
+                    const valueSpan = input.parentElement.querySelector('.range-value');
+                    if (valueSpan) {
+                        let value = input.value;
+                        let unit = '';
+
+                        // Determine unit based on input characteristics
+                        if (input.id.includes('Height') || input.id.includes('Width') || input.id.includes('Distance') || input.id.includes('Gap')) {
+                            unit = 'mm';
+                        } else if (input.id.includes('Angle')) {
+                            unit = '°';
+                        } else if (input.id.includes('Density') || input.id.includes('Overlap') || input.id.includes('Speed') || input.id.includes('Flow')) {
+                            unit = '%';
+                        } else if (input.id.includes('Volume')) {
+                            unit = 'mm³';
+                        }
+
+                        // Format decimal places
+                        if (unit === 'mm' && input.step < 0.1) {
+                            value = parseFloat(value).toFixed(2);
+                        } else if (unit === 'mm' && input.step < 1) {
+                            value = parseFloat(value).toFixed(1);
+                        }
+
+                        valueSpan.textContent = value + unit;
+                    }
+                };
+
+                input.addEventListener('input', updateValue);
+                updateValue(); // Initialize value
+            });
+        }
+
+        // Printer selector handler
+        function setupPrinterSelector() {
+            const selector = document.getElementById('printerSelector');
+            selector.addEventListener('change', connectPrinter);
+        }
+
+        // Layer slider handler
+        function setupLayerSlider() {
+            const layerRange = document.getElementById('layerRange');
+            const currentLayerSpan = document.getElementById('currentLayer');
+
+            layerRange.addEventListener('input', () => {
+                currentLayerSpan.textContent = layerRange.value;
+                console.log('Layer changed to:', layerRange.value);
+            });
+        }
+
+        // Initialize all UI controls
+        function initializeUI() {
+            setupRangeInputs();
+            setupPrinterSelector();
+            setupLayerSlider();
+
+            // Simulate some live data updates
+            setInterval(() => {
+                if (printerConnected) {
+                    // Update temps with small variations
+                    const nozzleTemp = document.getElementById('nozzleTemp');
+                    const bedTemp = document.getElementById('bedTemp');
+                    const currentNozzle = parseInt(nozzleTemp.textContent);
+                    const currentBed = parseInt(bedTemp.textContent);
+
+                    nozzleTemp.textContent = (currentNozzle + (Math.random() - 0.5) * 2).toFixed(0) + '°C';
+                    bedTemp.textContent = (currentBed + (Math.random() - 0.5) * 1).toFixed(0) + '°C';
+                }
+            }, 2000);
+        }
+
+        // 3D Scene Variables
+        let currentModel = null;
+        let plateMesh = null;
+        let gridHelper = null;
+        let iconGroup = null;
+
+        // 3D Navigation State
+        let isDragging = false;
+        let isRotating = false;
+        let isPanning = false;
+        let selectedModel = null;
+        let isCtrlPressed = false;
+        let mouse = new THREE.Vector2();
+        let raycaster = new THREE.Raycaster();
+
+        // Settings data structure
+        const settings = {
+            "layer_height": {
+                type: "range",
+                min: 0.06,
+                max: 0.56,
+                step: 0.01,
+                default: 0.2,
+                unit: "mm",
+                precision_options: [0.06, 0.08, 0.10, 0.12, 0.14, 0.16, 0.18, 0.20, 0.24, 0.28, 0.30, 0.32, 0.36, 0.40, 0.42, 0.48, 0.56]
+            },
+            "first_layer_height": {
+                type: "range",
+                min: 0.05,
+                max: 0.4,
+                step: 0.01,
+                default: 0.2,
+                unit: "mm"
+            },
+            "line_width": {
+                type: "range",
+                min: 0.1,
+                max: 1.0,
+                step: 0.01,
+                default: 0.42,
+                unit: "mm"
+            },
+            "resolution": {
+                type: "dropdown",
+                options: ["0.006", "0.008", "0.01", "0.012", "0.015", "0.02"],
+                default: "0.012",
+                unit: "mm"
+            },
+            "seam_position": {
+                type: "dropdown",
+                options: ["aligned", "nearest", "random", "back", "aligned back"],
+                default: "aligned"
+            },
+            "scarf_joint": {
+                type: "toggle",
+                default: "enabled",
+                angle_setting: {
+                    type: "range",
+                    min: 0,
+                    max: 180,
+                    default: 155,
+                    unit: "°"
+                }
+            },
+            "elephant_foot_compensation": {
+                type: "range",
+                min: 0,
+                max: 0.3,
+                step: 0.01,
+                default: 0,
+                unit: "mm"
+            },
+            "wall_loops": {
+                type: "range",
+                min: 1,
+                max: 10,
+                step: 1,
+                default: 2,
+                unit: ""
+            },
+            "top_shell_layers": {
+                type: "range",
+                min: 1,
+                max: 10,
+                step: 1,
+                default: 3,
+                unit: ""
+            },
+            "bottom_shell_layers": {
+                type: "range",
+                min: 1,
+                max: 10,
+                step: 1,
+                default: 3,
+                unit: ""
+            },
+            "sparse_infill_density": {
+                type: "range",
+                min: 0,
+                max: 100,
+                step: 1,
+                default: 15,
+                unit: "%"
+            },
+            "sparse_infill_pattern": {
+                type: "dropdown",
+                options: ["grid", "lines", "rectilinear", "triangles", "honeycomb", "cubic", "gyroid", "3d infill", "concentric", "cross hatch", "zig-zag"],
+                default: "crosshatch"
+            },
+            "internal_solid_infill_pattern": {
+                type: "dropdown",
+                options: ["rectilinear", "monotonic", "monotonic line", "align", "hilbert curve", "archimedean chords"],
+                default: "monotonic"
+            },
+            "infill_wall_overlap": {
+                type: "range",
+                min: 0,
+                max: 50,
+                step: 1,
+                default: 15,
+                unit: "%"
+            },
+            "enable_support": {
+                type: "toggle",
+                default: "disabled"
+            },
+            "support_type": {
+                type: "dropdown",
+                options: ["normal(auto)", "tree(organic)", "supports everywhere", "for support enforcers only"],
+                default: "normal(auto)"
+            },
+            "support_style": {
+                type: "dropdown",
+                options: ["grid", "lines", "zig-zag", "cross", "concentric", "default"],
+                default: "default"
+            },
+            "support_threshold_angle": {
+                type: "range",
+                min: 0,
+                max: 90,
+                step: 1,
+                default: 30,
+                unit: "°"
+            },
+            "support_on_build_plate_only": {
+                type: "toggle",
+                default: "disabled"
+            }
+        };
+
+        // UI Component Generator
+        function createUIComponent(settingKey, settingData) {
+            const setting = settingData;
+            let componentHTML = '';
+
+            switch (setting.type) {
+                case "range":
+                    componentHTML = `
+                        <div class="setting-row">
+                            <span class="setting-icon">📊</span>
+                            <span class="setting-label">${settingKey.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
+                            <div class="setting-control range-control">
+                                <input type="range"
+                                       min="${setting.min}"
+                                       max="${setting.max}"
+                                       step="${setting.step}"
+                                       value="${setting.default}"
+                                       id="${settingKey}"
+                                       oninput="updateRangeValue('${settingKey}', this.value)">
+                                <span class="range-value" id="${settingKey}-value">${setting.default}${setting.unit}</span>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case "dropdown":
+                    const options = setting.options.map(option =>
+                        `<option value="${option}" ${option === setting.default ? 'selected' : ''}>${option}${setting.unit ? ' ' + setting.unit : ''}</option>`
+                    ).join('');
+                    componentHTML = `
+                        <div class="setting-row">
+                            <span class="setting-icon">🎯</span>
+                            <span class="setting-label">${settingKey.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
+                            <div class="setting-control dropdown-control">
+                                <select id="${settingKey}" onchange="updateDropdownValue('${settingKey}', this.value)">
+                                    ${options}
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case "toggle":
+                    componentHTML = `
+                        <div class="setting-row">
+                            <span class="setting-icon">🔄</span>
+                            <span class="setting-label">${settingKey.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
+                            <div class="setting-control toggle-control ${setting.default === 'enabled' ? 'active' : ''}"
+                                 id="${settingKey}"
+                                 onclick="toggleSetting(this)">
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+
+            return componentHTML;
+        }
+
+        // Update functions for UI components
+        function updateRangeValue(settingKey, value) {
+            const setting = settings[settingKey];
+            const displayValue = setting.unit ? value + setting.unit : value;
+            document.getElementById(settingKey + '-value').textContent = displayValue;
+        }
+
+        function updateDropdownValue(settingKey, value) {
+            console.log(`${settingKey} changed to: ${value}`);
+        }
+
+        function toggleSetting(element) {
+            element.classList.toggle('active');
+            const isActive = element.classList.contains('active');
+            console.log(`${element.id} toggled to: ${isActive ? 'enabled' : 'disabled'}`);
+        }
+
+        // Dynamic tab population function
+        function populateSettingsTabs() {
+            // Define which settings go in which tab
+            const tabSettings = {
+                'quality': ['layer_height', 'first_layer_height', 'line_width', 'resolution', 'seam_position', 'scarf_joint', 'elephant_foot_compensation'],
+                'strength': ['wall_loops', 'top_shell_layers', 'bottom_shell_layers', 'sparse_infill_density', 'sparse_infill_pattern', 'internal_solid_infill_pattern', 'infill_wall_overlap'],
+                'supports': ['enable_support', 'support_type', 'support_style', 'support_threshold_angle', 'support_on_build_plate_only'],
+                'adhesion': [], // Will be populated similarly
+                'multimaterial': [], // Will be populated similarly
+                'extras': [], // Will be populated similarly
+                'speed': [], // Will be populated similarly
+                'material': [], // Will be populated similarly
+                'retraction': [], // Will be populated similarly
+                'machine': [], // Will be populated similarly
+                'special': [], // Will be populated similarly
+                'support-custom': [], // Will be populated similarly
+                'sequence': [] // Will be populated similarly
+            };
+
+            // Populate each tab with its settings
+            Object.keys(tabSettings).forEach(tabName => {
+                const tabElement = document.getElementById(tabName + '-tab');
+                if (tabElement) {
+                    let tabContent = '';
+                    tabSettings[tabName].forEach(settingKey => {
+                        if (settings[settingKey]) {
+                            tabContent += createUIComponent(settingKey, settings[settingKey]);
+                        }
+                    });
+                    tabElement.innerHTML = tabContent;
+                }
+            });
+        }
+
+        // Initialize TurboSnail
+        function init() {
+            console.log('TurboSnail: Starting initialization...');
+            setupCanvas();
+            console.log('TurboSnail: Canvas setup complete');
+            setupEventListeners();
+            console.log('TurboSnail: Event listeners setup complete');
+            initializeUI();
+            console.log('TurboSnail: UI controls initialized');
+            populateSettingsTabs();
+            console.log('TurboSnail: Settings tabs populated with dynamic components');
+            console.log('TurboSnail: Initialization complete - 3D perimeter icons visible around print bed');
+        }
+
+        // Setup Three.js
+        function setupCanvas() {
+            const canvas = document.getElementById('canvas');
+            const viewport = document.querySelector('.viewport');
+
+            // Scene setup
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf8f9fa);
+
+            // Camera setup
+            camera = new THREE.PerspectiveCamera(
+                75,
+                viewport.clientWidth / viewport.clientHeight,
+                0.1,
+                1000
+            );
+            // Default camera view: looking down at printbed from above
+            camera.position.set(0, 50, 400); // x=0, z=400, y=50
+            camera.lookAt(0, 0, 0);
+
+            // Renderer setup
+            renderer = new THREE.WebGLRenderer({
+                canvas: canvas,
+                antialias: true,
+                alpha: false
+            });
+            renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+            renderer.setClearColor(0xf8f9fa);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.4);
+            directionalLight.position.set(100, 100, 100);
+            scene.add(directionalLight);
+
+            // Create print bed and 3D perimeter icons
+            createPrintBed();
+
+            // Start animation loop
+            animate();
+        }
+
+        function createPrintBed() {
+            // Grid (on XY plane)
+            gridHelper = new THREE.GridHelper(300, 30);
+            gridHelper.rotation.x = Math.PI / 2; // Rotate to XY plane
+            gridHelper.rotation.y = Math.PI; // 180 degrees around Y axis
+            gridHelper.material.opacity = 0.3;
+            gridHelper.material.transparent = true;
+            scene.add(gridHelper);
+
+            // Build plate (now on XY plane - no rotation needed)
+            const plateGeometry = new THREE.PlaneGeometry(300, 300);
+            const plateMaterial = new THREE.MeshBasicMaterial({
+                color: 0xfafafa,
+                transparent: true,
+                opacity: 0.2,
+                side: THREE.DoubleSide
+            });
+            plateMesh = new THREE.Mesh(plateGeometry, plateMaterial);
+            plateMesh.rotation.y = Math.PI; // 180 degrees around Y axis
+            plateMesh.name = 'printBed';
+            scene.add(plateMesh);
+
+            // Border
+            const borderGeometry = new THREE.EdgesGeometry(plateGeometry);
+            const borderMaterial = new THREE.LineBasicMaterial({
+                color: 0x2563eb,
+                linewidth: 2
+            });
+            const borderEdges = new THREE.LineSegments(borderGeometry, borderMaterial);
+            borderEdges.rotation.y = Math.PI; // 180 degrees around Y axis
+            borderEdges.position.z = 0.1;
+            scene.add(borderEdges);
+
+            // Create 3D perimeter icons
+            create3DPerimeterIcons();
+
+            // Create X/Y/Z axis indicators
+            createAxisIndicators();
+        }
+
+        function create3DPerimeterIcons() {
+            // Remove existing icons
+            if (iconGroup) {
+                scene.remove(iconGroup);
+                // Clean up HTML labels
+                document.querySelectorAll('.icon-label').forEach(label => label.remove());
+            }
+
+            iconGroup = new THREE.Group();
+            iconGroup.name = 'perimeterIcons';
+
+            // Icon positions on the print bed (300x300mm bed) - now on XY plane
+            const iconPositions = [
+                { id: 'plate-title', x: -120, y: -170, text: 'Plate 1' },
+                { id: 'add-plate', x: -80, y: -170, text: '➕' },
+                { id: 'lock-plate', x: 80, y: -170, text: '🔒' },
+                { id: 'add-model', x: 120, y: -170, text: '➕' },
+                { id: 'slice-btn', x: 160, y: -170, text: '▶️' },
+                { id: 'auto-position', x: 200, y: -170, text: '🪄' },
+                { id: 'lay-face', x: 170, y: -80, text: '🔽' },
+                { id: 'auto-arrange', x: 170, y: -40, text: '🧩' },
+                { id: 'move-tool', x: 170, y: 0, text: '⬜' },
+                { id: 'rotate-tool', x: 170, y: 40, text: '⭕' },
+                { id: 'scale-tool', x: 170, y: 80, text: '📏' },
+                { id: 'cut-tool', x: 170, y: 120, text: '✂️' },
+                { id: 'layer-height', x: -170, y: -80, text: '📊' },
+                { id: 'split-objects', x: -170, y: -40, text: '🔀' },
+                { id: 'split-parts', x: -170, y: 0, text: '✂️' },
+                { id: 'assemble', x: -170, y: 40, text: '🔗' },
+                { id: 'dovetail', x: -170, y: 80, text: '🔩' },
+                { id: 'coord-system', x: -120, y: 120, text: 'XYZ' }
+            ];
+
+            // Create each icon as 2D outline
+            iconPositions.forEach(config => {
+                // Create icon as a simple ring outline
+                const iconGeometry = new THREE.RingGeometry(5, 8, 8);
+                const iconMaterial = new THREE.MeshBasicMaterial({
+                    color: 0x000000,
+                    transparent: true,
+                    opacity: 0.8,
+                    side: THREE.DoubleSide
+                });
+                const iconMesh = new THREE.Mesh(iconGeometry, iconMaterial);
+                iconMesh.position.set(config.x, config.y, 1); // On XY bed plane
+                iconMesh.rotation.y = Math.PI; // 180 degrees around Y axis
+                iconMesh.userData = {
+                    id: config.id,
+                    type: 'perimeter-icon'
+                };
+
+                // Create HTML label
+                const label = document.createElement('div');
+                label.className = 'icon-label';
+                label.textContent = config.text;
+                label.setAttribute('data-icon-id', config.id);
+                document.body.appendChild(label);
+
+                // Store reference
+                iconMesh.userData.label = label;
+
+                iconGroup.add(iconMesh);
+            });
+
+            scene.add(iconGroup);
+            console.log('2D outline perimeter icons created on print bed plane');
+            updateIconLabels();
+        }
+
+        function updateIconLabels() {
+            if (!iconGroup) return;
+
+            iconGroup.children.forEach(child => {
+                if (child.userData.type === 'perimeter-icon' && child.userData.label) {
+                    const vector = child.position.clone();
+                    vector.y += 10; // Offset above icon
+                    vector.project(camera);
+
+                    const x = (vector.x * 0.5 + 0.5) * window.innerWidth;
+                    const y = (vector.y * -0.5 + 0.5) * window.innerHeight;
+
+                    const label = child.userData.label;
+                    label.style.left = x + 'px';
+                    label.style.top = y + 'px';
+                }
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            updateIconLabels();
+            renderer.render(scene, camera);
+        }
+
+        function createAxisIndicators() {
+            // Create 3D axis indicators attached to printbed
+            const axisGroup = new THREE.Group();
+            axisGroup.name = 'axisIndicators';
+
+            // Axis length
+            const axisLength = 40;
+
+            // Create X axis (red) - pointing right (affected by 180° Y rotation)
+            const xGeometry = new THREE.CylinderGeometry(1, 1, axisLength, 8);
+            const xMaterial = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+            const xAxis = new THREE.Mesh(xGeometry, xMaterial);
+            xAxis.rotation.z = -Math.PI / 2;
+            xAxis.position.x = axisLength / 2;
+            axisGroup.add(xAxis);
+
+            // Create Z axis (green) - pointing up
+            const zGeometry = new THREE.CylinderGeometry(1, 1, axisLength, 8);
+            const zMaterial = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+            const zAxis = new THREE.Mesh(zGeometry, zMaterial);
+            zAxis.position.y = axisLength / 2;
+            axisGroup.add(zAxis);
+
+            // Create Y axis (blue) - pointing into screen
+            const yGeometry = new THREE.CylinderGeometry(1, 1, axisLength, 8);
+            const yMaterial = new THREE.MeshBasicMaterial({ color: 0x0000ff });
+            const yAxis = new THREE.Mesh(yGeometry, yMaterial);
+            yAxis.rotation.x = Math.PI / 2;
+            yAxis.position.z = axisLength / 2;
+            axisGroup.add(yAxis);
+
+            // Apply 180° rotation around Y axis to match printbed
+            axisGroup.rotation.y = Math.PI;
+
+            // Create axis labels
+            createAxisLabels(axisGroup, axisLength);
+
+            scene.add(axisGroup);
+            console.log('X/Z/Y axis indicators attached to printbed with 180° rotation');
+        }
+
+        function createAxisLabels(axisGroup, axisLength) {
+            // Create 3D axis labels using text sprites
+            const loader = new THREE.FontLoader();
+
+            // Create simple text geometry for each axis
+            const axes = [
+                { name: 'X', pos: new THREE.Vector3(axisLength + 5, 0, 0), color: 0xff0000 },
+                { name: 'Z', pos: new THREE.Vector3(0, axisLength + 5, 0), color: 0x00ff00 },
+                { name: 'Y', pos: new THREE.Vector3(0, 0, axisLength + 5), color: 0x0000ff }
+            ];
+
+            axes.forEach(axis => {
+                // Create simple text sprite
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.width = 64;
+                canvas.height = 64;
+
+                context.font = 'Bold 48px Arial';
+                context.fillStyle = `#${axis.color.toString(16).padStart(6, '0')}`;
+                context.textAlign = 'center';
+                context.textBaseline = 'middle';
+                context.fillText(axis.name, 32, 32);
+
+                const texture = new THREE.CanvasTexture(canvas);
+                const spriteMaterial = new THREE.SpriteMaterial({ map: texture });
+                const sprite = new THREE.Sprite(spriteMaterial);
+                sprite.position.copy(axis.pos);
+                sprite.scale.set(8, 8, 1);
+
+                axisGroup.add(sprite);
+            });
+        }
+
+        function updateAxisIndicators() {
+            // Axis indicators rotate with the printbed, no separate update needed
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Window resize
+            window.addEventListener('resize', onWindowResize);
+
+            // Mouse controls
+            const viewport = document.querySelector('.viewport');
+            let dragStart = new THREE.Vector2();
+
+            viewport.addEventListener('mousemove', (e) => {
+                const rect = viewport.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                if (isDragging && selectedModel) {
+                    const deltaX = e.clientX - dragStart.x;
+                    const deltaY = e.clientY - dragStart.y;
+                    selectedModel.position.x += deltaX * 0.5;
+                    selectedModel.position.y += deltaY * 0.5;
+                    dragStart.set(e.clientX, e.clientY);
+                } else if (isRotating) {
+                    const deltaX = e.clientX - dragStart.x;
+                    const deltaY = e.clientY - dragStart.y;
+
+                    // Y-axis rotation (horizontal rotation around printbed) - reversed
+                    const yRotationAngle = -deltaX * 0.01;
+
+                    // X-axis rotation (vertical rotation around printbed) - reversed
+                    const xRotationAngle = -deltaY * 0.01;
+
+                    // Apply Y-axis rotation
+                    const yRotationMatrix = new THREE.Matrix4();
+                    yRotationMatrix.makeRotationY(yRotationAngle);
+
+                    // Apply X-axis rotation
+                    const xRotationMatrix = new THREE.Matrix4();
+                    xRotationMatrix.makeRotationX(xRotationAngle);
+
+                    // Combine rotations and apply to camera position
+                    const currentPosition = camera.position.clone();
+                    const afterYRotation = currentPosition.applyMatrix4(yRotationMatrix);
+                    const newPosition = afterYRotation.applyMatrix4(xRotationMatrix);
+
+                    camera.position.copy(newPosition);
+                    camera.lookAt(0, 0, 0);
+                    dragStart.set(e.clientX, e.clientY);
+                }
+            });
+
+            viewport.addEventListener('mousedown', (e) => {
+                if (e.button === 0) {
+                    e.preventDefault();
+                    const rect = viewport.getBoundingClientRect();
+                    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                    raycaster.setFromCamera(mouse, camera);
+                    const intersects = raycaster.intersectObjects(scene.children, true);
+
+                    if (intersects.length > 0) {
+                        const clickedObject = intersects[0].object;
+
+                        if (clickedObject.userData.type === 'perimeter-icon') {
+                            console.log('Icon clicked:', clickedObject.userData.id);
+                            return;
+                        }
+
+                        if (clickedObject.parent === plateMesh || clickedObject === plateMesh) {
+                            isRotating = true;
+                        } else {
+                            selectedModel = clickedObject;
+                            isDragging = true;
+                        }
+                    } else {
+                        isRotating = true;
+                    }
+
+                    dragStart.set(e.clientX, e.clientY);
+                }
+            });
+
+            viewport.addEventListener('mouseup', (e) => {
+                if (e.button === 0) {
+                    isDragging = false;
+                    isRotating = false;
+                    selectedModel = null;
+                }
+            });
+
+            // Zoom
+            viewport.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const zoomSpeed = 0.2; // Doubled from 0.1
+                const direction = new THREE.Vector3();
+                camera.getWorldDirection(direction);
+
+                if (e.deltaY > 0) {
+                    camera.position.addScaledVector(direction, -zoomSpeed * 10);
+                } else {
+                    camera.position.addScaledVector(direction, zoomSpeed * 10);
+                }
+            });
+
+            // File drag and drop
+            viewport.addEventListener('dragover', (e) => e.preventDefault());
+
+            viewport.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const file = e.dataTransfer.files[0];
+                if (file && file.name.endsWith('.stl')) {
+                    loadFile(file);
+                }
+            });
+        }
+
+        function onWindowResize() {
+            const viewport = document.querySelector('.viewport');
+            camera.aspect = viewport.clientWidth / viewport.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+        }
+
+        function loadFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    // Simple cube for testing
+                    if (currentModel) {
+                        scene.remove(currentModel);
+                    }
+
+                    const geometry = new THREE.BoxGeometry(50, 50, 50);
+                    const material = new THREE.MeshLambertMaterial({ color: 0x2563eb });
+                    currentModel = new THREE.Mesh(geometry, material);
+                    currentModel.position.set(0, 25, 0);
+                    scene.add(currentModel);
+
+                    console.log('Test model loaded');
+                } catch (error) {
+                    console.error('Error loading model:', error);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Start the application
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

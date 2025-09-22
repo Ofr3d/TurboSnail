@@ -1,0 +1,195 @@
+# TurboSnail Test Suite CMake Configuration
+# This file configures the build for the comprehensive testing framework
+
+cmake_minimum_required(VERSION 3.27)
+project(TurboSnailTests VERSION 1.0.0 LANGUAGES CXX)
+
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Platform detection and compiler setup
+if(MSVC)
+    add_compile_options(/W4 /WX)
+    add_definitions(-DUNICODE -D_UNICODE)
+else()
+    add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+# Find required packages
+find_package(Threads REQUIRED)
+
+# Include directories
+include_directories(.)
+include_directories(tests)
+
+# Source files for testing framework
+set(TEST_SOURCES
+    tests/testing_framework.cpp
+    tests/gpu_tests.cpp
+    tests/threading_tests.cpp
+    tests/performance_benchmarks.cpp
+)
+
+# Test runner executable
+add_executable(test_runner
+    test_runner.cpp
+    ${TEST_SOURCES}
+)
+
+# Link libraries
+target_link_libraries(test_runner
+    PRIVATE
+    Threads::Threads
+)
+
+# Platform-specific linking
+if(WIN32)
+    target_link_libraries(test_runner
+        PRIVATE
+        d3d11
+        dxgi
+    )
+endif()
+
+# Add preprocessor definitions
+target_compile_definitions(test_runner
+    PRIVATE
+    NOMINMAX
+    WIN32_LEAN_AND_MEAN
+)
+
+# Set output directories
+set_target_properties(test_runner PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG ${CMAKE_BINARY_DIR}/bin/Debug
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR}/bin/Release
+)
+
+# Copy dependencies to output directory
+if(WIN32)
+    add_custom_command(TARGET test_runner POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<TARGET_FILE_DIR:test_runner>/../Release/d3d11.dll"
+        "$<TARGET_FILE_DIR:test_runner>"
+        COMMAND_EXPAND_LISTS
+    )
+endif()
+
+# Test suite configuration
+option(BUILD_TESTS "Build test suite" ON)
+option(RUN_TESTS "Run tests after build" OFF)
+
+# Custom build targets
+add_custom_target(test_suite
+    DEPENDS test_runner
+    COMMENT "Build complete test suite"
+)
+
+# Test execution target
+if(RUN_TESTS)
+    add_custom_target(run_tests
+        COMMAND ${CMAKE_BINARY_DIR}/bin/test_runner --verbose
+        DEPENDS test_suite
+        COMMENT "Run all tests"
+    )
+endif()
+
+# Performance benchmarks target
+add_custom_target(benchmarks
+    COMMAND ${CMAKE_BINARY_DIR}/bin/test_runner --performance --verbose
+    DEPENDS test_suite
+    COMMENT "Run performance benchmarks"
+)
+
+# Unit tests target
+add_custom_target(unit_tests
+    COMMAND ${CMAKE_BINARY_DIR}/bin/test_runner --unit --verbose
+    DEPENDS test_suite
+    COMMENT "Run unit tests"
+)
+
+# Integration tests target
+add_custom_target(integration_tests
+    COMMAND ${CMAKE_BINARY_DIR}/bin/test_runner --integration --verbose
+    DEPENDS test_suite
+    COMMENT "Run integration tests"
+)
+
+# Memory tests target
+add_custom_target(memory_tests
+    COMMAND ${CMAKE_BINARY_DIR}/bin/test_runner --memory --verbose
+    DEPENDS test_suite
+    COMMENT "Run memory tests"
+)
+
+# Stress tests target
+add_custom_target(stress_tests
+    COMMAND ${CMAKE_BINARY_DIR}/bin/test_runner --stress --verbose
+    DEPENDS test_suite
+    COMMENT "Run stress tests"
+)
+
+# Validate system target
+add_custom_target(validate_system
+    COMMAND ${CMAKE_BINARY_DIR}/bin/test_runner --validate-only
+    DEPENDS test_suite
+    COMMENT "Validate system readiness for testing"
+)
+
+# Test coverage target (if supported)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_custom_target(coverage
+        COMMAND ${CMAKE_BINARY_DIR}/bin/test_runner --unit --performance --memory
+        COMMAND gcovr --root ${CMAKE_SOURCE_DIR} --exclude tests/ --exclude test_runner.cpp
+        DEPENDS test_suite
+        COMMENT "Run tests and generate coverage report"
+    )
+endif()
+
+# Installation targets
+install(TARGETS test_runner
+    RUNTIME DESTINATION bin
+    COMPONENT tests
+)
+
+# Test data installation
+install(DIRECTORY tests/sample_data/
+    DESTINATION share/turbosnail/tests
+    COMPONENT tests
+    OPTIONAL
+)
+
+# Package configuration
+set(CPACK_PACKAGE_NAME "TurboSnailTests")
+set(CPACK_PACKAGE_VERSION "1.0.0")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "TurboSnail Comprehensive Test Suite")
+set(CPACK_PACKAGE_VENDOR "TurboSnail Industries")
+
+include(CPack)
+
+# Print configuration summary
+message(STATUS "TurboSnail Test Suite Configuration Summary:")
+message(STATUS "=========================================")
+message(STATUS "C++ Standard: ${CMAKE_CXX_STANDARD}")
+message(STATUS "Build Type: ${CMAKE_BUILD_TYPE}")
+message(STATUS "Build Tests: ${BUILD_TESTS}")
+message(STATUS "Run Tests: ${RUN_TESTS}")
+message(STATUS "Test Runner: ${CMAKE_BINARY_DIR}/bin/test_runner")
+message(STATUS "")
+message(STATUS "Available Targets:")
+message(STATUS "  test_suite       - Build complete test suite")
+message(STATUS "  run_tests        - Run all tests")
+message(STATUS "  benchmarks       - Run performance benchmarks")
+message(STATUS "  unit_tests       - Run unit tests")
+message(STATUS "  integration_tests - Run integration tests")
+message(STATUS "  memory_tests     - Run memory tests")
+message(STATUS "  stress_tests     - Run stress tests")
+message(STATUS "  validate_system  - Validate system readiness")
+message(STATUS "")
+message(STATUS "Usage Examples:")
+message(STATUS "  cmake --build . --target test_suite")
+message(STATUS "  cmake --build . --target run_tests")
+message(STATUS "  cmake --build . --target benchmarks")
+message(STATUS "")

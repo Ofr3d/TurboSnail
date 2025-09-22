@@ -1,0 +1,59 @@
+{
+  "mqtt": {
+    "broker": {
+      "name": "EMQX Cloud",
+      "host": "broker.emqx.io",
+      "port": 1883,
+      "secure_port": 8883,
+      "websocket_port": 8083,
+      "websocket_secure_port": 8084,
+      "protocol": "mqtt",
+      "clean_session": true,
+      "keepalive": 60,
+      "connect_timeout": 30
+    },
+    "authentication": {
+      "username": "turbosnail_client",
+      "password": "${MQTT_PASSWORD}",
+      "client_id_prefix": "turbosnail_"
+    },
+    "topics": {
+      "printer_status": "turbosnail/printer/{device_id}/status",
+      "printer_command": "turbosnail/printer/{device_id}/command",
+      "file_upload": "turbosnail/printer/{device_id}/upload",
+      "heartbeat": "turbosnail/heartbeat",
+      "system_status": "turbosnail/system/status"
+    },
+    "qos": {
+      "status_updates": 1,
+      "commands": 2,
+      "file_transfers": 2,
+      "heartbeat": 0
+    },
+    "retry": {
+      "max_attempts": 3,
+      "backoff_multiplier": 2,
+      "initial_delay_ms": 1000
+    }
+  },
+  "alternatives": [
+    {
+      "name": "HiveMQ Cloud",
+      "host": "cluster.hivemq.com",
+      "port": 8883,
+      "description": "HiveMQ Cloud free tier - good for testing"
+    },
+    {
+      "name": "MyQttHub",
+      "host": "api.myqtthub.com",
+      "port": 1883,
+      "description": "MyQttHub free tier with web panel management"
+    },
+    {
+      "name": "Eclipse Mosquitto (Self-hosted)",
+      "host": "localhost",
+      "port": 1883,
+      "description": "Self-hosted option using Railway/Render"
+    }
+  ]
+}

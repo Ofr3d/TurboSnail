@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>STL Loading Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <h1>STL Loading Test</h1>
+    
+    <button onclick="testFileClick()">🧪 Test File Click</button>
+    <button onclick="init3D()">🚀 Init 3D</button>
+    <button onclick="zoomOut()">🔍 Zoom Out</button>
+    <button onclick="resetView()">📷 Reset View</button>
+    <button onclick="showStats()">📊 Stats</button>
+    <br><br>
+    
+    <input type="file" id="fileInput" accept=".stl" />
+    <br><br>
+    
+    <canvas id="canvas" width="800" height="400" style="border: 2px solid red; background: #333;"></canvas>
+    
+    <script>
+        let scene, camera, renderer, controls;
+        
+        function testFileClick() {
+            alert('File click test - opening file dialog...');
+            document.getElementById('fileInput').click();
+        }
+        
+        function init3D() {
+            alert('Initializing 3D...');
+            const canvas = document.getElementById('canvas');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x222222);
+            
+            camera = new THREE.PerspectiveCamera(75, 800/400, 0.1, 1000);
+            camera.position.set(5, 5, 5);
+            
+            renderer = new THREE.WebGLRenderer({ canvas: canvas });
+            renderer.setSize(800, 400);
+            
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            
+            const light = new THREE.DirectionalLight(0xffffff, 1);
+            light.position.set(5, 5, 5);
+            scene.add(light);
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+            
+            alert('3D initialized!');
+        }
+        
+        // File input handler
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            alert('📁 File input changed!');
+            const file = e.target.files[0];
+            if (file) {
+                alert('File selected: ' + file.name);
+                loadSTL(file);
+            } else {
+                alert('No file selected');
+            }
+        });
+        
+        function loadSTL(file) {
+            alert('Starting STL load: ' + file.name);
+            
+            if (!scene) {
+                alert('❌ Scene not initialized!');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                alert('File read complete, parsing STL...');
+                try {
+                    const loader = new THREE.STLLoader();
+                    const geometry = loader.parse(event.target.result);
+                    
+                    alert('STL parsed! Vertices: ' + geometry.attributes.position.count);
+                    
+                    const material = new THREE.MeshPhongMaterial({ color: 0xff6600 });
+                    const mesh = new THREE.Mesh(geometry, material);
+                    
+                    // Center and scale the model
+                    const box = new THREE.Box3().setFromObject(mesh);
+                    const size = box.getSize(new THREE.Vector3());
+                    const center = box.getCenter(new THREE.Vector3());
+                    
+                    mesh.position.sub(center);
+                    
+                    // Scale down if too big
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    if (maxDim > 50) {
+                        const scale = 50 / maxDim;
+                        mesh.scale.set(scale, scale, scale);
+                    }
+                    
+                    scene.add(mesh);
+                    
+                    // Position camera based on model size
+                    const maxDimForCamera = Math.max(size.x, size.y, size.z);
+                    const distance = maxDimForCamera * 2; // Move camera back 2x the model size
+                    
+                    camera.position.set(distance, distance, distance);
+                    camera.lookAt(0, 0, 0);
+                    controls.target.set(0, 0, 0);
+                    
+                    alert('📏 Model size: ' + size.x.toFixed(1) + ' × ' + size.y.toFixed(1) + ' × ' + size.z.toFixed(1) + 
+                          '\n📷 Camera distance: ' + distance.toFixed(1));
+                    
+                    alert('✅ STL loaded successfully!');
+                    
+                } catch (error) {
+                    alert('❌ STL parsing error: ' + error.message);
+                }
+            };
+            
+            reader.onerror = function() {
+                alert('❌ File reading error!');
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+        
+        let currentMesh = null;
+        
+        function zoomOut() {
+            if (camera) {
+                camera.position.set(50, 50, 50);
+                camera.lookAt(0, 0, 0);
+                if (controls) controls.target.set(0, 0, 0);
+                alert('📷 Camera moved far back');
+            }
+        }
+        
+        function resetView() {
+            if (camera) {
+                camera.position.set(100, 100, 100);
+                camera.lookAt(0, 0, 0);
+                if (controls) controls.target.set(0, 0, 0);
+                alert('📷 Camera reset to very far position');
+            }
+        }
+        
+        function showStats() {
+            if (scene) {
+                const count = scene.children.length;
+                alert('Scene has ' + count + ' objects\nCamera position: ' + 
+                      camera.position.x.toFixed(1) + ', ' + 
+                      camera.position.y.toFixed(1) + ', ' + 
+                      camera.position.z.toFixed(1));
+            }
+        }
+    </script>
+</body>
+</html>

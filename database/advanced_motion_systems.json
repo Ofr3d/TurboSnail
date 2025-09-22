@@ -1,0 +1,829 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2025-01-17",
+  "description": "Comprehensive motion system specifications for universal 3D printer support",
+
+  "motion_systems": {
+    "kinematics": {
+      "cartesian": {
+        "description": "X, Y, Z axes move independently",
+        "motion_characteristics": {
+          "axis_independence": "complete",
+          "print_speed": "medium",
+          "complexity": "low",
+          "reliability": "high",
+          "scalability": "good"
+        },
+        "advantages": ["simple", "reliable", "easy_to_calibrate", "high_precision"],
+        "disadvantages": ["slower_for_moves", "vibration_issues", "moving_mass_problems"],
+        "typical_applications": ["budget_printers", "large_format", "industrial_systems"],
+        "performance_parameters": {
+          "max_speed": "100-200_mm/s",
+          "max_acceleration": "1000-3000_mm/s²",
+          "precision": "±0.01-0.05mm",
+          "repeatability": "±0.005-0.02mm"
+        },
+        "manufacturers": ["Prusa", "Creality", "Ultimaker", "most_cartesian_systems"],
+        "implementation_complexity": "low",
+        "maintenance_requirements": "minimal"
+      },
+
+      "corexy": {
+        "description": "X and Y axes move in coordinated motion",
+        "motion_characteristics": {
+          "axis_independence": "coordinated",
+          "print_speed": "high",
+          "complexity": "medium",
+          "reliability": "high",
+          "scalability": "medium"
+        },
+        "advantages": ["high_speed", "low_moving_mass", "excellent_performance", "balanced_forces"],
+        "disadvantages": ["complex_calibration", "belt_tension_critical", "more_expensive"],
+        "typical_applications": ["high_performance_printers", "consumer_pro", "professional_systems"],
+        "performance_parameters": {
+          "max_speed": "200-500_mm/s",
+          "max_acceleration": "5000-20000_mm/s²",
+          "precision": "±0.01-0.03mm",
+          "repeatability": "±0.005-0.015mm"
+        },
+        "manufacturers": ["Bambu_Lab", "Voron", "Hypercube", "high_performance_systems"],
+        "implementation_complexity": "medium",
+        "maintenance_requirements": "belt_tension_maintenance"
+      },
+
+      "delta": {
+        "description": "Three arms move in coordinated motion",
+        "motion_characteristics": {
+          "axis_independence": "fully_coordinated",
+          "print_speed": "high",
+          "complexity": "high",
+          "reliability": "medium",
+          "scalability": "limited"
+        },
+        "advantages": ["very_fast_z_movement", "lightweight_effector", "large_build_area"],
+        "disadvantages": ["complex_calibration", "tower_height_critical", "precision_decreases_with_height"],
+        "typical_applications": ["high_speed_printing", "large_cylindrical_volume", "specialized_applications"],
+        "performance_parameters": {
+          "max_speed": "150-400_mm/s",
+          "max_acceleration": "3000-15000_mm/s²",
+          "precision": "±0.05-0.15mm",
+          "repeatability": "±0.02-0.08mm"
+        },
+        "manufacturers": ["Folgertech", "SeeMeCNC", "delta_kits", "specialized_builders"],
+        "implementation_complexity": "high",
+        "maintenance_requirements": "frequent_calibration"
+      },
+
+      "scara": {
+        "description": "Selective Compliance Assembly Robot Arm",
+        "motion_characteristics": {
+          "axis_independence": "coordinated_arm_motion",
+          "print_speed": "medium",
+          "complexity": "very_high",
+          "reliability": "medium",
+          "scalability": "limited"
+        },
+        "advantages": ["unique_build_volume", "industrial_robotics_compatibility", "specialized_applications"],
+        "disadvantages": ["very_complex", "expensive", "limited_build_volume", "specialized_knowledge"],
+        "typical_applications": ["industrial_applications", "research", "specialized_manufacturing"],
+        "performance_parameters": {
+          "max_speed": "100-300_mm/s",
+          "max_acceleration": "2000-8000_mm/s²",
+          "precision": "±0.02-0.1mm",
+          "repeatability": "±0.01-0.05mm"
+        },
+        "manufacturers": ["industrial_robotics", "research_institutions", "specialized_manufacturers"],
+        "implementation_complexity": "very_high",
+        "maintenance_requirements": "specialized_maintenance"
+      },
+
+      "polar": {
+        "description": "Rotational motion around central axis",
+        "motion_characteristics": {
+          "axis_independence": "rotational_coordination",
+          "print_speed": "low_medium",
+          "complexity": "high",
+          "reliability": "medium",
+          "scalability": "limited"
+        },
+        "advantages": ["unique_build_shape", "compact_design", "specialized_applications"],
+        "disadvantages": ["complex_kinematics", "limited_software_support", "specialized_parts"],
+        "typical_applications": ["specialized_printing", "artistic_applications", "research"],
+        "performance_parameters": {
+          "max_speed": "50-150_mm/s",
+          "max_acceleration": "1000-5000_mm/s²",
+          "precision": "±0.05-0.2mm",
+          "repeatability": "±0.02-0.1mm"
+        },
+        "manufacturers": ["specialized_builders", "research_projects", "experimental_systems"],
+        "implementation_complexity": "high",
+        "maintenance_requirements": "specialized_knowledge"
+      }
+    },
+
+    "drive_systems": {
+      "belt_drive": {
+        "belt_types": {
+          "gt2_belt": {
+            "description": "2mm pitch timing belt",
+            "pitch": 2.0,
+            "tooth_profile": "trapezoidal",
+            "tensile_strength": "120-180_N",
+            "max_speed": "500+_mm/s",
+            "backlash": "minimal",
+            "noise_level": "low",
+            "advantages": ["precise", "quiet", "widely_available", "reliable"],
+            "disadvantages": ["can_stretch", "limited_tensile_strength", "width_constraints"],
+            "typical_applications": ["consumer_printers", "professional_systems"],
+            "cost_range": "$5-20_per_meter"
+          },
+
+          "gt3_belt": {
+            "description": "3mm pitch timing belt",
+            "pitch": 3.0,
+            "tooth_profile": "rounded",
+            "tensile_strength": "250-400_N",
+            "max_speed": "300+_mm/s",
+            "backlash": "minimal",
+            "noise_level": "very_low",
+            "advantages": ["high_strength", "smooth", "quiet", "low_maintenance"],
+            "disadvantages": ["more_expensive", "larger_pulleys_required", "less_common"],
+            "typical_applications": ["high_performance_printers", "industrial_systems"],
+            "cost_range": "$10-30_per_meter"
+          },
+
+          "htd_belt": {
+            "description": "High Torque Drive belt",
+            "pitch": [3, 5, 8],
+            "tooth_profile": "curved",
+            "tensile_strength": "300-800_N",
+            "max_speed": "200+_mm/s",
+            "backlash": "minimal",
+            "noise_level": "low",
+            "advantages": ["very_high_strength", "high_torque", "durable", "low_stretch"],
+            "disadvantages": ["expensive", "less_flexible", "requires_matching_pulleys"],
+            "typical_applications": ["industrial_printers", "heavy_duty_systems"],
+            "cost_range": "$15-50_per_meter"
+          },
+
+          "timing_belt_classic": {
+            "description": "Classic timing belt (T5, T10)",
+            "pitch": [5, 10],
+            "tooth_profile": "square",
+            "tensile_strength": "80-150_N",
+            "max_speed": "200+_mm/s",
+            "backlash": "noticeable",
+            "noise_level": "medium",
+            "advantages": ["inexpensive", "widely_available", "simple"],
+            "disadvantages": ["backlash", "less_precise", "noisy", "shorter_lifespan"],
+            "typical_applications": ["budget_printers", "legacy_systems"],
+            "cost_range": "$3-10_per_meter"
+          }
+        },
+
+        "pulleys": {
+          "material_types": {
+            "aluminum": {
+              "advantages": ["lightweight", "precise", "good_heat_dissipation"],
+              "disadvantages": ["can_wear", "expensive", "noise_transmission"],
+              "typical_applications": ["high_performance", "consumer_printers"],
+              "cost_range": "$5-30"
+            },
+
+            "steel": {
+              "advantages": ["durable", "precise", "wear_resistant"],
+              "disadvantages": ["heavy", "expensive", "noise_transmission"],
+              "typical_applications": ["industrial_printers", "heavy_duty"],
+              "cost_range": "$10-50"
+            },
+
+            "plastic": {
+              "advantages": ["inexpensive", "lightweight", "quiet"],
+              "disadvantages": ["wear_quickly", "less_precise", "temperature_sensitive"],
+              "typical_applications": ["budget_printers", "prototypes"],
+              "cost_range": "$1-5"
+            },
+
+            "brass": {
+              "advantages": ["good_balance", "durable", "precision"],
+              "disadvantages": ["heavy", "can_gall", "expensive"],
+              "typical_applications": ["professional_printers", "precision_systems"],
+              "cost_range": "$8-25"
+            }
+          },
+
+          "tooth_count": {
+            "common_sizes": [16, 20, 24, 32, 40],
+            "selection_criteria": ["resolution_requirements", "speed", "torque", "space_constraints"],
+            "trade_offs": ["more_teeth_better_precision", "fewer_teeth_higher_speed"]
+          },
+
+          "mounting_options": {
+            "set_screw": ["simple", "adjustable", "can_slip"],
+            "clamping": ["secure", "no_slip", "more_expensive"],
+            "press_fit": ["permanent", "precise", "no_adjustment"],
+            "integrated": ["best_performance", "expensive", "specialized"]
+          }
+        },
+
+        "tensioning_systems": {
+          "idler_pulleys": {
+            "description": "Fixed idler pulleys for belt routing",
+            "adjustment": ["fixed_position", "limited_adjustment"],
+            "advantages": ["simple", "reliable", "inexpensive"],
+            "disadvantages": ["limited_adjustment", "requires_precise_positioning"]
+          },
+
+          "tensioning_pulleys": {
+            "description": "Adjustable tensioning pulleys",
+            "adjustment": ["slotted_mounts", "eccentric_pulleys", "spring_loaded"],
+            "advantages": ["precise_tension", "easy_adjustment", "maintenance_friendly"],
+            "disadvantages": ["more_complex", "can_loosen", "additional_cost"]
+          },
+
+          "belt_clamps": {
+            "description": "Clamping systems for belt ends",
+            "types": ["screw_clamps", "quick_release", "integrated_clamps"],
+            "advantages": ["secure_connection", "easy_replacement", "tension_adjustment"],
+            "disadvantages": ["bulk", "can_slip", "wear_points"]
+          }
+        },
+
+        "belt_guides": {
+          "description": "Systems to maintain belt alignment",
+          "types": ["linear_bearings", "roller_guides", "fixed_channels"],
+            "advantages": ["prevents_misalignment", "reduces_wear", "improves_precision"],
+            "disadvantages": ["friction", "complexity", "maintenance"]
+          }
+        },
+
+        "lead_screw_drive": {
+          "screw_types": {
+            "acme_thread": {
+              "description": "Trapezoidal thread lead screws",
+              "thread_angles": [29, 60],
+              "leads": [2, 4, 8, 10],
+              "material": ["steel", "stainless_steel", "bronze"],
+              "efficiency": "20-40%",
+              "backlash": "noticeable",
+              "advantages": ["high_load_capacity", "self_locking", "durable"],
+              "disadvantages": ["low_efficiency", "backlash", "slower", "requires_lubrication"],
+              "typical_applications": ["z_axis", "heavy_duty_systems", "budget_printers"],
+              "cost_range": "$10-50_per_meter"
+            },
+
+            "ball_screw": {
+              "description": "High-precision recirculating ball screws",
+              "thread_precision": "C3-C10",
+              "leads": [2, 5, 10, 20, 25],
+              "material": ["hardened_steel", "stainless_steel"],
+              "efficiency": "80-95%",
+              "backlash": "minimal_to_none",
+              "advantages": ["high_precision", "high_efficiency", "minimal_backlash", "long_life"],
+              "disadvantages": ["expensive", "can_backdrive", "requires_precision_mounting", "sensitive_to_contamination"],
+              "typical_applications": ["high_precision_printers", "industrial_systems", "cnc_machines"],
+              "cost_range": "$50-500_per_meter"
+            },
+
+            "trapezoidal_metric": {
+              "description": "Metric trapezoidal threads (Tr)",
+              "standards": ["Tr8x1.5", "Tr10x2", "Tr12x3"],
+              "material": ["steel", "stainless_steel"],
+              "efficiency": "25-45%",
+              "backlash": "noticeable",
+              "advantages": ["standardized", "readily_available", "moderate_cost"],
+              "disadvantages": ["backlash", "efficiency_varies", "requires_nuts"],
+              "typical_applications": ["european_printers", "standard_systems"],
+              "cost_range": "$15-40_per_meter"
+            }
+          },
+
+          "nuts_and_blocks": {
+            "acme_nuts": {
+              "types": ["bronze", "plastic", "steel"],
+              "advantages": ["self_lubricating", "wear_resistant", "inexpensive"],
+              "disadvantages": ["wear", "backlash", "replacement_required"]
+            },
+
+            "ball_nuts": {
+              "types": ["single_circuit", "double_circuit", "preloaded"],
+              "advantages": ["high_efficiency", "minimal_backlash", "long_life"],
+              "disadvantages": ["expensive", "complex", "sensitive_to_contamination"]
+            },
+
+            "anti_backlash_nuts": {
+              "types": ["spring_loaded", "split_nut", "adjustable"],
+              "advantages": ["reduces_backlash", "adjustable", "improves_precision"],
+              "disadvantages": ["complex", "expensive", "additional_friction"]
+            }
+          }
+        },
+
+        "linear_drive_systems": {
+          "linear_rails": {
+            "types": {
+              "profile_rail": {
+                "description": "Profiled linear rails with recirculating balls",
+                "precision": ["P0", "H0", "P1", "H1", "P2", "H2"],
+                "load_capacity": ["light", "medium", "heavy"],
+                "rigidity": "very_high",
+                "noise_level": "low",
+                "advantages": ["high_precision", "smooth_motion", "high_load_capacity", "long_life"],
+                "disadvantages": ["expensive", "sensitive_to_contamination", "complex_mounting"],
+                "typical_applications": ["high_precision_printers", "industrial_systems"],
+                "cost_range": "$30-200_per_meter"
+              },
+
+              "round_rail": {
+                "description": "Round shaft linear bearings",
+                "shaft_diameter": [8, 10, 12, 16, 20],
+                "bearing_type": ["linear_ball_bearing", "bushing"],
+                "rigidity": "medium",
+                "noise_level": "medium",
+                "advantages": ["inexpensive", "forgiving_alignment", "easy_installation"],
+                "disadvantages": ["lower_precision", "deflection_under_load", "shorter_life"],
+                "typical_applications": ["consumer_printers", "budget_systems"],
+                "cost_range": "$10-50_per_meter"
+              },
+
+              "v_wheel_system": {
+                "description": "V-wheel on aluminum extrusion",
+                "wheel_types": ["solid_v_wheel", "dual_v_wheel"],
+                "extrusion_types": ["2020", "2040", "2060"],
+                "rigidity": "medium_high",
+                "noise_level": "low_medium",
+                "advantages": ["cost_effective", "flexible", "easy_assembly", "adjustable"],
+                "disadvantages": ["precision_varies", "can_develop_play", "maintenance_required"],
+                "typical_applications": ["diy_printers", "corexy_systems", "budget_builds"],
+                "cost_range": "$5-30_per_wheel"
+              }
+            },
+
+            "mounting_and_alignment": {
+              "precision_requirements": ["parallelism", "straightness", "flatness"],
+              "tolerances": ["±0.01mm/meter", "±0.02mm/meter", "±0.05mm/meter"],
+              "alignment_methods": ["precision_machining", "adjustable_mounts", "shimming"],
+              "importance": ["critical_for_performance", "affects_print_quality", "reduces_wear"]
+            }
+          },
+
+          "bearings_and_bushings": {
+            "linear_ball_bearings": {
+              "types": ["standard", "long", "flanged", "open", "closed"],
+              "precision": ["normal", "P6", "P5", "P4"],
+              "internal_clearance": ["C0", "C2", "C3", "C4"],
+              "advantages": ["low_friction", "high_precision", "long_life"],
+              "disadvantages": ["sensitive_to_contamination", "can_be_noisy", "require_precise_shafts"],
+              "applications": ["high_precision_systems", "smooth_motion"]
+            },
+
+            "linear_bushings": {
+              "types": ["bronze", "oilite", "polymer", "composite"],
+              "advantages": ["forgiving", "self_lubricating", "inexpensive", "quiet"],
+              "disadvantages": ["higher_friction", "wear", "lower_precision"],
+              "applications": ["budget_systems", "less_demanding_applications"]
+            }
+          }
+        },
+
+        "motor_systems": {
+          "stepper_motors": {
+            "nema_sizes": {
+              "nema_8": {
+                "size": "20x20mm",
+                "torque": "0.1-0.3_Nm",
+                "current": "0.3-0.8A",
+                "applications": ["mini_printers", "small_systems", "extruder_drives"],
+                "cost_range": "$5-15"
+              },
+
+              "nema_11": {
+                "size": "28x28mm",
+                "torque": "0.2-0.5_Nm",
+                "current": "0.5-1.2A",
+                "applications": ["compact_printers", "delta_printers", "small_axes"],
+                "cost_range": "$8-25"
+              },
+
+              "nema_17": {
+                "size": "42x42mm",
+                "torque": "0.4-1.2_Nm",
+                "current": "1.0-2.8A",
+                "applications": ["standard_printers", "most_axes", "general_purpose"],
+                "cost_range": "$10-40"
+              },
+
+              "nema_23": {
+                "size": "57x57mm",
+                "torque": "1.0-3.0_Nm",
+                "current": "2.0-6.0A",
+                "applications": ["large_format_printers", "industrial_systems", "high_load"],
+                "cost_range": "$30-80"
+              },
+
+              "nema_34": {
+                "size": "86x86mm",
+                "torque": "3.0-12_Nm",
+                "current": "4.0-10.0A",
+                "applications": ["industrial_printers", "very_large_format", "cnc_machines"],
+                "cost_range": "$60-200"
+              }
+            },
+
+            "motor_technologies": {
+              "permanent_magnet_hybrid": {
+                "description": "Standard hybrid stepper motors",
+                "step_angle": [1.8, 0.9],
+                "advantages": ["inexpensive", "simple", "reliable", "good_torque"],
+                "disadvantages": ["resonance", "heat_generation", "limited_high_speed"]
+              },
+
+              "closed_loop_steppers": {
+                "description": "Stepper motors with encoder feedback",
+                "step_angle": [1.8, 0.9],
+                "advantages": ["no_lost_steps", "higher_torque", "quiet", "efficient"],
+                "disadvantages": ["expensive", "complex", "requires_encoders"],
+                "applications": ["high_precision_printers", "professional_systems"]
+              },
+
+              "integrated_motors": {
+                "description": "Motors with integrated electronics",
+                "step_angle": [1.8, 0.9],
+                "advantages": ["compact", "easy_wiring", "thermal_protection", "quiet"],
+                "disadvantages": ["expensive", "heat_in_electronics", "limited_power"],
+                "applications": ["compact_printers", "modern_systems", "noise_sensitive"]
+              }
+            }
+          },
+
+          "servo_motors": {
+            "types": {
+              "dc_brush_servo": {
+                "description": "DC brushed servo motors",
+                "power_range": "10-500W",
+                "advantages": ["simple_control", "high_torque", "cost_effective"],
+                "disadvantages": ["brush_wear", "maintenance", "electrical_noise"],
+                "applications": ["budget_servo_systems", "educational_printers"]
+              },
+
+              "dc_brushless_servo": {
+                "description": "DC brushless servo motors",
+                "power_range": "50-2000W",
+                "advantages": ["high_efficiency", "long_life", "high_performance", "quiet"],
+                "disadvantages": ["expensive", "complex_control", "requires_encoders"],
+                "applications": ["high_performance_printers", "industrial_systems"]
+              },
+
+              "ac_servo": {
+                "description": "AC servo motors",
+                "power_range": "100-5000W",
+                "advantages": ["very_high_performance", "reliable", "precise"],
+                "disadvantages": ["very_expensive", "complex", "industrial_only"],
+                "applications": ["industrial_printers", "high_end_cnc"]
+              }
+            },
+
+            "advantages_over_steppers": [
+              "higher_speed_capability",
+              "better_acceleration",
+              "no_lost_steps",
+              "quieter_operation",
+              "more_efficient",
+              "closed_loop_control"
+            ],
+
+            "disadvantages": [
+              "significantly_more_expensive",
+              "complex_control_required",
+              "additional_components",
+              "tuning_required",
+              "less_torque_at_low_speed"
+            ]
+          }
+        },
+
+        "motion_control": {
+          "controllers": {
+            "stepper_drivers": {
+              "a4988": {
+                "description": "Basic stepper driver",
+                "voltage": "8-35V",
+                "current": "1A_per_phase",
+                "microstepping": "up_to_1/16",
+                "advantages": ["inexpensive", "simple", "widely_available"],
+                "disadvantages": ["limited_current", "no_advanced_features"],
+                "cost": "$2-5"
+              },
+
+              "drv8825": {
+                "description": "Enhanced stepper driver",
+                "voltage": "8.2-45V",
+                "current": "1.5A_per_phase",
+                "microstepping": "up_to_1/32",
+                "advantages": ["higher_current", "better_microstepping", "thermal_protection"],
+                "disadvantages": ["more_expensive", "heat_generation"],
+                "cost": "$3-8"
+              },
+
+              "tmc2100": {
+                "description": "StealthChalk driver",
+                "voltage": "10-30V",
+                "current": "1.2A_peak",
+                "microstepping": "up_to_1/256",
+                "advantages": ["very_quiet", "smooth_motion", "high_microstepping"],
+                "disadvantages": ["limited_current", "requires_configuration"],
+                "cost": "$5-12"
+              },
+
+              "tmc2208": {
+                "description": "UART StealthChalk driver",
+                "voltage": "4.75-28V",
+                "current": "1.4A_rms",
+                "microstepping": "up_to_1/256",
+                "advantages": ["quiet", "configurable", "thermal_protection", "diagnostics"],
+                "disadvantages": ["complex_setup", "uart_required"],
+                "cost": "$8-15"
+              },
+
+              "tmc2209": {
+                "description": "Enhanced UART driver",
+                "voltage": "4.75-29V",
+                "current": "1.4A_rms",
+                "microstepping": "up_to_1/256",
+                "advantages": ["better_performance", "spreadcycle", "stealthchalk"],
+                "disadvantages": ["complex", "requires_configuration"],
+                "cost": "$10-20"
+              },
+
+              "tmc5160": {
+                "description": "High-current driver",
+                "voltage": "6-60V",
+                "current": "2.1A_rms",
+                "microstepping": "up_to_1/256",
+                "advantages": ["high_current", "advanced_features", "high_performance"],
+                "disadvantages": ["expensive", "complex", "heat_generation"],
+                "cost": "$15-30"
+              }
+            },
+
+            "servo_drivers": {
+              "basic_servo_drivers": {
+                "description": "Simple servo motor controllers",
+                "power_range": "10-500W",
+                "control_methods": ["position", "velocity", "torque"],
+                "advantages": ["precise_control", "closed_loop", "high_performance"],
+                "disadvantages": ["expensive", "complex", "tuning_required"],
+                "cost": "$50-300"
+              },
+
+              "advanced_servo_drivers": {
+                "description": "Industrial servo controllers",
+                "power_range": "100-5000W",
+                "control_methods": ["advanced_motion_profiles", "networking", "safety_features"],
+                "advantages": ["industrial_grade", "networking", "advanced_features"],
+                "disadvantages": ["very_expensive", "complex", "specialized_knowledge"],
+                "cost": "$300-2000"
+              }
+            }
+          },
+
+          "advanced_features": {
+            "input_shaping": {
+              "description": "Vibration compensation for high-speed printing",
+              "technology": "acceleration_profile_modification",
+              "benefits": ["reduced_vibration", "higher_quality", "faster_printing"],
+              "implementation": ["firmware_integration", "accelerometer_feedback", "algorithm_processing"],
+              "compatibility": ["klipper", "advanced_marlin", "industrial_systems"],
+              "performance_improvement": ["30-100%_speed_increase", "70-90%_vibration_reduction"]
+            },
+
+            "pressure_advance": {
+              "description": "Extrusion pressure compensation",
+              "technology": "extrusion_forward_compensation",
+              "benefits": ["sharper_corners", "better_extrusion_control", "reduced_oozing"],
+              "implementation": ["firmware_integration", "pressure_calculation", "extruder_calibration"],
+              "compatibility": ["klipper", "marlin", "reprap_firmware"],
+              "performance_improvement": ["corner_sharpness", "surface_quality", "dimensional_accuracy"]
+            },
+
+            "linear_advance": {
+              "description": "Alternative to pressure advance",
+              "technology": "linear_extrusion_compensation",
+              "benefits": ["consistent_extrusion", "better_quality", "reduced_artifacts"],
+              "implementation": ["firmware_integration", "advance_calibration", "flow_control"],
+              "compatibility": ["marlin", "reprap_firmware"],
+              "performance_improvement": ["extrusion_consistency", "surface_finish"]
+            },
+
+            "variable_acceleration": {
+              "description": "Dynamic acceleration based on path characteristics",
+              "technology": "adaptive_acceleration_profiles",
+              "benefits": ["faster_printing", "smoother_motion", "reduced_vibration"],
+              "implementation": ["path_analysis", "adaptive_algorithms", "motion_planning"],
+              "compatibility": ["advanced_firmwares", "industrial_systems"],
+              "performance_improvement": ["15-40%_time_reduction", "improved_quality"]
+            },
+
+            "jerk_control": {
+              "description": "Instantaneous velocity change control",
+              "technology": "jerk_limiting",
+              "benefits": ["smoother_motion", "reduced_vibration", "quieter_operation"],
+              "implementation": ["firmware_settings", "jerk_limits", "corner_handling"],
+              "compatibility": ["most_firmwares", "all_systems"],
+              "performance_improvement": ["noise_reduction", "smoothness", "machine_longevity"]
+            },
+
+            "corner_handling": {
+              "description": "Advanced corner acceleration management",
+              "technology": ["adaptive_corner_speed", "pressure_advance", "jerk_control"],
+              "benefits": ["sharper_corners", "consistent_quality", "faster_printing"],
+              "implementation": ["corner_detection", "speed_adaptation", "flow_control"],
+              "compatibility": ["advanced_firmwares", "high_performance_systems"],
+              "performance_improvement": ["corner_quality", "print_speed", "surface_finish"]
+            }
+          },
+
+          "motion_planning": {
+            "path_planning": {
+              "algorithms": ["look_ahead_planning", "jerk_limited_planning", "s_curve_acceleration"],
+              "optimization": ["time_optimal", "smooth", "energy_efficient"],
+              "complexity": ["simple_to_very_complex"],
+              "implementation": ["firmware", "external_planner", "hybrid"]
+            },
+
+            "trajectory_generation": {
+              "methods": ["trapezoidal", "s_curve", "polynomial", "adaptive"],
+              "smoothness": ["basic", "continuous_acceleration", "continuous_jerk"],
+              "performance": ["fast", "smooth", "high_quality", "balanced"]
+            },
+
+            "synchronization": {
+              "axis_synchronization": ["coordinated_motion", "independent_axes", "hybrid"],
+              "extrusion_synchronization": ["pressure_advance", "flow_compensation", "adaptive"],
+              "thermal_synchronization": ["temperature_tracking", "adaptive_heating", "cooling_control"]
+            }
+          }
+        },
+
+        "calibration_and_tuning": {
+          "axis_calibration": {
+            "steps_per_unit": {
+              "description": "Motor steps per distance unit",
+              "calculation": "(motor_steps * microstepping) / (belt_pitch * pulley_teeth)",
+              "typical_values": ["80-100_for_belt", "400-800_for_leadscrew"],
+              "calibration_method": ["movement_measurement", "calibration_cube", "laser_measurement"],
+              "accuracy_requirements": "±0.1%"
+            },
+
+            "axis_perpendicularity": {
+              "description": "Ensure axes are perpendicular",
+              "measurement_methods": ["square", "dial_indicator", "laser"],
+              "tolerance": "±0.1-0.5mm_per_meter",
+              "adjustment_methods": ["eccentric_spacers", "shimming", "adjustable_mounts"]
+            },
+
+            "bed_leveling": {
+              "description": "Ensure bed is level with movement",
+              "methods": ["manual_leveling", "auto_bed_leveling", "mesh_leveling"],
+              "accuracy": "±0.01-0.05mm",
+              "frequency": ["before_prints", "weekly", "as_needed"]
+            }
+          },
+
+          "performance_tuning": {
+            "acceleration_tuning": {
+              "description": "Optimize acceleration for performance",
+              "method": ["incremental_testing", "vibration_analysis", "quality_assessment"],
+              "typical_values": ["1000-20000_mm/s²"],
+              "optimization_criteria": ["print_time", "quality", "vibration"]
+            },
+
+            "jerk_tuning": {
+              "description": "Optimize instantaneous velocity changes",
+              "method": ["corner_testing", "noise_analysis", "vibration_assessment"],
+              "typical_values": ["5-20_mm/s"],
+              "optimization_criteria": ["smoothness", "noise", "corner_quality"]
+            },
+
+            "speed_tuning": {
+              "description": "Optimize printing speeds",
+              "method": ["quality_testing", "reliability_testing", "time_optimization"],
+              "typical_values": ["50-500_mm/s"],
+              "optimization_criteria": ["print_time", "quality", "reliability"]
+            }
+          },
+
+          "maintenance_schedule": {
+            "daily": [
+              "visual_inspection",
+              "listen_for_unusual_noises",
+              "check_belt_tension",
+              "verify_axis_movement"
+            ],
+
+            "weekly": [
+              "clean_linear_motion_systems",
+              "check_motor_temperatures",
+              "inspect_belts_and_pulleys",
+              "test_axis_accuracy"
+            ],
+
+            "monthly": [
+              "lubricate_moving_parts",
+              "check_belt_wear",
+              "verify_motor_performance",
+              "calibrate_axis_systems"
+            ],
+
+            "quarterly": [
+              "replace_worn_belts",
+              "inspect_motor_bearings",
+              "check_drive_systems",
+              "full_performance_evaluation"
+            ],
+
+            "annually": [
+              "motor_replacement_if_needed",
+              "drive_system_overhaul",
+              "complete_calibration",
+              "performance_validation"
+            ]
+          }
+        },
+
+        "troubleshooting": {
+          "common_issues": {
+            "axis_binding": {
+              "causes": ["misalignment", "bearing_failure", "contamination", "bent_shafts"],
+              "solutions": ["realign_axes", "replace_bearings", "clean_system", "straighten_components"],
+              "prevention": ["regular_maintenance", "proper_alignment", "dust_protection"]
+            },
+
+            "belt_slippage": {
+              "causes": ["loose_tension", "worn_pulleys", "contaminated_belts", "insufficient_torque"],
+              "solutions": ["adjust_tension", "replace_pulleys", "clean_belts", "check_motor_performance"],
+              "prevention": ["regular_tension_check", "pulley_maintenance", "belt_cleaning"]
+            },
+
+            "motor_overheating": {
+              "causes": ["overcurrent", "insufficient_cooling", "mechanical_binding", "continuous_operation"],
+              "solutions": ["reduce_current", "improve_cooling", "fix_binding", "allow_cooling_breaks"],
+              "prevention": ["proper_current_setting", "adequate_cooling", "regular_maintenance"]
+            },
+
+            "lost_steps": {
+              "causes": ["insufficient_current", "high_acceleration", "mechanical_binding", "electrical_noise"],
+              "solutions": ["increase_current", "reduce_acceleration", "fix_binding", "improve_wiring"],
+              "prevention": ["proper_tuning", "mechanical_maintenance", "electrical_shielding"]
+            },
+
+            "vibration_issues": {
+              "causes": ["high_speed", "unbalanced_components", "loose_mounting", "resonance"],
+              "solutions": ["reduce_speed", "balance_components", "tighten_mounts", "change_speed"],
+              "prevention": ["proper_tuning", "secure_mounting", "resonance_testing"]
+            }
+          },
+
+          "diagnostic_tools": {
+            "motion_analysis": ["accelerometer", "laser_measurement", "dial_indicator"],
+            "electrical_testing": ["multimeter", "oscilloscope", "current_probe"],
+            "mechanical_testing": ["feeler_gauge", "straight_edge", "precision_square"],
+            "software_tools": ["firmware_diagnostics", "logging", "calibration_utilities"]
+          }
+        },
+
+        "specification_reference": {
+          "consumer_grade": {
+            "kinematics": "cartesian_or_corexy",
+            "motors": "nema_17_steppers",
+            "drive_system": "gt2_gt3_belts",
+            "linear_motion": "v_wheel_or_round_rail",
+            "precision": "±0.05mm",
+            "max_speed": "100-200_mm/s",
+            "cost_range": "$200-1000"
+          },
+
+          "professional_grade": {
+            "kinematics": "corexy_or_cartesian",
+            "motors": "nema_17_high_torque_or_nema_23",
+            "drive_system": "gt3_or_htd_belts",
+            "linear_motion": "linear_rails",
+            "precision": "±0.01-0.02mm",
+            "max_speed": "200-350_mm/s",
+            "cost_range": "$1000-5000"
+          },
+
+          "industrial_grade": {
+            "kinematics": "cartesian_or_specialized",
+            "motors": "servo_motors_or_large_steppers",
+            "drive_system": "htd_belts_or_ball_screws",
+            "linear_motion": "precision_linear_rails",
+            "precision": "±0.005-0.01mm",
+            "max_speed": "300-1000_mm/s",
+            "cost_range": "$5000-50000+"
+          }
+        }
+      }
+    }
+  }
+}

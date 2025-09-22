@@ -1,0 +1,617 @@
+{
+  "advanced_sensor_and_diagnostic_systems": {
+    "temperature_sensors": {
+      "hotend_thermistors": {
+        "types": {
+          "ntc_100k": {
+            "resistance_values": {
+              "25°C": "100kΩ",
+              "150°C": "2.5kΩ",
+              "200°C": "0.8kΩ",
+              "250°C": "0.3kΩ",
+              "300°C": "0.1kΩ"
+            },
+            "beta_values": ["3950", "4092", "4138", "4267", "4388"],
+            "temperature_range": "-50°C to 300°C",
+            "accuracy": "±1°C to ±5°C",
+            "response_time": "3-10 seconds",
+            "manufacturers": ["ATC Semitec", "EPCOS", "TDK", "Vishay"],
+            "part_numbers": ["104GT-2", "104NT-4-R025H42G", "B57560G1104F"],
+            "calibration_methods": ["Single point", "Two point", "Multi-point curve fitting"]
+          },
+          "pt100": {
+            "resistance_values": {
+              "0°C": "100.00Ω",
+              "100°C": "138.51Ω",
+              "200°C": "175.86Ω",
+              "250°C": "194.10Ω",
+              "300°C": "212.05Ω"
+            },
+            "temperature_range": "-200°C to 600°C",
+            "accuracy": "±0.1°C to ±0.5°C",
+            "response_time": "1-5 seconds",
+            "linearity": "±0.1°C",
+            "manufacturers": ["Heraeus", "Jumo", "Omega", "IST"],
+            "calibration_requirements": "Annual professional calibration",
+            "amplification": "Required for most controllers"
+          },
+          "pt1000": {
+            "resistance_values": {
+              "0°C": "1000.00Ω",
+              "100°C": "1385.10Ω",
+              "200°C": "1758.60Ω",
+              "250°C": "1941.00Ω",
+              "300°C": "2120.50Ω"
+            },
+            "temperature_range": "-200°C to 600°C",
+            "accuracy": "±0.2°C to ±1.0°C",
+            "response_time": "1-5 seconds",
+            "advantages": ["No amplification needed", "Better noise immunity", "Simpler wiring"],
+            "disadvantages": ["Higher cost", "Limited availability"]
+          }
+        },
+        "mounting_options": {
+          "cartridge_mount": {
+            "description": "Inserted into heater block",
+            "thermal_transfer": "Direct contact",
+            "accuracy": "±1°C",
+            "installation": "Requires thermal paste"
+          },
+          "threaded_mount": {
+            "description": "Threaded into hotend assembly",
+            "thermal_transfer": "Good",
+            "accuracy": "±2°C",
+            "installation": "Thread sealant recommended"
+          },
+          "surface_mount": {
+            "description": "Surface-mounted on heater block",
+            "thermal_transfer": "Fair",
+            "accuracy": "±3°C",
+            "installation": "Thermal adhesive required"
+          }
+        }
+      },
+      "bed_thermistors": {
+        "types": {
+          "ntc_3950": {
+            "resistance_values": {
+              "25°C": "100kΩ",
+              "60°C": "25kΩ",
+              "80°C": "10kΩ",
+              "100°C": "4kΩ",
+              "120°C": "1.5kΩ"
+            },
+            "beta_values": ["3950", "3988", "4000"],
+            "temperature_range": "0°C to 150°C",
+            "accuracy": "±2°C to ±5°C",
+            "response_time": "10-30 seconds"
+          },
+          "pt100_bed": {
+            "temperature_range": "-50°C to 400°C",
+            "accuracy": "±0.2°C to ±1.0°C",
+            "response_time": "5-15 seconds",
+            "advantages": ["High accuracy", "Long-term stability", "Immunity to noise"]
+          }
+        },
+        "installation_methods": {
+          "epoxied": {
+            "description": "Epoxy-mounted under bed",
+            "thermal_transfer": "Good",
+            "durability": "High",
+            "removability": "Difficult"
+          },
+          "pressed": {
+            "description": "Spring-loaded contact",
+            "thermal_transfer": "Excellent",
+            "durability": "Medium",
+            "removability": "Easy"
+          },
+          "drilled": {
+            "description": "Inserted into drilled hole",
+            "thermal_transfer": "Excellent",
+            "durability": "High",
+            "removability": "Difficult"
+          }
+        }
+      },
+      "chamber_sensors": {
+        "types": {
+          "digital_sensors": {
+            "i2c_types": ["BME280", "SHT31", "HTU21D", "DHT22"],
+            "temperature_range": "-40°C to 125°C",
+            "humidity_range": "0-100% RH",
+            "accuracy": {
+              "temperature": "±0.3°C to ±2°C",
+              "humidity": "±2% to ±5% RH"
+            },
+            "resolution": {
+              "temperature": "0.01°C to 0.1°C",
+              "humidity": "0.01% to 0.1% RH"
+            },
+            "manufacturers": ["Bosch", "Sensirion", "Measurement Specialties", "Adafruit"]
+          },
+          "analog_sensors": {
+            "types": ["NTC 10k", "NTC 50k", "Thermocouple"],
+            "temperature_range": "-50°C to 200°C",
+            "accuracy": "±1°C to ±5°C",
+            "interface": "Analog input",
+            "advantages": ["Simple", "Low cost", "Reliable"]
+          }
+        },
+        "placement_strategies": {
+          "air_circulation": "Near chamber fans",
+          "bed_proximity": "Close to heated bed",
+          "high_point": "Top of chamber",
+          "multiple_points": "Distributed sensing"
+        }
+      }
+    },
+    "position_sensors": {
+      "endstops": {
+        "mechanical": {
+          "types": ["Microswitch", "Limit switch", "Plunger switch"],
+          "actuation_force": "10-200gf",
+          "lifespan": "100,000 to 10,000,000 cycles",
+          "accuracy": "±0.01mm to ±0.1mm",
+          "voltage_rating": "5V to 24V DC",
+          "contact_types": ["SPST", "SPDT", "DPDT"],
+          "manufacturers": ["Omron", "Cherry", "C&K", "Panasonic"],
+          "advantages": ["Simple", "Reliable", "Low cost"],
+          "disadvantages": ["Mechanical wear", "Contact bounce", "Limited precision"]
+        },
+        "optical": {
+          "types": ["Slot type", "Reflective", "Through-beam"],
+          "sensing_distance": "1mm to 10mm",
+          "resolution": "0.01mm to 0.1mm",
+          "response_time": "0.1ms to 1ms",
+          "wavelength": "650nm (Red), 850nm (IR), 950nm (IR)",
+          "manufacturers": ["Panasonic", "Omron", "Keyence", "Banner"],
+          "advantages": ["No contact", "High precision", "Long life"],
+          "disadvantages": ["Sensitive to contamination", "Alignment critical", "Higher cost"]
+        },
+        "inductive": {
+          "types": ["Cylindrical", "Rectangular", "Ring type"],
+          "sensing_distance": "0.5mm to 10mm",
+          "target_materials": ["Ferrous metals", "Non-ferrous metals"],
+          "response_time": "0.5ms to 2ms",
+          "frequency_range": "1kHz to 10kHz",
+          "manufacturers": ["Turck", "Pepperl+Fuchs", "SICK", "IFM"],
+          "advantages": ["Robust", "Immune to dirt", "High reliability"],
+          "disadvantages": ["Metal targets only", "Higher cost", "Limited range"]
+        },
+        "hall_effect": {
+          "types": ["Unipolar", "Bipolar", "Latching"],
+          "sensing_distance": "1mm to 20mm",
+          "magnetic_field_strength": "10mT to 100mT",
+          "response_time": "1µs to 10µs",
+          "manufacturers": ["Allegro", "Honeywell", "Melexis", "Texas Instruments"],
+          "advantages": ["Non-contact", "High speed", "Immune to dirt"],
+          "disadvantages": ["Requires magnets", "Sensitive to EMI", "Calibration needed"]
+        }
+      },
+      "encoder_sensors": {
+        "rotary_encoders": {
+          "types": {
+            "incremental": {
+              "resolution": "100 to 10,000 PPR",
+              "maximum_frequency": "100kHz to 1MHz",
+              "output_types": ["TTL", "HTL", "Open collector", "Line driver"],
+              "accuracy": "±1 to ±100 counts",
+              "manufacturers": ["Heidenhain", "Renishaw", "US Digital", "CUI Devices"],
+              "applications": ["Motor feedback", "Position control", "Speed measurement"]
+            },
+            "absolute": {
+              "resolution": "12-bit to 24-bit",
+              "output_types": ["Parallel", "SSI", "BiSS", "EnDat"],
+              "accuracy": "±0.001° to ±0.1°",
+              "manufacturers": ["Heidenhain", "Renishaw", "Tamagawa", "RLS"],
+              "applications": ["Absolute positioning", "Safety systems", "Power-on position"]
+            }
+          },
+          "mounting": ["Shaft mount", "Hollow shaft", "Bore mount"],
+          "environmental_ratings": ["IP40", "IP50", "IP64", "IP67"]
+        },
+        "linear_encoders": {
+          "types": {
+            "optical": {
+              "resolution": "0.1µm to 10µm",
+              "accuracy": "±1µm to ±10µm",
+              "maximum_speed": "1m/s to 10m/s",
+              "scale_types": ["Glass", "Metal tape", "Invar"],
+              "manufacturers": ["Heidenhain", "Renishaw", "Mitutoyo", "Sony"]
+            },
+            "magnetic": {
+              "resolution": "1µm to 100µm",
+              "accuracy": "±5µm to ±50µm",
+              "maximum_speed": "10m/s to 100m/s",
+              "scale_types": ["Magnetic tape", "Magnetic rod"],
+              "manufacturers": ["Heidenhain", "Renishaw", "Givi Misure", "Fagor"]
+            }
+          },
+          "applications": ["High-precision positioning", "Calibration", "Quality control"]
+        }
+      }
+    },
+    "filament_sensors": {
+      "optical_sensors": {
+        "types": {
+          "break_beam": {
+            "description": "Infrared beam interruption",
+            "wavelength": "850nm to 950nm",
+            "sensitivity": "1.5mm filament detection",
+            "response_time": "<1ms",
+            "ambient_light_rejection": "Yes",
+            "manufacturers": ["BTT", "Prusa", "E3D", "Creality"],
+            "advantages": ["No contact", "High precision", "Material independent"],
+            "disadvantages": ["Affected by transparency", "Dust sensitivity"]
+          },
+          "reflective": {
+            "description": "Filament presence detection",
+            "sensing_distance": "1mm to 10mm",
+            "response_time": "<1ms",
+            "surface_requirements": "Reflective surface",
+            "manufacturers": ["Omron", "Panasonic", "Keyence"],
+            "advantages": ["Compact", "Easy installation", "Low cost"]
+          }
+        },
+        "circuit_design": {
+          "emitter_types": ["IR LED", "Red LED", "White LED"],
+          "detector_types": ["Phototransistor", "Photodiode", "Photo IC"],
+          "signal_conditioning": ["Amplification", "Filtering", "Threshold detection"],
+          "output_types": ["Digital", "Analog", "PWM"]
+        }
+      },
+      "mechanical_sensors": {
+        "types": {
+          "lever_switch": {
+            "description": "Mechanical lever actuation",
+            "actuation_force": "10gf to 50gf",
+            "lever_travel": "0.5mm to 2mm",
+            "lifespan": "100,000 to 1,000,000 cycles",
+            "manufacturers": ["Creality", "Anycubic", "Various OEM"],
+            "advantages": ["Simple", "Reliable", "Low cost"],
+            "disadvantages": ["Wear and tear", "Contact required"]
+          },
+          "roller_switch": {
+            "description": "Roller contact detection",
+            "actuation_force": "5gf to 20gf",
+            "roller_diameter": "2mm to 5mm",
+            "friction_coefficient": "0.1 to 0.3",
+            "manufacturers": ["BTT", "Prusa"],
+            "advantages": ["Low friction", "Smooth operation", "Gentle on filament"]
+          }
+        }
+      },
+      "rotary_encoders": {
+        "types": {
+          "optical_rotary": {
+            "description": "Optical encoder for filament movement",
+            "resolution": "100 to 1000 PPR",
+            "detection_threshold": "0.1mm to 1mm movement",
+            "response_time": "<1ms",
+            "manufacturers": ["BTT", "Prusa", "E3D"],
+            "applications": ["Jam detection", "Extrusion monitoring", "Flow calculation"]
+          },
+          "magnetic_rotary": {
+            "description": "Magnetic encoder for filament movement",
+            "resolution": "50 to 500 PPR",
+            "detection_threshold": "0.2mm to 2mm movement",
+            "response_time": "<0.5ms",
+            "manufacturers": ["Allegro", "Melexis"],
+            "advantages": ["Immune to dust", "Long life", "Compact"]
+          }
+        }
+      }
+    },
+    "vibration_sensors": {
+      "accelerometers": {
+        "types": {
+          "mems": {
+            "measurement_range": "±2g to ±16g",
+            "frequency_response": "0.1Hz to 1kHz",
+            "resolution": "0.001g to 0.01g",
+            "noise_density": "100µg/√Hz to 1mg/√Hz",
+            "interfaces": ["I2C", "SPI", "Analog"],
+            "manufacturers": ["STMicro", "InvenSense", "Bosch", "NXP"],
+            "applications": ["Vibration analysis", "Resonance detection", "Print quality optimization"]
+          },
+          "piezoelectric": {
+            "measurement_range": "±10g to ±100g",
+            "frequency_response": "1Hz to 10kHz",
+            "sensitivity": "10mV/g to 100mV/g",
+            "resonant_frequency": "10kHz to 50kHz",
+            "manufacturers": ["PCB Piezotronics", "Endevco", "Brüel & Kjær"],
+            "applications": ["High-frequency vibration", "Structural analysis", "Industrial monitoring"]
+          }
+        },
+        "mounting": {
+          "direct_mount": {
+            "description": "Directly attached to printer frame",
+            "coupling": "Mechanical",
+            "frequency_response": "Excellent",
+            "installation": "Screws/Adhesive"
+          },
+          "magnetic_mount": {
+            "description": "Magnetic attachment",
+            "coupling": "Good",
+            "frequency_response": "Good",
+            "installation": "Simple",
+            "limitations": "Ferrous surfaces only"
+          }
+        }
+      },
+      "vibration_analysis": {
+        "resonance_detection": {
+          "frequency_range": "10Hz to 500Hz",
+          "detection_methods": ["FFT analysis", "Peak detection", "Sweep testing"],
+          "resolution": "0.1Hz to 1Hz",
+          "applications": ["Mechanical resonance identification", "Tuning optimization"]
+        },
+        "print_quality_correlation": {
+          "parameters": ["Surface finish", "Layer adhesion", "Dimensional accuracy", "Ghosting"],
+          "threshold_values": {
+            "x_axis": "<0.05g RMS",
+            "y_axis": "<0.05g RMS",
+            "z_axis": "<0.1g RMS"
+          },
+          "compensation_methods": ["Input shaping", "Pressure advance", "Acceleration limiting"]
+        }
+      }
+    },
+    "pressure_sensors": {
+      "nozzle_pressure": {
+        "types": {
+          "piezoresistive": {
+            "pressure_range": "0 to 100 MPa",
+            "accuracy": "±0.1% to ±1% FS",
+            "response_time": "0.1ms to 1ms",
+            "temperature_compensation": "Yes",
+            "manufacturers": ["Kistler", "Honeywell", "TE Connectivity", "Sensata"],
+            "applications": ["Extrusion pressure monitoring", "Clog detection", "Flow control"]
+          },
+          "piezoelectric": {
+            "pressure_range": "0 to 500 MPa",
+            "accuracy": "±0.5% to ±2% FS",
+            "response_time": "0.01ms to 0.1ms",
+            "frequency_response": "DC to 100kHz",
+            "manufacturers": ["PCB Piezotronics", "Kistler", "Dytran"],
+            "applications": ["High-frequency pressure monitoring", "Dynamic pressure analysis"]
+          }
+        },
+        "installation": {
+          "integrated_nozzle": {
+            "description": "Built into nozzle design",
+            "advantages": ["Direct measurement", "No dead volume"],
+            "disadvantages": ["Complex design", "High cost"]
+          },
+          "upstream_sensor": {
+            "description": "Before hotend",
+            "advantages": ["Simpler installation", "Lower cost"],
+            "disadvantages": ["Indirect measurement", "Dead volume"]
+          }
+        }
+      },
+      "chamber_pressure": {
+        "types": {
+          "differential_pressure": {
+            "pressure_range": "±1000 Pa",
+            "accuracy": "±1 Pa to ±10 Pa",
+            "response_time": "10ms to 100ms",
+            "interfaces": ["I2C", "SPI", "Analog"],
+            "manufacturers": ["Sensirion", "Honeywell", "TE Connectivity"],
+            "applications": ["Pressure differential control", "Ventilation monitoring"]
+          },
+          "absolute_pressure": {
+            "pressure_range": "300 to 1100 hPa",
+            "accuracy": "±0.1 hPa to ±1 hPa",
+            "resolution": "0.01 hPa to 0.1 hPa",
+            "manufacturers": ["Bosch", "Sensirion", "STMicro"],
+            "applications": ["Atmospheric pressure monitoring", "Altitude compensation"]
+          }
+        }
+      }
+    },
+    "air_quality_sensors": {
+      "particulate_matter": {
+        "types": {
+          "optical_particle_counter": {
+            "particle_sizes": ["PM1", "PM2.5", "PM10"],
+            "concentration_range": "0 to 1000 µg/m³",
+            "accuracy": "±10% to ±20%",
+            "flow_rate": "0.1 to 1.0 L/min",
+            "laser_wavelength": "650nm to 850nm",
+            "manufacturers": ["Plantower", "Sensirion", "Alphasense", "TSI"],
+            "applications": ["Air quality monitoring", "Ventilation control", "Health safety"]
+          },
+          "light_scattering": {
+            "detection_range": "0.3µm to 10µm",
+            "concentration_range": "0 to 2000 µg/m³",
+            "response_time": "1 to 10 seconds",
+            "manufacturers": ["Honeywell", "Sharp", "Amphenol"],
+            "advantages": ["Low cost", "Compact size", "Simple integration"]
+          }
+        }
+      },
+      "gas_sensors": {
+        "types": {
+          "voc_sensors": {
+            "gases_detected": ["Benzene", "Toluene", "Xylene", "Formaldehyde", "Acetone"],
+            "concentration_range": "0 to 1000 ppm",
+            "accuracy": "±10% to ±30%",
+            "response_time": "30 to 300 seconds",
+            "technologies": ["Metal oxide", "Electrochemical", "Photoionization"],
+            "manufacturers": ["Figaro", "Alphasense", "Sensirion", "Aeroqual"],
+            "applications": ["Hazardous gas detection", "Air quality control", "Safety monitoring"]
+          },
+          "co2_sensors": {
+            "types": ["NDIR", "Electrochemical"],
+            "measurement_range": "0 to 5000 ppm",
+            "accuracy": "±30 ppm to ±100 ppm",
+            "resolution": "1 ppm to 10 ppm",
+            "manufacturers": ["Sensirion", "Amphenol", "SenseAir", "Vaisala"],
+            "applications": ["Ventilation control", "Air quality monitoring", "Safety systems"]
+          }
+        }
+      }
+    },
+    "power_monitoring": {
+      "current_sensors": {
+        "types": {
+          "hall_effect": {
+            "current_range": "0 to 100A",
+            "accuracy": "±0.5% to ±2%",
+            "isolation": "3000V AC",
+            "response_time": "3µs to 10µs",
+            "manufacturers": ["Allegro", "Honeywell", "LEM", "CR Magnetics"],
+            "applications": ["Motor current monitoring", "Power consumption analysis", "Overload protection"]
+          },
+          "shunt_resistor": {
+            "resistance_values": "0.001Ω to 0.1Ω",
+            "power_rating": "1W to 50W",
+            "current_range": "0 to 50A",
+            "accuracy": "±0.1% to ±1%",
+            "manufacturers": ["Vishay", "Bourns", "TE Connectivity"],
+            "advantages": ["Low cost", "High accuracy", "Linear response"]
+          }
+        }
+      },
+      "voltage_sensing": {
+        "types": {
+          "resistive_divider": {
+            "attenuation_ratio": "10:1 to 1000:1",
+            "accuracy": "±0.1% to ±1%",
+            "bandwidth": "DC to 100kHz",
+            "applications": ["Power supply monitoring", "Battery voltage tracking"]
+          },
+          "isolated_amplifier": {
+            "isolation_voltage": "1000V to 5000V",
+            "accuracy": "±0.05% to ±0.5%",
+            "bandwidth": "DC to 100kHz",
+            "manufacturers": ["Texas Instruments", "Analog Devices", "Avago"],
+            "applications": ["High voltage monitoring", "Safety systems"]
+          }
+        }
+      }
+    },
+    "diagnostic_systems": {
+      "performance_monitoring": {
+        "metrics": {
+          "extruder_efficiency": {
+            "calculation": "Actual flow rate / Commanded flow rate",
+            "normal_range": "95% to 105%",
+            "warning_threshold": "90% to 110%",
+            "critical_threshold": "80% to 120%",
+            "corrective_actions": ["Clean nozzle", "Calibrate steps/mm", "Check filament quality"]
+          },
+          "motor_temperature": {
+            "measurement_points": ["X motor", "Y motor", "Z motor", "Extruder motor"],
+            "normal_range": "20°C to 60°C",
+            "warning_threshold": "70°C to 80°C",
+            "critical_threshold": "85°C to 95°C",
+            "corrective_actions": ["Reduce current", "Improve cooling", "Check for binding"]
+          },
+          "mechanical_resonance": {
+            "frequency_analysis": "10Hz to 500Hz",
+            "threshold_levels": ["<0.05g", "0.05-0.1g", ">0.1g"],
+            "compensation_methods": ["Input shaping", "Acceleration limiting", "Mechanical damping"]
+          }
+        }
+      },
+      "predictive_maintenance": {
+        "wear_indicators": {
+          "bearing_wear": {
+            "indicators": ["Increased noise", "Higher current draw", "Temperature rise", "Vibration increase"],
+            "measurement_methods": ["Acoustic analysis", "Current monitoring", "Temperature sensors", "Vibration sensors"],
+            "replacement_schedule": "1000 to 5000 hours based on usage"
+          },
+          "belt_wear": {
+            "indicators": ["Tooth wear", "Elongation", "Cracking", "Loss of tension"],
+            "measurement_methods": ["Visual inspection", "Tension measurement", "Backlash testing"],
+            "replacement_schedule": "500 to 2000 hours"
+          },
+          "nozzle_wear": {
+            "indicators": ["Increased diameter", "Surface roughness", "Flow reduction", "Pressure increase"],
+            "measurement_methods": ["Microscopic inspection", "Flow rate testing", "Pressure monitoring"],
+            "replacement_schedule": "200 to 1000 hours based on material abrasiveness"
+          }
+        }
+      },
+      "error_detection": {
+        "types": {
+          "layer_shift": {
+            "detection_methods": ["Position monitoring", "Current spike analysis", "Visual inspection"],
+            "response_actions": ["Emergency stop", "Position correction", "Resume from last good layer"],
+            "prevention": ["Improved belt tension", "Reduced acceleration", "Better motor current"]
+          },
+          "extrusion_failure": {
+            "detection_methods": ["Filament sensor", "Pressure monitoring", "Current analysis", "Visual inspection"],
+            "response_actions": ["Pause print", "Clean nozzle", "Reload filament", "Resume from pause"],
+            "prevention": ["Regular maintenance", "Quality filament", "Proper temperature settings"]
+          },
+          "mechanical_failure": {
+            "detection_methods": ["Vibration analysis", "Acoustic monitoring", "Current monitoring", "Position errors"],
+            "response_actions": ["Emergency stop", "Error reporting", "Maintenance alerts"],
+            "prevention": ["Regular inspection", "Proper lubrication", "Load monitoring"]
+          }
+        }
+      }
+    },
+    "calibration_systems": {
+      "sensor_calibration": {
+        "temperature_calibration": {
+          "methods": ["Ice bath", "Boiling water", "Reference thermometer", "Dry block calibrator"],
+          "reference_temperatures": ["0°C", "100°C", "150°C", "200°C"],
+          "accuracy_requirements": "±0.1°C to ±1°C",
+          "calibration_interval": "6 to 12 months",
+          "documentation": "Calibration certificates, adjustment logs, uncertainty budgets"
+        },
+        "position_calibration": {
+          "methods": ["Laser interferometry", "Calibration blocks", "Dial indicators", "CMM measurement"],
+          "accuracy_requirements": "±0.001mm to ±0.1mm",
+          "calibration_interval": "3 to 6 months",
+          "reference_standards": ["Gauge blocks", "Laser calibration systems", "CMM machines"]
+        }
+      },
+      "automatic_calibration": {
+        "bed_leveling": {
+          "methods": ["3-point leveling", "Mesh bed leveling", "Auto bed leveling", "Manual leveling"],
+          "probe_types": ["Inductive", "Capacitive", "Mechanical", "Optical"],
+          "accuracy": "±0.01mm to ±0.1mm",
+          "frequency": "Before each print or daily"
+        },
+        "extruder_calibration": {
+          "methods": ["Flow rate calibration", "Pressure advance calibration", "Linear advance calibration"],
+          "accuracy_requirements": "±1% to ±5%",
+          "frequency": "Material change or weekly"
+        },
+        "motion_calibration": {
+          "methods": ["Input shaping calibration", "Acceleration tuning", "Jerk optimization"],
+          "measurement_tools": ["Accelerometers", "Laser sensors", "High-speed cameras"],
+          "frequency": "Mechanical changes or monthly"
+        }
+      }
+    },
+    "data_logging": {
+      "parameters": {
+        "temperature": ["Hotend", "Bed", "Chamber", "Motors", "Electronics"],
+        "position": ["X", "Y", "Z", "E", "Homing status"],
+        "motion": ["Velocity", "Acceleration", "Jerk", "Input shaping"],
+        "extrusion": ["Flow rate", "Pressure", "Filament usage", "Extruder steps"],
+        "power": ["Current", "Voltage", "Power consumption", "Energy usage"],
+        "environmental": ["Temperature", "Humidity", "Pressure", "Air quality"],
+        "diagnostic": ["Error codes", "Warning messages", "System status", "Maintenance alerts"]
+      },
+      "sampling_rates": {
+        "high_speed": "1kHz to 10kHz (accelerometers, pressure sensors)",
+        "medium_speed": "10Hz to 100Hz (position, temperature)",
+        "low_speed": "0.1Hz to 1Hz (environmental, power consumption)",
+        "event_driven": "On-demand (error events, calibration results)"
+      },
+      "storage_methods": {
+        "local_storage": ["SD card", "Internal flash", "USB storage"],
+        "network_storage": ["Cloud upload", "Local network", "Database storage"],
+        "real_time_streaming": ["WebSocket", "MQTT", "TCP/IP", "Serial"]
+      }
+    }
+  }
+}

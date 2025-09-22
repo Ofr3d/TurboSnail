@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../core/mesh.hpp"
-#include "../core/types.hpp"
+#include "../engine/mesh.hpp"
+#include "../engine/types.hpp"
 #include <string>
 
 // MINIMAL APPLICATION STATE - Single source of truth

@@ -1,16 +1,25 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="16.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <ClCompile Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\src\main.cpp">
+    <ClCompile Include="D:\TurboSnail\imgui_impl_win32.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\TurboSnail\imgui_impl_dx11.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\TurboSnail\minimal_renderer3d.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\TurboSnail\turbo_snail_main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <CustomBuild Include="C:\Users\O DdD\Desktop\Mako family\Turbo Snail\CMakeLists.txt" />
+    <CustomBuild Include="D:\TurboSnail\CMakeLists.txt" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Source Files">
-      <UniqueIdentifier>{CAB7265A-CCD2-3305-BCC2-AF38ED64ED54}</UniqueIdentifier>
+      <UniqueIdentifier>{AFB4A7B4-9672-3CBF-84C4-16A65F347E63}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

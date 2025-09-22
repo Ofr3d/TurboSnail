@@ -149,11 +149,17 @@ public:
                               const GCodeSettings& settings);
     
     /**
-     * @brief Generate G-code with advanced features
+     * @brief Generate G-code with advanced industrial-grade optimization
+     * @param layer_contours Vector of polygon contours for each layer
+     * @param layer_heights Z-heights for each layer
+     * @param settings G-code generation settings
+     * @param enable_optimization Enable industrial-grade optimization
+     * @return Generated G-code result with optimization
      */
     GCodeResult generate_advanced_gcode(const std::vector<geometry::Polygons>& layer_contours,
                                        const std::vector<double>& layer_heights,
-                                       const GCodeSettings& settings);
+                                       const GCodeSettings& settings,
+                                       bool enable_optimization = true);
     
     /**
      * @brief Set progress callback for long operations
@@ -181,6 +187,9 @@ private:
     // Macro system integration
     std::unique_ptr<config::MacroManager> macro_manager_;
     config::MacroContext macro_context_;
+
+    // Industrial optimization system
+    std::unique_ptr<class IndustrialOptimizationManager> optimization_manager_;
     
     // G-code generation methods  
     void generate_header(const GCodeSettings& settings);

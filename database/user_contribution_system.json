@@ -1,0 +1,398 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2025-01-17",
+  "description": "Community-driven printer profile contribution and validation system",
+
+  "contribution_workflow": {
+    "stages": [
+      {
+        "stage": 1,
+        "name": "Draft Creation",
+        "description": "User creates initial printer profile draft",
+        "estimated_time": "15-30 minutes",
+        "required_fields": ["manufacturer", "model", "build_volume", "nozzle_options"],
+        "tools": ["Quick Setup Wizard", "Template Generator", "Import from Slicer"]
+      },
+      {
+        "stage": 2,
+        "name": "Self Validation",
+        "description": "User validates profile against own printer",
+        "estimated_time": "1-2 hours",
+        "tests": ["Print Test", "Temperature Calibration", "Camera Test", "Connectivity Test"],
+        "required_evidence": ["Successful print photos", "Temperature readings", "Camera connection proof"]
+      },
+      {
+        "stage": 3,
+        "name": "Community Review",
+        "description": "Community members review and test the profile",
+        "estimated_time": "3-7 days",
+        "reviewers_needed": 3,
+        "review_criteria": ["Accuracy", "Completeness", "Safety", "Performance"]
+      },
+      {
+        "stage": 4,
+        "name": "Moderator Approval",
+        "description": "Moderator performs final validation",
+        "estimated_time": "1-2 days",
+        "approval_criteria": ["Technical accuracy", "Safety compliance", "Documentation quality"]
+      },
+      {
+        "stage": 5,
+        "name": "Database Integration",
+        "description": "Profile is integrated into main database",
+        "estimated_time": "1-2 hours",
+        "integration_tasks": ["Data normalization", "Cross-reference update", "Index creation"]
+      }
+    ]
+  },
+
+  "contribution_templates": {
+    "printer_profile_submission": {
+      "basic_info": {
+        "manufacturer": {"type": "text", "required": true, "validation": "manufacturer_list"},
+        "model": {"type": "text", "required": true, "validation": "alphanumeric_hyphen"},
+        "variant": {"type": "text", "required": false, "validation": "alphanumeric_hyphen_space"},
+        "category": {"type": "select", "required": true, "options": ["FFF/FDM", "SLA/Resin", "CNC", "Other"]},
+        "target_market": {"type": "select", "required": true, "options": ["consumer", "professional", "industrial", "educational"]},
+        "release_year": {"type": "number", "required": false, "min": 2000, "max": 2030}
+      },
+
+      "physical_specs": {
+        "build_volume_x": {"type": "number", "required": true, "min": 50, "max": 1000, "unit": "mm"},
+        "build_volume_y": {"type": "number", "required": true, "min": 50, "max": 1000, "unit": "mm"},
+        "build_volume_z": {"type": "number", "required": true, "min": 50, "max": 1000, "unit": "mm"},
+        "dimensions_width": {"type": "number", "required": false, "min": 100, "max": 2000, "unit": "mm"},
+        "dimensions_depth": {"type": "number", "required": false, "min": 100, "max": 2000, "unit": "mm"},
+        "dimensions_height": {"type": "number", "required": false, "min": 100, "max": 2000, "unit": "mm"},
+        "weight": {"type": "number", "required": false, "min": 1, "max": 500, "unit": "kg"},
+        "enclosure": {"type": "select", "required": true, "options": ["none", "partial", "full", "optional"]},
+        "heated_bed": {"type": "boolean", "required": true},
+        "max_bed_temp": {"type": "number", "required": true, "min": 0, "max": 200, "unit": "°C"},
+        "max_extruder_temp": {"type": "number", "required": true, "min": 100, "max": 500, "unit": "°C"}
+      },
+
+      "performance": {
+        "max_print_speed": {"type": "number", "required": true, "min": 10, "max": 500, "unit": "mm/s"},
+        "max_travel_speed": {"type": "number", "required": true, "min": 20, "max": 500, "unit": "mm/s"},
+        "max_acceleration": {"type": "number", "required": false, "min": 100, "max": 50000, "unit": "mm/s²"},
+        "nozzle_options": {"type": "array", "required": true, "items": {"type": "number", "min": 0.1, "max": 2.0}},
+        "default_nozzle": {"type": "number", "required": true, "min": 0.1, "max": 2.0},
+        "filament_types": {"type": "array", "required": true, "items": {"type": "string", "validation": "material_list"}},
+        "multi_material": {"type": "boolean", "required": true},
+        "max_materials": {"type": "number", "required": false, "min": 1, "max": 16}
+      },
+
+      "connectivity": {
+        "network": {"type": "select", "required": true, "options": ["none", "usb", "ethernet", "wifi", "wifi_ethernet"]},
+        "protocols": {"type": "array", "required": false, "items": {"type": "string", "options": ["HTTP", "HTTPS", "FTP", "MQTT", "SSH"]}},
+        "ports": {"type": "array", "required": false, "items": {"type": "number", "min": 1, "max": 65535}},
+        "api_support": {"type": "boolean", "required": true},
+        "camera_support": {"type": "boolean", "required": true}
+      },
+
+      "camera": {
+        "built_in": {"type": "boolean", "required": true},
+        "type": {"type": "text", "required": false, "validation": "camera_type"},
+        "protocols": {"type": "array", "required": false, "items": {"type": "string", "options": ["HTTP", "MJPEG", "RTSP", "WebRTC"]}},
+        "url_patterns": {"type": "array", "required": false, "items": {"type": "string", "validation": "url_pattern"}},
+        "authentication_required": {"type": "boolean", "required": false},
+        "authentication_method": {"type": "select", "required": false, "options": ["none", "basic", "digest", "bearer", "api_key"]},
+        "resolution": {"type": "text", "required": false, "validation": "resolution_format"},
+        "fps": {"type": "number", "required": false, "min": 1, "max": 60}
+      },
+
+      "testing_evidence": {
+        "test_print_successful": {"type": "boolean", "required": true},
+        "test_print_photos": {"type": "array", "required": true, "items": {"type": "string", "validation": "image_url"}},
+        "camera_connection_test": {"type": "boolean", "required": true},
+        "temperature_calibration": {"type": "boolean", "required": true},
+        "performance_validation": {"type": "boolean", "required": true},
+        "additional_notes": {"type": "text", "required": false, "max_length": 1000}
+      }
+    },
+
+    "filament_profile_submission": {
+      "basic_info": {
+        "manufacturer": {"type": "text", "required": true, "validation": "manufacturer_list"},
+        "material_name": {"type": "text", "required": true, "validation": "material_name"},
+        "material_type": {"type": "select", "required": true, "options": ["PLA", "PLA+", "PETG", "ABS", "TPU", "PC", "Nylon", "PVA", "HIPS", "ASA", "Other"]},
+        "category": {"type": "select", "required": true, "options": ["Standard", "Advanced", "Flexible", "Specialty", "Engineering"]},
+        "color": {"type": "text", "required": false, "validation": "color_name"},
+        "spool_weight": {"type": "number", "required": false, "min": 100, "max": 5000, "unit": "g"},
+        "diameter": {"type": "number", "required": true, "min": 1.5, "max": 3.0, "unit": "mm"},
+        "price_per_kg": {"type": "number", "required": false, "min": 5, "max": 1000, "unit": "USD"}
+      },
+
+      "physical_properties": {
+        "density": {"type": "number", "required": true, "min": 0.5, "max": 3.0, "unit": "g/cm³"},
+        "tensile_strength": {"type": "number", "required": false, "min": 10, "max": 200, "unit": "MPa"},
+        "elongation_at_break": {"type": "number", "required": false, "min": 1, "max": 500, "unit": "%"},
+        "glass_transition_temp": {"type": "number", "required": false, "min": -50, "max": 300, "unit": "°C"},
+        "melting_point": {"type": "number", "required": false, "min": 100, "max": 400, "unit": "°C"}
+      },
+
+      "print_settings": {
+        "temp_min": {"type": "number", "required": true, "min": 150, "max": 400, "unit": "°C"},
+        "temp_max": {"type": "number", "required": true, "min": 150, "max": 400, "unit": "°C"},
+        "temp_optimal": {"type": "number", "required": true, "min": 150, "max": 400, "unit": "°C"},
+        "bed_temp_min": {"type": "number", "required": true, "min": 0, "max": 150, "unit": "°C"},
+        "bed_temp_max": {"type": "number", "required": true, "min": 0, "max": 150, "unit": "°C"},
+        "bed_temp_optimal": {"type": "number", "required": true, "min": 0, "max": 150, "unit": "°C"},
+        "cooling_required": {"type": "boolean", "required": true},
+        "retraction_distance": {"type": "number", "required": false, "min": 0.4, "max": 8.0, "unit": "mm"}
+      },
+
+      "testing_evidence": {
+        "test_print_successful": {"type": "boolean", "required": true},
+        "print_quality_rating": {"type": "number", "required": true, "min": 1, "max": 5},
+        "ease_of_use_rating": {"type": "number", "required": true, "min": 1, "max": 5},
+        "recommended_applications": {"type": "array", "required": true, "items": {"type": "string"}},
+        "notes": {"type": "text", "required": false, "max_length": 500}
+      }
+    }
+  },
+
+  "validation_system": {
+    "automated_checks": {
+      "data_integrity": {
+        "required_fields_present": true,
+        "data_types_correct": true,
+        "value_ranges_valid": true,
+        "no_duplicate_entries": true
+      },
+
+      "technical_validation": {
+        "build_volume_reasonable": true,
+        "temperature_ranges_realistic": true,
+        "speed_values_plausible": true,
+        "url_formats_valid": true
+      },
+
+      "compatibility_validation": {
+        "printer_material_compatibility": true,
+        "camera_protocol_support": true,
+        "api_capability_consistency": true
+      }
+    },
+
+    "community_review": {
+      "review_criteria": {
+        "technical_accuracy": {"weight": 0.3, "description": "Is the technical information correct?"},
+        "completeness": {"weight": 0.2, "description": "Is all required information present?"},
+        "safety_compliance": {"weight": 0.25, "description": "Does the profile follow safety guidelines?"},
+        "performance_validation": {"weight": 0.15, "description": "Does the profile work as described?"},
+        "documentation_quality": {"weight": 0.1, "description": "Is the profile well documented?"}
+      },
+
+      "review_process": {
+        "minimum_reviewers": 3,
+        "review_period_days": 7,
+        "approval_threshold": 0.8,
+        "conflict_resolution": "moderator_vote"
+      },
+
+      "reviewer_requirements": {
+        "minimum_contributions": 2,
+        "community_reputation": 0.7,
+        "technical_expertise": "verified"
+      }
+    },
+
+    "moderator_guidelines": {
+      "approval_criteria": [
+        "All required fields completed",
+        "Automated validation passed",
+        "Community review score ≥ 80%",
+        "Test evidence provided and verified",
+        "Safety guidelines followed",
+        "Documentation complete and clear"
+      ],
+
+      "rejection_reasons": [
+        "Missing critical information",
+        "Technical inaccuracies",
+        "Safety concerns",
+        "Insufficient testing evidence",
+        "Duplicate of existing profile",
+        "Violation of community guidelines"
+      ],
+
+      "escalation_procedures": {
+        "disputed_approval": "senior_moderator_review",
+        "technical_complexity": "expert_consultation",
+        "safety_concerns": "immediate_rejection",
+        "policy_violation": "administrative_review"
+      }
+    }
+  },
+
+  "reputation_system": {
+    "user_levels": [
+      {
+        "level": "Novice",
+        "min_reputation": 0,
+        "max_reputation": 100,
+        "privileges": ["create_drafts", "comment_on_profiles"],
+        "limitations": ["cannot_submit_final", "cannot_review"]
+      },
+      {
+        "level": "Contributor",
+        "min_reputation": 100,
+        "max_reputation": 500,
+        "privileges": ["submit_profiles", "review_profiles", "edit_own_profiles"],
+        "limitations": ["cannot_moderate", "limited_batch_processing"]
+      },
+      {
+        "level": "Expert",
+        "min_reputation": 500,
+        "max_reputation": 1500,
+        "privileges": ["batch_processing", "advanced_validation", "mentor_new_users"],
+        "limitations": ["cannot_moderate"]
+      },
+      {
+        "level": "Moderator",
+        "min_reputation": 1500,
+        "max_reputation": 5000,
+        "privileges": ["moderate_submissions", "resolve_disputes", "access_analytics"],
+        "limitations": ["cannot_ban_users"]
+      },
+      {
+        "level": "Administrator",
+        "min_reputation": 5000,
+        "max_reputation": null,
+        "privileges": ["full_system_access", "user_management", "system_configuration"],
+        "limitations": []
+      }
+    ],
+
+    "reputation_events": {
+      "profile_submission": {"points": 50, "conditions": ["approved", "no_revisions"]},
+      "profile_review": {"points": 20, "conditions": ["constructive", "helpful"]},
+      "bug_report": {"points": 30, "conditions": ["verified", "resolved"]},
+      "documentation": {"points": 25, "conditions": ["comprehensive", "helpful"]},
+      "mentoring": {"points": 40, "conditions": ["positive_feedback", "user_improvement"]},
+      "moderation": {"points": 35, "conditions": ["fair", "timely"]},
+      "quality_contribution": {"points": 15, "conditions": ["upvotes", "engagement"]},
+      "community_help": {"points": 10, "conditions": ["helpful_responses"]}
+    },
+
+    "penalties": {
+      "inaccurate_submission": {"points": -30, "conditions": ["verified_inaccuracy"]},
+      "poor_review": {"points": -20, "conditions": ["unconstructive", "incorrect"]},
+      "policy_violation": {"points": -50, "conditions": ["verified_violation"]},
+      "spam": {"points": -100, "conditions": ["repeated_spam"]}
+    }
+  },
+
+  "quality_metrics": {
+    "profile_quality_score": {
+      "completeness": {"weight": 0.2, "max_points": 20},
+      "accuracy": {"weight": 0.3, "max_points": 30},
+      "documentation": {"weight": 0.15, "max_points": 15},
+      "testing_evidence": {"weight": 0.25, "max_points": 25},
+      "community_feedback": {"weight": 0.1, "max_points": 10}
+    },
+
+    "performance_tracking": {
+      "successful_prints": {"metric": "percentage", "target": ">90%"},
+      "user_satisfaction": {"metric": "rating", "target": ">4.0"},
+      "adoption_rate": {"metric": "percentage", "target": ">50%"},
+      "issue_reports": {"metric": "count", "target": "<2%"},
+      "update_frequency": {"metric": "months", "target": "<6"}
+    }
+  },
+
+  "analytics_and_reporting": {
+    "contribution_statistics": {
+      "total_profiles_submitted": "count",
+      "approval_rate": "percentage",
+      "average_review_time": "duration",
+      "top_contributors": "leaderboard",
+      "popular_printers": "ranking",
+      "trending_materials": "trend_analysis"
+    },
+
+    "quality_metrics": {
+      "profile_quality_distribution": "histogram",
+      "user_reputation_distribution": "histogram",
+      "community_engagement": "time_series",
+      "issue_resolution_time": "average",
+      "user_retention_rate": "percentage"
+    },
+
+    "system_health": {
+      "validation_errors": "count",
+      "system_uptime": "percentage",
+      "response_time": "average",
+      "database_size": "growth_rate",
+      "active_users": "count"
+    }
+  },
+
+  "api_endpoints": {
+    "submissions": {
+      "create_draft": "POST /api/contributions/drafts",
+      "submit_profile": "POST /api/contributions/profiles",
+      "upload_evidence": "POST /api/contributions/evidence",
+      "check_status": "GET /api/contributions/status/:id",
+      "list_contributions": "GET /api/contributions/user/:userId"
+    },
+
+    "review": {
+      "assign_review": "POST /api/review/assign",
+      "submit_review": "POST /api/review/submit",
+      "request_changes": "POST /api/review/changes",
+      "approve_profile": "POST /api/review/approve",
+      "reject_profile": "POST /api/review/reject"
+    },
+
+    "moderation": {
+      "approve_submission": "POST /api/moderation/approve",
+      "reject_submission": "POST /api/moderation/reject",
+      "escalate_issue": "POST /api/moderation/escalate",
+      "manage_users": "POST /api/moderation/users",
+      "view_reports": "GET /api/moderation/reports"
+    },
+
+    "public": {
+      "search_profiles": "GET /api/profiles/search",
+      "get_profile": "GET /api/profiles/:id",
+      "list_contributors": "GET /api/contributors",
+      "get_statistics": "GET /api/statistics"
+    }
+  },
+
+  "integration_with_main_system": {
+    "database_sync": {
+      "frequency": "real_time",
+      "validation_required": true,
+      "backup_procedure": "automatic",
+      "rollback_capability": true
+    },
+
+    "user_account_integration": {
+      "single_sign_on": true,
+      "reputation_sync": true,
+      "permission_inheritance": true,
+      "activity_tracking": true
+    },
+
+    "workflow_integration": {
+      "profile_import": true,
+      "validation_checks": true,
+      "community_review": true,
+      "database_update": true,
+      "notification_system": true
+    }
+  },
+
+  "metadata": {
+    "system_version": "1.0.0",
+    "last_updated": "2025-01-17",
+    "supported_contribution_types": ["printer_profiles", "filament_profiles", "process_profiles", "camera_configurations"],
+    "total_users_target": 10000,
+    "expected_annual_contributions": 5000,
+    "moderation_team_size": 10,
+    "community_guidelines_version": "1.0"
+  }
+}

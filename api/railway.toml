@@ -1,0 +1,77 @@
+# Railway Deployment Configuration for TurboSnail API Server
+
+[build]
+  builder = "nixpacks"
+  buildCommand = "npm ci && npm run build"
+
+[deploy]
+  numReplicas = 1
+  restartPolicyType = "on-failure"
+  restartPolicyMaxRetries = 3
+
+  # Resource limits (Railway free tier: $5 credit)
+  [[deploy.resources]]
+    memory = "512Mi"
+    cpu = "0.5"
+
+  # Health check configuration
+  [deploy.healthCheck]
+    path = "/health"
+    port = 3000
+    initialDelaySeconds = 30
+    periodSeconds = 10
+    timeoutSeconds = 5
+    failureThreshold = 3
+
+[environments.production]
+  # Environment variables for production
+  NODE_ENV = "production"
+  PORT = "3000"
+
+  # Database configuration
+  # MONGODB_ATLAS_URL = "set in Railway dashboard"
+  # JWT_SECRET = "set in Railway dashboard"
+
+  # MQTT configuration
+  MQTT_URL = "mqtt://broker.emqx.io:1883"
+  MQTT_PASSWORD = "set in Railway dashboard"
+
+  # File upload configuration
+  MAX_FILE_SIZE = "100MB"
+  CORS_ORIGIN = "https://turbosnail.com"
+
+  # SSL configuration (automatic with Railway)
+  FORCE_HTTPS = "true"
+
+[environments.development]
+  NODE_ENV = "development"
+  PORT = "3000"
+
+  # Local development database
+  MONGODB_URL = "mongodb://localhost:27017/turbosnail_dev"
+  MQTT_URL = "mqtt://broker.emqx.io:1883"
+  CORS_ORIGIN = "*"
+
+# Services configuration
+[[services]]
+  name = "api"
+  source = "."
+
+  [services.build]
+    command = "npm ci"
+
+  [services.run]
+    command = "npm start"
+
+  [[services.ports]]
+    containerPort = 3000
+    protocol = "http"
+
+# Add-ons (optional paid services)
+# [[addons]]
+#   type = "postgresql"
+#   name = "turbosnail-db"
+#
+# [[addons]]
+#   type = "redis"
+#   name = "turbosnail-cache"
