@@ -1,9 +1,16 @@
 /**
  * @file turbo_snail_main.cpp
- * @brief Complete working TurboSnail application with TurboSnail integration
+ * @brief LEGACY - This file is replaced by the new modular architecture
  *
- * This is a fully functional GUI application that demonstrates the complete
- * TurboSnail system with all features working.
+ * This file has been replaced by a clean, modular architecture in src/gui/
+ * The new implementation provides:
+ * - Proper separation of concerns
+ * - MVC pattern implementation
+ * - Reusable components
+ * - Better maintainability
+ * - Integration with existing SlicerApp
+ *
+ * Use src/main.cpp as the new entry point.
  */
 
 #include <windows.h>
@@ -261,7 +268,6 @@ float4 main(PS_INPUT input) : SV_TARGET
 )";
 
 // Application state
-static bool g_show_demo_window = true;
 static bool g_show_turbo_snail_controls = true;
 static ImVec4 g_clear_color = ImVec4(0.05f, 0.05f, 0.1f, 1.0f);  // Darker background for better model visibility
 
@@ -871,7 +877,6 @@ void RenderGUI() {
         }
 
         if (ImGui::BeginMenu("View")) {
-            ImGui::MenuItem("Show Demo Window", nullptr, &g_show_demo_window);
             ImGui::MenuItem("Show TurboSnail Controls", nullptr, &g_show_turbo_snail_controls);
             ImGui::MenuItem("Show Mesh Analysis", nullptr, &g_show_mesh_analysis);
             ImGui::EndMenu();
@@ -1009,9 +1014,7 @@ void RenderGUI() {
     if (ImGui::Button("🔄 Auto-orient")) {
         // TODO: Implement automatic bed orientation
     }
-    ImGui::SameLine();
-    ImGui::Checkbox("🔍 Debug Info", &g_show_demo_window);
-
+  
     ImGui::SameLine();
     ImGui::Spacing();
     ImGui::SameLine();
@@ -1563,11 +1566,6 @@ void RenderGUI() {
     }
 
     ImGui::End();
-
-    // Demo window (for testing)
-    if (g_show_demo_window) {
-        ImGui::ShowDemoWindow(&g_show_demo_window);
-    }
 }
 
 // Enhanced STL file loader with mesh repair integration

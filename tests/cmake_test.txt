@@ -1,0 +1,46 @@
+# CMake configuration for project management tests
+cmake_minimum_required(VERSION 3.27)
+
+project(TurboSnailProjectManagementTests)
+
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Add test source files
+set(TEST_SOURCES
+    project_management_test.cpp
+)
+
+# Add test executable
+add_executable(project_management_tests ${TEST_SOURCES})
+
+# Include directories
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/..)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../config)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../application)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../utils)
+
+# Link libraries
+target_link_libraries(project_management_tests
+    # Google Test
+    gtest
+    gtest_main
+
+    # Project dependencies
+    turbo_snail_core
+)
+
+# Copy test resources
+file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/test_data DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+
+# Enable testing
+enable_testing()
+
+# Add test
+add_test(NAME ProjectManagementTests COMMAND project_management_tests)
+
+# Test properties
+set_tests_properties(ProjectManagementTests PROPERTIES
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+)

@@ -397,7 +397,8 @@
       "Bash(simple_memory_test.exe:*)",
       "Bash(\"./build/bin/Debug/simple_memory_test.exe\")",
       "Read(//d/**)",
-      "Bash(./build/Release/turbo_snail_clean_gui.exe:*)"
+      "Bash(./build/Release/turbo_snail_clean_gui.exe:*)",
+      "Bash(awk:*)"
     ],
     "deny": [],
     "ask": []

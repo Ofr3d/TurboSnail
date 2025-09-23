@@ -31,7 +31,13 @@ enum class MemoryStrategy {
     DYNAMIC,        // Dynamic allocation/deallocation
     HYBRID,         // Hybrid pool + dynamic allocation
     CONSERVATIVE,   // Minimal memory usage
-    AGGRESSIVE      // Maximum performance
+    AGGRESSIVE,      // Maximum performance
+    ZERO_COPY,      // Zero-copy memory for CPU-GPU sharing
+    PINNED,         // Pinned memory for fast transfers
+    DEVICE_LOCAL,   // GPU-only memory for optimal performance
+    HOST_VISIBLE,   // CPU-visible GPU memory
+    STAGING,        // Staging memory for transfers
+    SPARSE          // Sparse memory for large allocations
 };
 
 /**
@@ -53,13 +59,19 @@ enum class BufferType {
  */
 struct MemoryBuffer {
     void* device_ptr = nullptr;
+    void* host_ptr = nullptr;
     size_t size_bytes = 0;
     BufferType type = BufferType::TEMPORARY;
+    MemoryStrategy strategy = MemoryStrategy::DYNAMIC;
     std::string name;
     bool is_pooled = false;
+    bool is_mapped = false;
+    bool is_pinned = false;
+    bool is_zero_copy = false;
     std::chrono::steady_clock::time_point last_access;
     uint32_t access_count = 0;
     bool is_locked = false;
+    uint32_t gpu_device_id = 0;
 
     MemoryBuffer() = default;
     MemoryBuffer(void* ptr, size_t size, BufferType t, const std::string& n)
@@ -195,9 +207,55 @@ public:
     bool transfer_from_gpu(void* device_ptr, void* host_ptr, size_t size);
     bool copy_gpu_to_gpu(void* src_ptr, void* dst_ptr, size_t size);
 
+    // Zero-copy memory operations
+    void* allocate_zero_copy(size_t size, const std::string& name = "");
+    bool register_zero_copy_region(void* host_ptr, void* device_ptr, size_t size);
+    bool unregister_zero_copy_region(void* ptr);
+    void* map_zero_copy_region(void* ptr);
+    bool unmap_zero_copy_region(void* ptr);
+
+    // Pinned memory operations
+    void* allocate_pinned_memory(size_t size, const std::string& name = "");
+    bool pin_memory_region(void* ptr, size_t size);
+    bool unpin_memory_region(void* ptr);
+    bool is_memory_pinned(void* ptr) const;
+
+    // Sparse memory operations
+    void* allocate_sparse_memory(size_t total_size, size_t page_size);
+    bool commit_sparse_pages(void* ptr, const std::vector<size_t>& page_indices);
+    bool uncommit_sparse_pages(void* ptr, const std::vector<size_t>& page_indices);
+    size_t get_sparse_page_size(void* ptr) const;
+
+    // Multi-GPU memory operations
+    bool allocate_memory_on_device(uint32_t device_id, size_t size, void** ptr);
+    bool copy_between_devices(void* src_ptr, uint32_t src_device, void* dst_ptr, uint32_t dst_device, size_t size);
+    bool create_shared_memory(void* ptr, uint32_t* shared_handle);
+    bool open_shared_memory(uint32_t shared_handle, void** ptr);
+
+    // Memory synchronization
+    bool synchronize_memory(void* ptr);
+    bool flush_memory_writes(void* ptr);
+    bool invalidate_memory_cache(void* ptr);
+
     // Async operations
     bool allocate_async(const AllocationRequest& request, std::function<void(void*, bool)> callback);
     bool deallocate_async(void* ptr, std::function<void(bool)> callback);
+
+    struct AsyncTransfer {
+        std::function<void()> completion_callback;
+        std::atomic<bool> is_complete{false};
+        std::atomic<bool> is_failed{false};
+        std::string error_message;
+        std::chrono::steady_clock::time_point start_time;
+        double duration_ms = 0.0;
+    };
+
+    AsyncTransfer* transfer_to_gpu_async(void* host_ptr, void* device_ptr, size_t size,
+                                        std::function<void()> callback = nullptr);
+    AsyncTransfer* transfer_from_gpu_async(void* device_ptr, void* host_ptr, size_t size,
+                                          std::function<void()> callback = nullptr);
+    bool wait_for_async_transfer(AsyncTransfer* transfer, uint32_t timeout_ms = 5000);
+    void cancel_async_transfer(AsyncTransfer* transfer);
 
 private:
     // Core memory management

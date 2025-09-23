@@ -24,7 +24,7 @@ events:
       The output was:
       0
       MSBuild version 17.14.23+b0019275e for .NET Framework
-      Build started 22/09/2025 22:46:15.
+      Build started 23/09/2025 22:31:34.
       
       Project "D:\\TurboSnail\\build\\CMakeFiles\\3.27.9\\CompilerIdCXX\\CompilerIdCXX.vcxproj" on node 1 (default targets).
       PrepareForBuild:
@@ -53,7 +53,7 @@ events:
           0 Warning(s)
           0 Error(s)
       
-      Time Elapsed 00:00:00.43
+      Time Elapsed 00:00:00.51
       
       
       Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CompilerIdCXX.exe"
@@ -72,8 +72,8 @@ events:
     checks:
       - "Detecting CXX compiler ABI info"
     directories:
-      source: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-se0lda"
-      binary: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-se0lda"
+      source: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-h031fh"
+      binary: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-h031fh"
     cmakeVariables:
       CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
       CMAKE_CXX_FLAGS_DEBUG: "/Ob0 /Od /RTC1"
@@ -82,40 +82,626 @@ events:
       variable: "CMAKE_CXX_ABI_COMPILED"
       cached: true
       stdout: |
-        Change Dir: 'D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-se0lda'
+        Change Dir: 'D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-h031fh'
         
-        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_08b7b.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_94efe.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
         MSBuild version 17.14.23+b0019275e for .NET Framework
-        Build started 22/09/2025 22:46:16.
+        Build started 23/09/2025 22:31:35.
         
-        Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-se0lda\\cmTC_08b7b.vcxproj" on node 1 (default targets).
+        Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-h031fh\\cmTC_94efe.vcxproj" on node 1 (default targets).
         PrepareForBuild:
-          Creating directory "cmTC_08b7b.dir\\Debug\\".
+          Creating directory "cmTC_94efe.dir\\Debug\\".
           Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
-          Creating directory "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-se0lda\\Debug\\".
-          Creating directory "cmTC_08b7b.dir\\Debug\\cmTC_08b7b.tlog\\".
+          Creating directory "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-h031fh\\Debug\\".
+          Creating directory "cmTC_94efe.dir\\Debug\\cmTC_94efe.tlog\\".
         InitializeBuildStatus:
-          Creating "cmTC_08b7b.dir\\Debug\\cmTC_08b7b.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
-          Touching "cmTC_08b7b.dir\\Debug\\cmTC_08b7b.tlog\\unsuccessfulbuild".
+          Creating "cmTC_94efe.dir\\Debug\\cmTC_94efe.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_94efe.dir\\Debug\\cmTC_94efe.tlog\\unsuccessfulbuild".
         ClCompile:
-          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_08b7b.dir\\Debug\\\\" /Fd"cmTC_08b7b.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "C:\\Program Files\\CMake\\share\\cmake-3.27\\Modules\\CMakeCXXCompilerABI.cpp"
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_94efe.dir\\Debug\\\\" /Fd"cmTC_94efe.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "C:\\Program Files\\CMake\\share\\cmake-3.27\\Modules\\CMakeCXXCompilerABI.cpp"
           Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
           Copyright (C) Microsoft Corporation.  All rights reserved.
-          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_08b7b.dir\\Debug\\\\" /Fd"cmTC_08b7b.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "C:\\Program Files\\CMake\\share\\cmake-3.27\\Modules\\CMakeCXXCompilerABI.cpp"
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_94efe.dir\\Debug\\\\" /Fd"cmTC_94efe.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "C:\\Program Files\\CMake\\share\\cmake-3.27\\Modules\\CMakeCXXCompilerABI.cpp"
           CMakeCXXCompilerABI.cpp
         Link:
-          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-se0lda\\Debug\\cmTC_08b7b.exe" /INCREMENTAL /ILK:"cmTC_08b7b.dir\\Debug\\cmTC_08b7b.ilk" /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-se0lda/Debug/cmTC_08b7b.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-se0lda/Debug/cmTC_08b7b.lib" /MACHINE:X64  /machine:x64 cmTC_08b7b.dir\\Debug\\CMakeCXXCompilerABI.obj
-          cmTC_08b7b.vcxproj -> D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-se0lda\\Debug\\cmTC_08b7b.exe
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-h031fh\\Debug\\cmTC_94efe.exe" /INCREMENTAL /ILK:"cmTC_94efe.dir\\Debug\\cmTC_94efe.ilk" /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-h031fh/Debug/cmTC_94efe.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-h031fh/Debug/cmTC_94efe.lib" /MACHINE:X64  /machine:x64 cmTC_94efe.dir\\Debug\\CMakeCXXCompilerABI.obj
+          cmTC_94efe.vcxproj -> D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-h031fh\\Debug\\cmTC_94efe.exe
         FinalizeBuildStatus:
-          Deleting file "cmTC_08b7b.dir\\Debug\\cmTC_08b7b.tlog\\unsuccessfulbuild".
-          Touching "cmTC_08b7b.dir\\Debug\\cmTC_08b7b.tlog\\cmTC_08b7b.lastbuildstate".
-        Done Building Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-se0lda\\cmTC_08b7b.vcxproj" (default targets).
+          Deleting file "cmTC_94efe.dir\\Debug\\cmTC_94efe.tlog\\unsuccessfulbuild".
+          Touching "cmTC_94efe.dir\\Debug\\cmTC_94efe.tlog\\cmTC_94efe.lastbuildstate".
+        Done Building Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-h031fh\\cmTC_94efe.vcxproj" (default targets).
         
         Build succeeded.
             0 Warning(s)
             0 Error(s)
         
-        Time Elapsed 00:00:00.38
+        Time Elapsed 00:00:00.36
         
       exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:140 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:70 (__CHECK_SYMBOL_EXISTS_IMPL)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:59 (CHECK_SYMBOL_EXISTS)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:100 (_FIND_OPENCL_VERSION)"
+      - "CMakeLists.txt:66 (find_package)"
+    checks:
+      - "Looking for CL_VERSION_3_0"
+    directories:
+      source: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-vg5gia"
+      binary: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-vg5gia"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Ob0 /Od /RTC1 /Od /RTC1 /Zi /MTd"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/TurboSnail/cmake"
+    buildResult:
+      variable: "OPENCL_VERSION_3_0"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-vg5gia'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_5454b.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.14.23+b0019275e for .NET Framework
+        Build started 23/09/2025 22:31:35.
+        
+        Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-vg5gia\\cmTC_5454b.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_5454b.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-vg5gia\\Debug\\".
+          Creating directory "cmTC_5454b.dir\\Debug\\cmTC_5454b.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_5454b.dir\\Debug\\cmTC_5454b.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_5454b.dir\\Debug\\cmTC_5454b.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_5454b.dir\\Debug\\\\" /Fd"cmTC_5454b.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-vg5gia\\CheckSymbolExists.cxx"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_5454b.dir\\Debug\\\\" /Fd"cmTC_5454b.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-vg5gia\\CheckSymbolExists.cxx"
+          CheckSymbolExists.cxx
+        D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-vg5gia\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-vg5gia\\cmTC_5454b.vcxproj]
+        Done Building Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-vg5gia\\cmTC_5454b.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-vg5gia\\cmTC_5454b.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-vg5gia\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-vg5gia\\cmTC_5454b.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.24
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:140 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:70 (__CHECK_SYMBOL_EXISTS_IMPL)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:59 (CHECK_SYMBOL_EXISTS)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:100 (_FIND_OPENCL_VERSION)"
+      - "CMakeLists.txt:66 (find_package)"
+    checks:
+      - "Looking for CL_VERSION_2_2"
+    directories:
+      source: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-g7856k"
+      binary: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-g7856k"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Ob0 /Od /RTC1 /Od /RTC1 /Zi /MTd"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/TurboSnail/cmake"
+    buildResult:
+      variable: "OPENCL_VERSION_2_2"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-g7856k'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_bff97.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.14.23+b0019275e for .NET Framework
+        Build started 23/09/2025 22:31:36.
+        
+        Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-g7856k\\cmTC_bff97.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_bff97.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-g7856k\\Debug\\".
+          Creating directory "cmTC_bff97.dir\\Debug\\cmTC_bff97.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_bff97.dir\\Debug\\cmTC_bff97.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_bff97.dir\\Debug\\cmTC_bff97.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_bff97.dir\\Debug\\\\" /Fd"cmTC_bff97.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-g7856k\\CheckSymbolExists.cxx"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_bff97.dir\\Debug\\\\" /Fd"cmTC_bff97.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-g7856k\\CheckSymbolExists.cxx"
+          CheckSymbolExists.cxx
+        D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-g7856k\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-g7856k\\cmTC_bff97.vcxproj]
+        Done Building Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-g7856k\\cmTC_bff97.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-g7856k\\cmTC_bff97.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-g7856k\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-g7856k\\cmTC_bff97.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.23
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:140 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:70 (__CHECK_SYMBOL_EXISTS_IMPL)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:59 (CHECK_SYMBOL_EXISTS)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:100 (_FIND_OPENCL_VERSION)"
+      - "CMakeLists.txt:66 (find_package)"
+    checks:
+      - "Looking for CL_VERSION_2_1"
+    directories:
+      source: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-q14ae4"
+      binary: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-q14ae4"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Ob0 /Od /RTC1 /Od /RTC1 /Zi /MTd"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/TurboSnail/cmake"
+    buildResult:
+      variable: "OPENCL_VERSION_2_1"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-q14ae4'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_f5420.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.14.23+b0019275e for .NET Framework
+        Build started 23/09/2025 22:31:36.
+        
+        Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-q14ae4\\cmTC_f5420.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_f5420.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-q14ae4\\Debug\\".
+          Creating directory "cmTC_f5420.dir\\Debug\\cmTC_f5420.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_f5420.dir\\Debug\\cmTC_f5420.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_f5420.dir\\Debug\\cmTC_f5420.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_f5420.dir\\Debug\\\\" /Fd"cmTC_f5420.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-q14ae4\\CheckSymbolExists.cxx"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_f5420.dir\\Debug\\\\" /Fd"cmTC_f5420.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-q14ae4\\CheckSymbolExists.cxx"
+          CheckSymbolExists.cxx
+        D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-q14ae4\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-q14ae4\\cmTC_f5420.vcxproj]
+        Done Building Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-q14ae4\\cmTC_f5420.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-q14ae4\\cmTC_f5420.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-q14ae4\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-q14ae4\\cmTC_f5420.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.23
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:140 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:70 (__CHECK_SYMBOL_EXISTS_IMPL)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:59 (CHECK_SYMBOL_EXISTS)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:100 (_FIND_OPENCL_VERSION)"
+      - "CMakeLists.txt:66 (find_package)"
+    checks:
+      - "Looking for CL_VERSION_2_0"
+    directories:
+      source: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-68lbq9"
+      binary: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-68lbq9"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Ob0 /Od /RTC1 /Od /RTC1 /Zi /MTd"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/TurboSnail/cmake"
+    buildResult:
+      variable: "OPENCL_VERSION_2_0"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-68lbq9'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_4093a.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.14.23+b0019275e for .NET Framework
+        Build started 23/09/2025 22:31:37.
+        
+        Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-68lbq9\\cmTC_4093a.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_4093a.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-68lbq9\\Debug\\".
+          Creating directory "cmTC_4093a.dir\\Debug\\cmTC_4093a.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_4093a.dir\\Debug\\cmTC_4093a.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_4093a.dir\\Debug\\cmTC_4093a.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_4093a.dir\\Debug\\\\" /Fd"cmTC_4093a.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-68lbq9\\CheckSymbolExists.cxx"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_4093a.dir\\Debug\\\\" /Fd"cmTC_4093a.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-68lbq9\\CheckSymbolExists.cxx"
+          CheckSymbolExists.cxx
+        D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-68lbq9\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-68lbq9\\cmTC_4093a.vcxproj]
+        Done Building Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-68lbq9\\cmTC_4093a.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-68lbq9\\cmTC_4093a.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-68lbq9\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-68lbq9\\cmTC_4093a.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.25
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:140 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:70 (__CHECK_SYMBOL_EXISTS_IMPL)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:59 (CHECK_SYMBOL_EXISTS)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:100 (_FIND_OPENCL_VERSION)"
+      - "CMakeLists.txt:66 (find_package)"
+    checks:
+      - "Looking for CL_VERSION_1_2"
+    directories:
+      source: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-rk3qwp"
+      binary: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-rk3qwp"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Ob0 /Od /RTC1 /Od /RTC1 /Zi /MTd"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/TurboSnail/cmake"
+    buildResult:
+      variable: "OPENCL_VERSION_1_2"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-rk3qwp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_84907.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.14.23+b0019275e for .NET Framework
+        Build started 23/09/2025 22:31:37.
+        
+        Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rk3qwp\\cmTC_84907.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_84907.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rk3qwp\\Debug\\".
+          Creating directory "cmTC_84907.dir\\Debug\\cmTC_84907.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_84907.dir\\Debug\\cmTC_84907.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_84907.dir\\Debug\\cmTC_84907.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_84907.dir\\Debug\\\\" /Fd"cmTC_84907.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rk3qwp\\CheckSymbolExists.cxx"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_84907.dir\\Debug\\\\" /Fd"cmTC_84907.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rk3qwp\\CheckSymbolExists.cxx"
+          CheckSymbolExists.cxx
+        D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rk3qwp\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rk3qwp\\cmTC_84907.vcxproj]
+        Done Building Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rk3qwp\\cmTC_84907.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rk3qwp\\cmTC_84907.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rk3qwp\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-rk3qwp\\cmTC_84907.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.23
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:140 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:70 (__CHECK_SYMBOL_EXISTS_IMPL)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:59 (CHECK_SYMBOL_EXISTS)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:100 (_FIND_OPENCL_VERSION)"
+      - "CMakeLists.txt:66 (find_package)"
+    checks:
+      - "Looking for CL_VERSION_1_1"
+    directories:
+      source: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-zok49i"
+      binary: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-zok49i"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Ob0 /Od /RTC1 /Od /RTC1 /Zi /MTd"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/TurboSnail/cmake"
+    buildResult:
+      variable: "OPENCL_VERSION_1_1"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-zok49i'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_d0e2b.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.14.23+b0019275e for .NET Framework
+        Build started 23/09/2025 22:31:38.
+        
+        Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-zok49i\\cmTC_d0e2b.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_d0e2b.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-zok49i\\Debug\\".
+          Creating directory "cmTC_d0e2b.dir\\Debug\\cmTC_d0e2b.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_d0e2b.dir\\Debug\\cmTC_d0e2b.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_d0e2b.dir\\Debug\\cmTC_d0e2b.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_d0e2b.dir\\Debug\\\\" /Fd"cmTC_d0e2b.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-zok49i\\CheckSymbolExists.cxx"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_d0e2b.dir\\Debug\\\\" /Fd"cmTC_d0e2b.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-zok49i\\CheckSymbolExists.cxx"
+          CheckSymbolExists.cxx
+        D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-zok49i\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-zok49i\\cmTC_d0e2b.vcxproj]
+        Done Building Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-zok49i\\cmTC_d0e2b.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-zok49i\\cmTC_d0e2b.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-zok49i\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-zok49i\\cmTC_d0e2b.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.24
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:140 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckSymbolExists.cmake:70 (__CHECK_SYMBOL_EXISTS_IMPL)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:59 (CHECK_SYMBOL_EXISTS)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindOpenCL.cmake:100 (_FIND_OPENCL_VERSION)"
+      - "CMakeLists.txt:66 (find_package)"
+    checks:
+      - "Looking for CL_VERSION_1_0"
+    directories:
+      source: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-wt19er"
+      binary: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-wt19er"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Ob0 /Od /RTC1 /Od /RTC1 /Zi /MTd"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/TurboSnail/cmake"
+    buildResult:
+      variable: "OPENCL_VERSION_1_0"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-wt19er'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_99cfa.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.14.23+b0019275e for .NET Framework
+        Build started 23/09/2025 22:31:38.
+        
+        Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-wt19er\\cmTC_99cfa.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_99cfa.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-wt19er\\Debug\\".
+          Creating directory "cmTC_99cfa.dir\\Debug\\cmTC_99cfa.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_99cfa.dir\\Debug\\cmTC_99cfa.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_99cfa.dir\\Debug\\cmTC_99cfa.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_99cfa.dir\\Debug\\\\" /Fd"cmTC_99cfa.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-wt19er\\CheckSymbolExists.cxx"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_99cfa.dir\\Debug\\\\" /Fd"cmTC_99cfa.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-wt19er\\CheckSymbolExists.cxx"
+          CheckSymbolExists.cxx
+        D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-wt19er\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-wt19er\\cmTC_99cfa.vcxproj]
+        Done Building Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-wt19er\\cmTC_99cfa.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-wt19er\\cmTC_99cfa.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-wt19er\\CheckSymbolExists.cxx(2,10): error C1083: Cannot open include file: 'OpenCL_INCLUDE_DIR-NOTFOUND/CL/cl.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-wt19er\\cmTC_99cfa.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.25
+        
+      exitCode: 1
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/Internal/CheckSourceCompiles.cmake:101 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckCXXSourceCompiles.cmake:52 (cmake_check_source_compiles)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindThreads.cmake:99 (CHECK_CXX_SOURCE_COMPILES)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindThreads.cmake:163 (_threads_check_libc)"
+      - "CMakeLists.txt:67 (find_package)"
+    checks:
+      - "Performing Test CMAKE_HAVE_LIBC_PTHREAD"
+    directories:
+      source: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-e6xwb9"
+      binary: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-e6xwb9"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Ob0 /Od /RTC1 /Od /RTC1 /Zi /MTd"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/TurboSnail/cmake"
+    buildResult:
+      variable: "CMAKE_HAVE_LIBC_PTHREAD"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-e6xwb9'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_bbc66.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.14.23+b0019275e for .NET Framework
+        Build started 23/09/2025 22:31:53.
+        
+        Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-e6xwb9\\cmTC_bbc66.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_bbc66.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-e6xwb9\\Debug\\".
+          Creating directory "cmTC_bbc66.dir\\Debug\\cmTC_bbc66.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_bbc66.dir\\Debug\\cmTC_bbc66.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_bbc66.dir\\Debug\\cmTC_bbc66.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CMAKE_HAVE_LIBC_PTHREAD /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_bbc66.dir\\Debug\\\\" /Fd"cmTC_bbc66.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-e6xwb9\\src.cxx"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CMAKE_HAVE_LIBC_PTHREAD /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_bbc66.dir\\Debug\\\\" /Fd"cmTC_bbc66.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-e6xwb9\\src.cxx"
+          src.cxx
+        D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-e6xwb9\\src.cxx(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-e6xwb9\\cmTC_bbc66.vcxproj]
+        Done Building Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-e6xwb9\\cmTC_bbc66.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-e6xwb9\\cmTC_bbc66.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-e6xwb9\\src.cxx(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-e6xwb9\\cmTC_bbc66.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.23
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckLibraryExists.cmake:69 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindThreads.cmake:112 (CHECK_LIBRARY_EXISTS)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindThreads.cmake:175 (_threads_check_lib)"
+      - "CMakeLists.txt:67 (find_package)"
+    checks:
+      - "Looking for pthread_create in pthreads"
+    directories:
+      source: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-79jg9s"
+      binary: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-79jg9s"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Ob0 /Od /RTC1 /Od /RTC1 /Zi /MTd"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/TurboSnail/cmake"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREADS_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-79jg9s'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_60431.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.14.23+b0019275e for .NET Framework
+        Build started 23/09/2025 22:31:54.
+        
+        Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-79jg9s\\cmTC_60431.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_60431.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-79jg9s\\Debug\\".
+          Creating directory "cmTC_60431.dir\\Debug\\cmTC_60431.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_60431.dir\\Debug\\cmTC_60431.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_60431.dir\\Debug\\cmTC_60431.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_60431.dir\\Debug\\\\" /Fd"cmTC_60431.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-79jg9s\\CheckFunctionExists.cxx"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_60431.dir\\Debug\\\\" /Fd"cmTC_60431.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-79jg9s\\CheckFunctionExists.cxx"
+          CheckFunctionExists.cxx
+        Link:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-79jg9s\\Debug\\cmTC_60431.exe" /INCREMENTAL /ILK:"cmTC_60431.dir\\Debug\\cmTC_60431.ilk" /NOLOGO pthreads.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-79jg9s/Debug/cmTC_60431.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-79jg9s/Debug/cmTC_60431.lib" /MACHINE:X64  /machine:x64 cmTC_60431.dir\\Debug\\CheckFunctionExists.obj
+        LINK : fatal error LNK1104: cannot open file 'pthreads.lib' [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-79jg9s\\cmTC_60431.vcxproj]
+        Done Building Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-79jg9s\\cmTC_60431.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-79jg9s\\cmTC_60431.vcxproj" (default target) (1) ->
+        (Link target) -> 
+          LINK : fatal error LNK1104: cannot open file 'pthreads.lib' [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-79jg9s\\cmTC_60431.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.30
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/CheckLibraryExists.cmake:69 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindThreads.cmake:112 (CHECK_LIBRARY_EXISTS)"
+      - "C:/Program Files/CMake/share/cmake-3.27/Modules/FindThreads.cmake:176 (_threads_check_lib)"
+      - "CMakeLists.txt:67 (find_package)"
+    checks:
+      - "Looking for pthread_create in pthread"
+    directories:
+      source: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-4xx7hg"
+      binary: "D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-4xx7hg"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Ob0 /Od /RTC1 /Od /RTC1 /Zi /MTd"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/TurboSnail/cmake"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREAD_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-4xx7hg'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_e62e2.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.14.23+b0019275e for .NET Framework
+        Build started 23/09/2025 22:31:54.
+        
+        Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xx7hg\\cmTC_e62e2.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_e62e2.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xx7hg\\Debug\\".
+          Creating directory "cmTC_e62e2.dir\\Debug\\cmTC_e62e2.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_e62e2.dir\\Debug\\cmTC_e62e2.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_e62e2.dir\\Debug\\cmTC_e62e2.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_e62e2.dir\\Debug\\\\" /Fd"cmTC_e62e2.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xx7hg\\CheckFunctionExists.cxx"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35217 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"cmTC_e62e2.dir\\Debug\\\\" /Fd"cmTC_e62e2.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xx7hg\\CheckFunctionExists.cxx"
+          CheckFunctionExists.cxx
+        Link:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xx7hg\\Debug\\cmTC_e62e2.exe" /INCREMENTAL /ILK:"cmTC_e62e2.dir\\Debug\\cmTC_e62e2.ilk" /NOLOGO pthread.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-4xx7hg/Debug/cmTC_e62e2.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"D:/TurboSnail/build/CMakeFiles/CMakeScratch/TryCompile-4xx7hg/Debug/cmTC_e62e2.lib" /MACHINE:X64  /machine:x64 cmTC_e62e2.dir\\Debug\\CheckFunctionExists.obj
+        LINK : fatal error LNK1104: cannot open file 'pthread.lib' [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xx7hg\\cmTC_e62e2.vcxproj]
+        Done Building Project "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xx7hg\\cmTC_e62e2.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xx7hg\\cmTC_e62e2.vcxproj" (default target) (1) ->
+        (Link target) -> 
+          LINK : fatal error LNK1104: cannot open file 'pthread.lib' [D:\\TurboSnail\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xx7hg\\cmTC_e62e2.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.30
+        
+      exitCode: 1
 ...

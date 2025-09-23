@@ -14,7 +14,11 @@
 #include "utils/logging.hpp"
 #include "utils/error_handling.hpp"
 #include "../input/batch_loader.hpp"
-#include "../config/config_integration.hpp"
+#include "../config/unified_config.hpp"
+#include "../config/config_migration.hpp"
+#include "../config/settings_persistence_manager.hpp"
+#include "../config/project/project_manager.hpp"
+#include "../config/project/project.hpp"
 
 namespace turbo_snail {
 
@@ -94,6 +98,22 @@ public:
     std::vector<std::string> get_available_materials() const;
     std::vector<std::string> get_available_printers() const;
 
+    // Project management methods
+    std::unique_ptr<project::Project> create_new_project(const std::string& name, const std::string& description = "");
+    std::unique_ptr<project::Project> open_project(const std::filesystem::path& project_path);
+    bool save_project(project::Project* project, const std::filesystem::path& project_path = "");
+    bool save_project_as(project::Project* project, const std::filesystem::path& project_path);
+    bool close_project(project::Project* project);
+    std::unique_ptr<project::Project> get_current_project() const;
+
+    // Project template management
+    std::unique_ptr<project::Project> create_project_from_template(const std::string& template_name);
+    std::vector<std::string> get_available_templates() const;
+
+    // Recent projects management
+    std::vector<std::filesystem::path> get_recent_projects() const;
+    bool add_to_recent_projects(const std::filesystem::path& project_path);
+
     // Utility functions
     void print_usage(const std::string& program_name) const;
     SlicerSettings parse_arguments(int argc, char* argv[]) const;
@@ -125,9 +145,10 @@ private:
     utils::Logger& logger_;
     std::chrono::high_resolution_clock::time_point start_time_;
 
-    // Configuration integration
-    std::unique_ptr<config::ConfigIntegration> config_integration_;
-    std::unique_ptr<config::SlicingConfigAdapter> config_adapter_;
+    // Unified configuration system
+    std::unique_ptr<config::ConfigMigration> config_migration_;
+    std::unique_ptr<config::SettingsPersistenceManager> persistence_manager_;
+    std::function<void(const std::string&, const config::ConfigValue&, const config::ConfigValue&)> config_change_callback_;
 
     // Batch processing
     std::unique_ptr<io::BatchLoader> batch_loader_;
@@ -135,11 +156,25 @@ private:
     std::unordered_map<std::string, SlicerSettings> batch_settings_;
     mutable std::mutex batch_mutex_;
 
+    // Project management
+    std::unique_ptr<project::Project> current_project_;
+    bool project_manager_initialized_ = false;
+
     // Configuration methods
-    void initialize_config_integration();
+    void initialize_unified_config();
     void setup_config_callbacks();
-    void on_config_changed(const config::ConfigChangeEvent& event);
+    void on_config_changed(const std::string& key, const config::ConfigValue& old_value, const config::ConfigValue& new_value);
+    void migrate_legacy_configurations();
     config::PrintConfig create_print_config(const SlicerSettings& settings) const;
+
+    // Project management methods
+    void initialize_project_manager();
+    void setup_project_callbacks();
+    void on_project_created(const std::filesystem::path& project_path);
+    void on_project_opened(const std::filesystem::path& project_path);
+    void on_project_saved(const std::filesystem::path& project_path);
+    void on_project_closed();
+    void sync_project_with_config(project::Project* project);
 };
 
 } // namespace turbo_snail

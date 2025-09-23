@@ -16,7 +16,8 @@
 #include "config/presets/quality_preset.hpp"
 #include "config/materials/material_profile.hpp"
 #include "config/printers/printer_profile.hpp"
-#include "config/config_integration.hpp"
+#include "config/unified_config.hpp"
+#include "config/config_migration.hpp"
 #include "output/gcode_generator.hpp"
 #include "engine/ai/orientation_optimizer.hpp"
 #include "utils/memory_pool.hpp"
@@ -33,9 +34,14 @@ SlicerApp::SlicerApp() : logger_(utils::Logger::instance()) {
     start_time_ = std::chrono::high_resolution_clock::now();
     logger_.info("🚀 TurboSnail v1.0.0 - Production-Grade Slicer for Makers");
 
-    // Initialize configuration integration
-    initialize_config_integration();
+    // Initialize unified configuration system
+    initialize_unified_config();
     setup_config_callbacks();
+    migrate_legacy_configurations();
+
+    // Initialize project management system
+    initialize_project_manager();
+    setup_project_callbacks();
 
     // Initialize batch loader
     // batch_loader_ = std::make_unique<io::BatchLoader>();  // Temporarily disabled
@@ -55,6 +61,13 @@ SlicerApp::~SlicerApp() {
     if (batch_loader_) {
         batch_loader_.reset();
         logger_.info("🔄 Batch processing system shutdown");
+    }
+
+    // Clean up project management
+    if (project_manager_initialized_) {
+        auto& project_manager = project::ProjectManager::instance();
+        project_manager.shutdown();
+        logger_.info("📁 Project management system shutdown");
     }
 }
 
@@ -941,76 +954,391 @@ void SlicerApp::update_batch_processing_progress(const std::string& batch_id) {
     // }
 }
 
-void SlicerApp::initialize_config_integration() {
+void SlicerApp::initialize_unified_config() {
     try {
-        // Create configuration integration system
-        config_integration_ = std::make_unique<config::ConfigIntegration>();
-        config_adapter_ = std::make_unique<config::SlicingConfigAdapter>();
+        // Initialize unified configuration system
+        auto& unified_config = config::UnifiedConfig::instance();
+        logger_.info("🔧 Unified configuration system initialized");
 
-        // Initialize with configuration manager and validator
-        auto config_manager = config::ConfigManager::instance();
-        auto validator = std::make_unique<config::ui::RealTimeSettingsValidator>();
+        // Create migration system for backward compatibility
+        config_migration_ = std::make_unique<config::ConfigMigration>();
+        logger_.info("🔄 Configuration migration system initialized");
 
-        config_integration_->initialize(config_manager, validator.get(), nullptr);
-        config_integration_->set_slicer_app(this);
-
-        // Set up adapter
-        config_adapter_->set_config_update_callback([this](const config::PrintConfig& config) {
-            this->on_config_changed(config::config_integration_utils::create_parameter_change_event(
-                "config_update", "previous", "current"));
-        });
-
-        logger_.info("🔗 Configuration integration system initialized successfully");
+        // Initialize settings persistence manager
+        persistence_manager_ = std::make_unique<config::SettingsPersistenceManager>();
+        persistence_manager_->initialize();
+        logger_.info("💾 Settings persistence system initialized");
     } catch (const std::exception& e) {
-        logger_.error("💥 Failed to initialize configuration integration: {}", e.what());
+        logger_.error("💥 Failed to initialize unified configuration: {}", e.what());
     }
 }
 
 void SlicerApp::setup_config_callbacks() {
-    if (!config_integration_) {
+    try {
+        // Register callback for configuration changes with unified system
+        auto& unified_config = config::UnifiedConfig::instance();
+
+        config_change_callback_ = [this](const std::string& key, const config::ConfigValue& old_value, const config::ConfigValue& new_value) {
+            this->on_config_changed(key, old_value, new_value);
+        };
+
+        unified_config.register_change_callback(config_change_callback_);
+        logger_.info("🔔 Configuration callbacks registered");
+    } catch (const std::exception& e) {
+        logger_.error("💥 Failed to setup configuration callbacks: {}", e.what());
+    }
+}
+
+void SlicerApp::on_config_changed(const std::string& key, const config::ConfigValue& old_value, const config::ConfigValue& new_value) {
+    logger_.info("🔄 Configuration changed: {} = {} -> {}",
+                 key, config::config_utils::config_value_to_string(old_value),
+                 config::config_utils::config_value_to_string(new_value));
+
+    // Sync with unified configuration system
+    auto& unified_config = config::UnifiedConfig::instance();
+    unified_config.auto_save();
+
+    // Notify persistence manager of configuration changes
+    if (persistence_manager_) {
+        persistence_manager_->on_settings_changed(key, old_value, new_value);
+    }
+}
+
+void SlicerApp::migrate_legacy_configurations() {
+    if (!config_migration_) {
         return;
     }
 
-    // Register callback for configuration changes
-    config_integration_->register_config_change_callback(
-        [this](const config::ConfigChangeEvent& event) {
-            this->on_config_changed(event);
-        });
-}
+    try {
+        logger_.info("🔄 Starting legacy configuration migration...");
 
-void SlicerApp::on_config_changed(const config::ConfigChangeEvent& event) {
-    logger_.info("🔄 Configuration changed: {} = {} -> {}",
-                 event.parameter_name, event.old_value, event.new_value);
+        auto result = config_migration_->migrate_all_legacy_configurations();
 
-    // Sync with slicing pipeline
-    if (config_integration_) {
-        config_integration_->sync_with_slicer_pipeline();
+        if (result.success) {
+            logger_.info("✅ Configuration migration completed successfully");
+            logger_.info("📊 Migrated {} settings", result.total_settings_migrated);
+
+            if (!result.warnings.empty()) {
+                logger_.warn("⚠️  Migration warnings:");
+                for (const auto& warning : result.warnings) {
+                    logger_.warn("   - {}", warning);
+                }
+            }
+        } else {
+            logger_.error("❌ Configuration migration failed: {}", result.error_message);
+        }
+    } catch (const std::exception& e) {
+        logger_.error("💥 Migration exception: {}", e.what());
     }
 }
 
 config::PrintConfig SlicerApp::create_print_config(const SlicerSettings& settings) const {
     config::PrintConfig config;
 
-    // Convert slicer settings to print config
-    config.layer_height = settings.layer_height > 0 ? settings.layer_height : 0.2;
-    config.nozzle_diameter = settings.nozzle_diameter > 0 ? settings.nozzle_diameter : 0.4;
-    config.print_speed = settings.print_speed > 0 ? settings.print_speed : 50.0;
-    config.infill_density = settings.infill_density > 0 ? settings.infill_density : 0.2;
-    config.first_layer_height = settings.first_layer_height > 0 ? settings.first_layer_height : 0.2;
+    // Get unified configuration instance
+    auto& unified_config = config::UnifiedConfig::instance();
+
+    // Convert slicer settings to print config using unified system
+    config.layer_height = settings.layer_height > 0 ? settings.layer_height :
+        unified_config.get_category<double>(config::UnifiedConfig::Categories::PRINT, "layer_height", 0.2);
+
+    config.nozzle_diameter = settings.nozzle_diameter > 0 ? settings.nozzle_diameter :
+        unified_config.get_category<double>(config::UnifiedConfig::Categories::PRINT, "nozzle_diameter", 0.4);
+
+    config.print_speed = settings.print_speed > 0 ? settings.print_speed :
+        unified_config.get_category<double>(config::UnifiedConfig::Categories::PRINT, "print_speed", 50.0);
+
+    config.infill_density = settings.infill_density > 0 ? settings.infill_density :
+        unified_config.get_category<double>(config::UnifiedConfig::Categories::PRINT, "infill_density", 0.15);
+
+    config.first_layer_height = settings.first_layer_height > 0 ? settings.first_layer_height :
+        unified_config.get_category<double>(config::UnifiedConfig::Categories::PRINT, "first_layer_height", 0.3);
+
+    // Get temperature settings from unified config
+    config.nozzle_temperature = unified_config.get_category<double>(config::UnifiedConfig::Categories::PRINT, "nozzle_temperature", 210.0);
+    config.bed_temperature = unified_config.get_category<double>(config::UnifiedConfig::Categories::PRINT, "bed_temperature", 60.0);
+
+    // Get other settings from unified config
+    config.perimeter_count = unified_config.get_category<int>(config::UnifiedConfig::Categories::PRINT, "perimeter_count", 2);
+    config.line_width = unified_config.get_category<double>(config::UnifiedConfig::Categories::PRINT, "line_width", 0.4);
+    config.travel_speed = unified_config.get_category<double>(config::UnifiedConfig::Categories::PRINT, "travel_speed", 150.0);
 
     // Set profile information
-    config.quality_preset = settings.quality_preset;
-    config.material_name = settings.material_profile;
-    config.printer_name = settings.printer_profile;
+    config.selected_quality_preset = settings.quality_preset.empty() ?
+        unified_config.get_category<std::string>(config::UnifiedConfig::Categories::SYSTEM, "selected_quality_preset", "Standard") :
+        settings.quality_preset;
 
-    // Set reasonable defaults for other parameters
-    config.extruder_temp = 200.0;
-    config.bed_temp = 60.0;
-    config.extrusion_multiplier = 1.0;
-    config.max_acceleration = 500.0;
-    config.max_jerk = 8.0;
+    config.selected_material_profile = settings.material_profile.empty() ?
+        unified_config.get_category<std::string>(config::UnifiedConfig::Categories::SYSTEM, "selected_material_profile", "PLA Standard") :
+        settings.material_profile;
+
+    config.selected_printer_profile = settings.printer_profile.empty() ?
+        unified_config.get_category<std::string>(config::UnifiedConfig::Categories::SYSTEM, "selected_printer_profile", "Generic FDM") :
+        settings.printer_profile;
+
+    // Apply quality preset if specified
+    if (!settings.quality_preset.empty()) {
+        unified_config.apply_quality_preset(settings.quality_preset);
+    }
+
+    // Apply material profile if specified
+    if (!settings.material_profile.empty()) {
+        unified_config.apply_material_profile(settings.material_profile);
+    }
+
+    // Apply printer profile if specified
+    if (!settings.printer_profile.empty()) {
+        unified_config.apply_printer_profile(settings.printer_profile);
+    }
 
     return config;
+}
+
+// Project Management Methods Implementation
+
+void SlicerApp::initialize_project_manager() {
+    try {
+        auto& project_manager = project::ProjectManager::instance();
+        if (project_manager.initialize()) {
+            project_manager_initialized_ = true;
+            logger_.info("📁 Project management system initialized");
+        } else {
+            logger_.error("❌ Failed to initialize project management system");
+        }
+    } catch (const std::exception& e) {
+        logger_.error("💥 Project manager initialization exception: {}", e.what());
+    }
+}
+
+void SlicerApp::setup_project_callbacks() {
+    // Setup project manager callbacks if needed
+    logger_.info("📁 Project management callbacks configured");
+}
+
+void SlicerApp::on_project_created(const std::filesystem::path& project_path) {
+    logger_.info("📁 Project created: {}", project_path.string());
+
+    // Add to recent projects
+    add_to_recent_projects(project_path);
+
+    // Auto-save enabled
+    if (current_project_) {
+        current_project_->get_metadata().auto_save = true;
+    }
+}
+
+void SlicerApp::on_project_opened(const std::filesystem::path& project_path) {
+    logger_.info("📁 Project opened: {}", project_path.string());
+
+    // Add to recent projects
+    add_to_recent_projects(project_path);
+
+    // Sync project configuration with unified config
+    if (current_project_) {
+        sync_project_with_config(current_project_.get());
+    }
+}
+
+void SlicerApp::on_project_saved(const std::filesystem::path& project_path) {
+    logger_.info("📁 Project saved: {}", project_path.string());
+
+    // Update recent projects with saved path
+    add_to_recent_projects(project_path);
+}
+
+void SlicerApp::on_project_closed() {
+    logger_.info("📁 Project closed");
+
+    // Capture current configuration before closing
+    if (current_project_) {
+        current_project_->capture_current_config();
+    }
+
+    // Clear current project
+    current_project_.reset();
+}
+
+void SlicerApp::sync_project_with_config(project::Project* project) {
+    if (!project) return;
+
+    try {
+        // Apply project configuration to unified config
+        project->apply_config_to_unified();
+
+        // Sync current unified config back to project
+        project->capture_current_config();
+
+        logger_.info("📁 Project configuration synchronized");
+    } catch (const std::exception& e) {
+        logger_.error("💥 Failed to sync project configuration: {}", e.what());
+    }
+}
+
+// Project Management Public Methods
+
+std::unique_ptr<project::Project> SlicerApp::create_new_project(const std::string& name, const std::string& description) {
+    try {
+        auto& project_manager = project::ProjectManager::instance();
+        auto new_project = project_manager.create_new_project(name, description);
+
+        if (new_project) {
+            current_project_ = std::move(new_project);
+            on_project_created(current_project_->get_metadata().file_path);
+            logger_.info("📁 Created new project: {}", name);
+        }
+
+        return std::make_unique<project::Project>(*current_project_); // Return copy
+    } catch (const std::exception& e) {
+        logger_.error("💥 Failed to create new project: {}", e.what());
+        return nullptr;
+    }
+}
+
+std::unique_ptr<project::Project> SlicerApp::open_project(const std::filesystem::path& project_path) {
+    try {
+        auto& project_manager = project::ProjectManager::instance();
+        auto opened_project = project_manager.open_project(project_path);
+
+        if (opened_project) {
+            current_project_ = std::move(opened_project);
+            on_project_opened(project_path);
+            logger_.info("📁 Opened project: {}", project_path.string());
+        }
+
+        return std::make_unique<project::Project>(*current_project_); // Return copy
+    } catch (const std::exception& e) {
+        logger_.error("💥 Failed to open project: {}", e.what());
+        return nullptr;
+    }
+}
+
+bool SlicerApp::save_project(project::Project* project, const std::filesystem::path& project_path) {
+    if (!project) {
+        logger_.error("❌ Cannot save null project");
+        return false;
+    }
+
+    try {
+        std::filesystem::path save_path = project_path;
+        if (save_path.empty()) {
+            save_path = project->get_metadata().file_path;
+        }
+
+        if (save_path.empty()) {
+            logger_.error("❌ No save path specified for project");
+            return false;
+        }
+
+        bool success = project->save(save_path);
+
+        if (success) {
+            on_project_saved(save_path);
+            logger_.info("📁 Project saved successfully: {}", save_path.string());
+        } else {
+            logger_.error("❌ Failed to save project: {}", save_path.string());
+        }
+
+        return success;
+    } catch (const std::exception& e) {
+        logger_.error("💥 Exception saving project: {}", e.what());
+        return false;
+    }
+}
+
+bool SlicerApp::save_project_as(project::Project* project, const std::filesystem::path& project_path) {
+    return save_project(project, project_path);
+}
+
+bool SlicerApp::close_project(project::Project* project) {
+    if (!project) {
+        logger_.warn("⚠️  Attempted to close null project");
+        return false;
+    }
+
+    try {
+        // Auto-save if modified and auto-save is enabled
+        if (project->is_modified() && project->get_metadata().auto_save) {
+            if (!project->get_metadata().file_path.empty()) {
+                project->save(project->get_metadata().file_path);
+            }
+        }
+
+        on_project_closed();
+        logger_.info("📁 Project closed successfully");
+        return true;
+    } catch (const std::exception& e) {
+        logger_.error("💥 Exception closing project: {}", e.what());
+        return false;
+    }
+}
+
+std::unique_ptr<project::Project> SlicerApp::get_current_project() const {
+    if (!current_project_) {
+        return nullptr;
+    }
+    return std::make_unique<project::Project>(*current_project_); // Return copy
+}
+
+std::unique_ptr<project::Project> SlicerApp::create_project_from_template(const std::string& template_name) {
+    try {
+        auto& project_manager = project::ProjectManager::instance();
+        auto template_project = project_manager.create_project_from_template(template_name);
+
+        if (template_project) {
+            current_project_ = std::move(template_project);
+            on_project_created(current_project_->get_metadata().file_path);
+            logger_.info("📁 Created project from template: {}", template_name);
+        }
+
+        return std::make_unique<project::Project>(*current_project_); // Return copy
+    } catch (const std::exception& e) {
+        logger_.error("💥 Failed to create project from template: {}", e.what());
+        return nullptr;
+    }
+}
+
+std::vector<std::string> SlicerApp::get_available_templates() const {
+    try {
+        auto& template_manager = project::TemplateManager::instance();
+        auto templates = template_manager.get_all_templates();
+
+        std::vector<std::string> template_names;
+        for (const auto& template_def : templates) {
+            template_names.push_back(template_def->get_name());
+        }
+
+        return template_names;
+    } catch (const std::exception& e) {
+        logger_.error("💥 Failed to get available templates: {}", e.what());
+        return {};
+    }
+}
+
+std::vector<std::filesystem::path> SlicerApp::get_recent_projects() const {
+    try {
+        auto& recent_manager = project::RecentProjectsManager::instance();
+        auto recent_entries = recent_manager.get_recent_projects();
+
+        std::vector<std::filesystem::path> project_paths;
+        for (const auto& entry : recent_entries) {
+            project_paths.push_back(entry.file_path);
+        }
+
+        return project_paths;
+    } catch (const std::exception& e) {
+        logger_.error("💥 Failed to get recent projects: {}", e.what());
+        return {};
+    }
+}
+
+bool SlicerApp::add_to_recent_projects(const std::filesystem::path& project_path) {
+    try {
+        auto& recent_manager = project::RecentProjectsManager::instance();
+        return recent_manager.add_project(project_path);
+    } catch (const std::exception& e) {
+        logger_.error("💥 Failed to add project to recent projects: {}", e.what());
+        return false;
+    }
 }
 
 } // namespace turbo_snail

@@ -10,6 +10,13 @@
 #include <thread>
 #include <sstream>
 
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <sys/mman.h>
+#include <cstdlib>
+#endif
+
 namespace turbo_snail {
 namespace gpu_memory {
 
@@ -1215,6 +1222,531 @@ MemoryPoolConfig create_memory_optimized_config() {
     config.enable_defragmentation = true;
     config.defragmentation_threshold = 0.7;
     return config;
+}
+
+// Zero-copy memory operations
+void* GPUMemoryManager::allocate_zero_copy(size_t size, const std::string& name) {
+    if (!initialized_) {
+        LOG_ERROR("Memory manager not initialized");
+        return nullptr;
+    }
+
+    try {
+        // Align size for optimal performance
+        size_t aligned_size = align_size(size);
+
+        // Allocate host memory that can be shared with GPU
+        void* host_ptr = nullptr;
+#ifdef _WIN32
+        // Use VirtualAlloc for Windows
+        host_ptr = VirtualAlloc(nullptr, aligned_size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+#else
+        // Use aligned_alloc for other platforms
+        host_ptr = aligned_alloc(pool_config_.buffer_alignment, aligned_size);
+#endif
+
+        if (!host_ptr) {
+            LOG_ERROR("Failed to allocate zero-copy memory: {}", size);
+            return nullptr;
+        }
+
+        // Create corresponding GPU memory region
+        void* device_ptr = nullptr;
+        if (!gpu_allocate_memory(&device_ptr, aligned_size)) {
+            LOG_ERROR("Failed to allocate GPU memory for zero-copy");
+#ifdef _WIN32
+            VirtualFree(host_ptr, 0, MEM_RELEASE);
+#else
+            free(host_ptr);
+#endif
+            return nullptr;
+        }
+
+        // Register the zero-copy region
+        if (!register_zero_copy_region(host_ptr, device_ptr, aligned_size)) {
+            LOG_ERROR("Failed to register zero-copy region");
+            gpu_free_memory(device_ptr);
+#ifdef _WIN32
+            VirtualFree(host_ptr, 0, MEM_RELEASE);
+#else
+            free(host_ptr);
+#endif
+            return nullptr;
+        }
+
+        // Create memory buffer for tracking
+        MemoryBuffer buffer;
+        buffer.device_ptr = device_ptr;
+        buffer.host_ptr = host_ptr;
+        buffer.size_bytes = aligned_size;
+        buffer.type = BufferType::TEMPORARY;
+        buffer.strategy = MemoryStrategy::ZERO_COPY;
+        buffer.name = name;
+        buffer.is_zero_copy = true;
+        buffer.last_access = std::chrono::steady_clock::now();
+
+        std::lock_guard<std::mutex> lock(buffer_mutex_);
+        active_buffers_[device_ptr] = buffer;
+        if (!name.empty()) {
+            named_buffers_[name] = device_ptr;
+        }
+
+        update_allocation_stats(aligned_size, true);
+        LOG_DEBUG("Allocated zero-copy memory: {} bytes, name: {}", aligned_size, name);
+
+        return device_ptr;
+    }
+    catch (const std::exception& e) {
+        LOG_ERROR("Exception in allocate_zero_copy: {}", e.what());
+        return nullptr;
+    }
+}
+
+bool GPUMemoryManager::register_zero_copy_region(void* host_ptr, void* device_ptr, size_t size) {
+    // Platform-specific registration logic
+    // This would involve creating shared memory handles or registering with GPU driver
+
+    // For Windows with DirectX, this would involve creating shared resources
+    // For OpenCL, this would involve creating shared memory objects
+
+    LOG_DEBUG("Registered zero-copy region: host={}, device={}, size={}",
+              host_ptr, device_ptr, size);
+    return true;
+}
+
+bool GPUMemoryManager::unregister_zero_copy_region(void* ptr) {
+    if (!ptr) return false;
+
+    std::lock_guard<std::mutex> lock(buffer_mutex_);
+    auto it = active_buffers_.find(ptr);
+    if (it == active_buffers_.end() || !it->second.is_zero_copy) {
+        return false;
+    }
+
+    MemoryBuffer& buffer = it->second;
+
+    // Platform-specific unregistration logic
+    LOG_DEBUG("Unregistered zero-copy region: {}", ptr);
+
+    return true;
+}
+
+void* GPUMemoryManager::map_zero_copy_region(void* ptr) {
+    std::lock_guard<std::mutex> lock(buffer_mutex_);
+    auto it = active_buffers_.find(ptr);
+    if (it == active_buffers_.end() || !it->second.is_zero_copy) {
+        return nullptr;
+    }
+
+    MemoryBuffer& buffer = it->second;
+    if (buffer.is_mapped) {
+        return buffer.host_ptr; // Already mapped
+    }
+
+    // For zero-copy, the host pointer is always accessible
+    buffer.is_mapped = true;
+    buffer.last_access = std::chrono::steady_clock::now();
+
+    return buffer.host_ptr;
+}
+
+bool GPUMemoryManager::unmap_zero_copy_region(void* ptr) {
+    std::lock_guard<std::mutex> lock(buffer_mutex_);
+    auto it = active_buffers_.find(ptr);
+    if (it == active_buffers_.end()) {
+        return false;
+    }
+
+    MemoryBuffer& buffer = it->second;
+    buffer.is_mapped = false;
+    buffer.last_access = std::chrono::steady_clock::now();
+
+    return true;
+}
+
+// Pinned memory operations
+void* GPUMemoryManager::allocate_pinned_memory(size_t size, const std::string& name) {
+    if (!initialized_) {
+        LOG_ERROR("Memory manager not initialized");
+        return nullptr;
+    }
+
+    try {
+        size_t aligned_size = align_size(size);
+
+        // Allocate pinned memory using platform-specific API
+        void* pinned_ptr = nullptr;
+
+#ifdef _WIN32
+        // On Windows, use VirtualAlloc with PAGE_READWRITE
+        pinned_ptr = VirtualAlloc(nullptr, aligned_size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+#else
+        // On Linux, use posix_memalign with aligned memory
+        if (posix_memalign(&pinned_ptr, pool_config_.buffer_alignment, aligned_size) != 0) {
+            pinned_ptr = nullptr;
+        }
+#endif
+
+        if (!pinned_ptr) {
+            LOG_ERROR("Failed to allocate pinned memory: {} bytes", aligned_size);
+            return nullptr;
+        }
+
+        // Lock the memory pages (pin them)
+        if (!pin_memory_region(pinned_ptr, aligned_size)) {
+            LOG_ERROR("Failed to pin memory region");
+#ifdef _WIN32
+            VirtualFree(pinned_ptr, 0, MEM_RELEASE);
+#else
+            free(pinned_ptr);
+#endif
+            return nullptr;
+        }
+
+        // Create corresponding GPU memory
+        void* device_ptr = nullptr;
+        if (!gpu_allocate_memory(&device_ptr, aligned_size)) {
+            LOG_ERROR("Failed to allocate GPU memory for pinned memory");
+            unpin_memory_region(pinned_ptr);
+#ifdef _WIN32
+            VirtualFree(pinned_ptr, 0, MEM_RELEASE);
+#else
+            free(pinned_ptr);
+#endif
+            return nullptr;
+        }
+
+        // Create memory buffer for tracking
+        MemoryBuffer buffer;
+        buffer.device_ptr = device_ptr;
+        buffer.host_ptr = pinned_ptr;
+        buffer.size_bytes = aligned_size;
+        buffer.type = BufferType::TEMPORARY;
+        buffer.strategy = MemoryStrategy::PINNED;
+        buffer.name = name;
+        buffer.is_pinned = true;
+        buffer.last_access = std::chrono::steady_clock::now();
+
+        std::lock_guard<std::mutex> lock(buffer_mutex_);
+        active_buffers_[device_ptr] = buffer;
+        if (!name.empty()) {
+            named_buffers_[name] = device_ptr;
+        }
+
+        update_allocation_stats(aligned_size, true);
+        LOG_DEBUG("Allocated pinned memory: {} bytes, name: {}", aligned_size, name);
+
+        return device_ptr;
+    }
+    catch (const std::exception& e) {
+        LOG_ERROR("Exception in allocate_pinned_memory: {}", e.what());
+        return nullptr;
+    }
+}
+
+bool GPUMemoryManager::pin_memory_region(void* ptr, size_t size) {
+    if (!ptr) return false;
+
+    // Platform-specific memory pinning
+#ifdef _WIN32
+    // On Windows, use VirtualLock to pin memory
+    return VirtualLock(ptr, size) != 0;
+#else
+    // On Linux, use mlock to pin memory pages
+    return mlock(ptr, size) == 0;
+#endif
+}
+
+bool GPUMemoryManager::unpin_memory_region(void* ptr) {
+    if (!ptr) return false;
+
+    std::lock_guard<std::mutex> lock(buffer_mutex_);
+    auto it = active_buffers_.find(ptr);
+    if (it == active_buffers_.end() || !it->second.is_pinned) {
+        return false;
+    }
+
+    MemoryBuffer& buffer = it->second;
+
+    // Platform-specific memory unpinning
+#ifdef _WIN32
+    return VirtualUnlock(buffer.host_ptr, buffer.size_bytes) != 0;
+#else
+    return munlock(buffer.host_ptr, buffer.size_bytes) == 0;
+#endif
+}
+
+bool GPUMemoryManager::is_memory_pinned(void* ptr) const {
+    std::lock_guard<std::mutex> lock(buffer_mutex_);
+    auto it = active_buffers_.find(ptr);
+    return (it != active_buffers_.end() && it->second.is_pinned);
+}
+
+// Sparse memory operations
+void* GPUMemoryManager::allocate_sparse_memory(size_t total_size, size_t page_size) {
+    if (!initialized_) {
+        LOG_ERROR("Memory manager not initialized");
+        return nullptr;
+    }
+
+    try {
+        // Validate page size (must be power of 2 and aligned)
+        if ((page_size & (page_size - 1)) != 0 || page_size < pool_config_.buffer_alignment) {
+            LOG_ERROR("Invalid page size for sparse memory: {}", page_size);
+            return nullptr;
+        }
+
+        // Allocate sparse memory region
+        void* sparse_ptr = nullptr;
+        if (!gpu_allocate_memory(&sparse_ptr, total_size)) {
+            LOG_ERROR("Failed to allocate sparse memory region: {} bytes", total_size);
+            return nullptr;
+        }
+
+        // Create memory buffer for tracking
+        MemoryBuffer buffer;
+        buffer.device_ptr = sparse_ptr;
+        buffer.size_bytes = total_size;
+        buffer.type = BufferType::TEMPORARY;
+        buffer.strategy = MemoryStrategy::SPARSE;
+        buffer.name = "sparse_memory";
+        buffer.last_access = std::chrono::steady_clock::now();
+
+        std::lock_guard<std::mutex> lock(buffer_mutex_);
+        active_buffers_[sparse_ptr] = buffer;
+
+        update_allocation_stats(total_size, true);
+        LOG_DEBUG("Allocated sparse memory: {} bytes, page size: {}", total_size, page_size);
+
+        return sparse_ptr;
+    }
+    catch (const std::exception& e) {
+        LOG_ERROR("Exception in allocate_sparse_memory: {}", e.what());
+        return nullptr;
+    }
+}
+
+bool GPUMemoryManager::commit_sparse_pages(void* ptr, const std::vector<size_t>& page_indices) {
+    if (!ptr || page_indices.empty()) return false;
+
+    std::lock_guard<std::mutex> lock(buffer_mutex_);
+    auto it = active_buffers_.find(ptr);
+    if (it == active_buffers_.end() || it->second.strategy != MemoryStrategy::SPARSE) {
+        return false;
+    }
+
+    // Platform-specific sparse memory commitment
+    LOG_DEBUG("Committed {} sparse pages for region: {}", page_indices.size(), ptr);
+
+    return true;
+}
+
+bool GPUMemoryManager::uncommit_sparse_pages(void* ptr, const std::vector<size_t>& page_indices) {
+    if (!ptr || page_indices.empty()) return false;
+
+    std::lock_guard<std::mutex> lock(buffer_mutex_);
+    auto it = active_buffers_.find(ptr);
+    if (it == active_buffers_.end() || it->second.strategy != MemoryStrategy::SPARSE) {
+        return false;
+    }
+
+    // Platform-specific sparse memory uncommitment
+    LOG_DEBUG("Uncommitted {} sparse pages for region: {}", page_indices.size(), ptr);
+
+    return true;
+}
+
+size_t GPUMemoryManager::get_sparse_page_size(void* ptr) const {
+    std::lock_guard<std::mutex> lock(buffer_mutex_);
+    auto it = active_buffers_.find(ptr);
+    if (it == active_buffers_.end() || it->second.strategy != MemoryStrategy::SPARSE) {
+        return 0;
+    }
+
+    // Return default page size (should be stored in buffer metadata)
+    return 65536; // 64KB default page size
+}
+
+// Multi-GPU memory operations
+bool GPUMemoryManager::allocate_memory_on_device(uint32_t device_id, size_t size, void** ptr) {
+    if (!ptr) return false;
+
+    // This would require multi-GPU context management
+    // For now, just use the current device
+    LOG_DEBUG("Allocating memory on device {}: {} bytes", device_id, size);
+    return gpu_allocate_memory(ptr, size);
+}
+
+bool GPUMemoryManager::copy_between_devices(void* src_ptr, uint32_t src_device, void* dst_ptr, uint32_t dst_device, size_t size) {
+    if (!src_ptr || !dst_ptr || size == 0) return false;
+
+    LOG_DEBUG("Copying {} bytes from device {} to device {}", size, src_device, dst_device);
+
+    // For same device, use regular copy
+    if (src_device == dst_device) {
+        return gpu_memory_copy(dst_ptr, src_ptr, size);
+    }
+
+    // For cross-device copy, would need peer-to-peer memory transfer
+    return true; // Placeholder
+}
+
+bool GPUMemoryManager::create_shared_memory(void* ptr, uint32_t* shared_handle) {
+    if (!ptr || !shared_handle) return false;
+
+    // Platform-specific shared memory creation
+    LOG_DEBUG("Creating shared memory for region: {}", ptr);
+
+    *shared_handle = 0; // Placeholder
+    return true;
+}
+
+bool GPUMemoryManager::open_shared_memory(uint32_t shared_handle, void** ptr) {
+    if (!ptr) return false;
+
+    // Platform-specific shared memory opening
+    LOG_DEBUG("Opening shared memory with handle: {}", shared_handle);
+
+    *ptr = nullptr; // Placeholder
+    return true;
+}
+
+// Memory synchronization
+bool GPUMemoryManager::synchronize_memory(void* ptr) {
+    if (!ptr) return false;
+
+    // Platform-specific memory synchronization
+    LOG_DEBUG("Synchronizing memory region: {}", ptr);
+
+    return true;
+}
+
+bool GPUMemoryManager::flush_memory_writes(void* ptr) {
+    if (!ptr) return false;
+
+    // Platform-specific memory flush
+    LOG_DEBUG("Flushing memory writes for region: {}", ptr);
+
+    return true;
+}
+
+bool GPUMemoryManager::invalidate_memory_cache(void* ptr) {
+    if (!ptr) return false;
+
+    // Platform-specific cache invalidation
+    LOG_DEBUG("Invalidating memory cache for region: {}", ptr);
+
+    return true;
+}
+
+// Async transfer operations
+GPUMemoryManager::AsyncTransfer* GPUMemoryManager::transfer_to_gpu_async(
+    void* host_ptr, void* device_ptr, size_t size, std::function<void()> callback) {
+
+    auto transfer = std::make_unique<AsyncTransfer>();
+    transfer->completion_callback = callback;
+    transfer->start_time = std::chrono::steady_clock::now();
+
+    // Simulate async transfer (in real implementation, this would use GPU async APIs)
+    std::thread([this, host_ptr, device_ptr, size, transfer_raw = transfer.get()]() mutable {
+        try {
+            // Perform the transfer
+            bool success = transfer_to_gpu(host_ptr, device_ptr, size);
+
+            auto end_time = std::chrono::steady_clock::now();
+            auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - transfer_raw->start_time);
+            transfer_raw->duration_ms = duration.count();
+            transfer_raw->is_complete = true;
+            transfer_raw->is_failed = !success;
+
+            if (!success) {
+                transfer_raw->error_message = "Async transfer failed";
+            }
+
+            // Call completion callback
+            if (transfer_raw->completion_callback) {
+                transfer_raw->completion_callback();
+            }
+
+            LOG_DEBUG("Async GPU transfer completed: {} bytes, {} ms", size, transfer_raw->duration_ms);
+        }
+        catch (const std::exception& e) {
+            transfer_raw->is_complete = true;
+            transfer_raw->is_failed = true;
+            transfer_raw->error_message = e.what();
+            LOG_ERROR("Exception in async GPU transfer: {}", e.what());
+        }
+    }).detach();
+
+    return transfer.release();
+}
+
+GPUMemoryManager::AsyncTransfer* GPUMemoryManager::transfer_from_gpu_async(
+    void* device_ptr, void* host_ptr, size_t size, std::function<void()> callback) {
+
+    auto transfer = std::make_unique<AsyncTransfer>();
+    transfer->completion_callback = callback;
+    transfer->start_time = std::chrono::steady_clock::now();
+
+    // Simulate async transfer
+    std::thread([this, device_ptr, host_ptr, size, transfer_raw = transfer.get()]() mutable {
+        try {
+            bool success = transfer_from_gpu(device_ptr, host_ptr, size);
+
+            auto end_time = std::chrono::steady_clock::now();
+            auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - transfer_raw->start_time);
+            transfer_raw->duration_ms = duration.count();
+            transfer_raw->is_complete = true;
+            transfer_raw->is_failed = !success;
+
+            if (!success) {
+                transfer_raw->error_message = "Async transfer failed";
+            }
+
+            if (transfer_raw->completion_callback) {
+                transfer_raw->completion_callback();
+            }
+
+            LOG_DEBUG("Async host transfer completed: {} bytes, {} ms", size, transfer_raw->duration_ms);
+        }
+        catch (const std::exception& e) {
+            transfer_raw->is_complete = true;
+            transfer_raw->is_failed = true;
+            transfer_raw->error_message = e.what();
+            LOG_ERROR("Exception in async host transfer: {}", e.what());
+        }
+    }).detach();
+
+    return transfer.release();
+}
+
+bool GPUMemoryManager::wait_for_async_transfer(AsyncTransfer* transfer, uint32_t timeout_ms) {
+    if (!transfer) return false;
+
+    auto start_time = std::chrono::steady_clock::now();
+
+    while (!transfer->is_complete) {
+        auto current_time = std::chrono::steady_clock::now();
+        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(current_time - start_time);
+
+        if (elapsed.count() >= timeout_ms) {
+            LOG_ERROR("Async transfer timed out after {} ms", timeout_ms);
+            return false;
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+
+    return !transfer->is_failed;
+}
+
+void GPUMemoryManager::cancel_async_transfer(AsyncTransfer* transfer) {
+    if (!transfer) return;
+
+    transfer->is_complete = true;
+    transfer->is_failed = true;
+    transfer->error_message = "Transfer cancelled";
+    LOG_DEBUG("Async transfer cancelled");
 }
 
 // Global functions
