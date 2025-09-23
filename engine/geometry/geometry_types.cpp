@@ -8,35 +8,7 @@
 namespace turbo_snail {
 namespace geometry {
 
-Mesh::BoundingBox Mesh::get_bounding_box() const {
-    BoundingBox bbox;
-    
-    if (triangles.empty()) {
-        bbox.is_valid = false;
-        return bbox;
-    }
-    
-    // Initialize with first vertex
-    const Point3D& first_vertex = triangles[0].vertices[0];
-    bbox.min_point = first_vertex;
-    bbox.max_point = first_vertex;
-    
-    // Find min/max for all vertices
-    for (const auto& triangle : triangles) {
-        for (const auto& vertex : triangle.vertices) {
-            bbox.min_point.x = std::min(bbox.min_point.x, vertex.x);
-            bbox.min_point.y = std::min(bbox.min_point.y, vertex.y);
-            bbox.min_point.z = std::min(bbox.min_point.z, vertex.z);
-            
-            bbox.max_point.x = std::max(bbox.max_point.x, vertex.x);
-            bbox.max_point.y = std::max(bbox.max_point.y, vertex.y);
-            bbox.max_point.z = std::max(bbox.max_point.z, vertex.z);
-        }
-    }
-    
-    bbox.is_valid = true;
-    return bbox;
-}
+// get_bounding_box() is implemented inline in the header file
 
 void Mesh::translate(const Point3D& offset) {
     for (auto& triangle : triangles) {

@@ -995,6 +995,163 @@ double estimate_infill_print_time(const std::vector<geometry::LineSegment2D>& se
     return total_length / print_speed; // Time in seconds
 }
 
+// =============================================================================
+// Helper Methods
+// =============================================================================
+
+std::vector<geometry::LineSegment2D> AdvancedInfillGenerator::generate_hexagon_outline(
+    const geometry::Point2D& center,
+    double size,
+    double thickness
+) {
+    std::vector<geometry::LineSegment2D> segments;
+
+    // Generate hexagon vertices
+    std::vector<geometry::Point2D> vertices;
+    for (int i = 0; i < 6; ++i) {
+        double angle = i * M_PI / 3.0;
+        double x = center.x + size * std::cos(angle);
+        double y = center.y + size * std::sin(angle);
+        vertices.push_back(geometry::Point2D(x, y));
+    }
+
+    // Create line segments
+    for (int i = 0; i < 6; ++i) {
+        int next = (i + 1) % 6;
+        segments.push_back(geometry::LineSegment2D(vertices[i], vertices[next]));
+    }
+
+    return segments;
+}
+
+geometry::Polygons AdvancedInfillGenerator::offset_polygons(
+    const geometry::Polygons& polygons,
+    double offset_distance
+) {
+#ifdef HAVE_CLIPPER2
+    // Use Clipper2 for precise offsetting
+    ProfessionalPerimeterGenerator perimeter_gen;
+    std::vector<geometry::Polygons> result = perimeter_gen.generate_perimeter_sets(polygons,
+        offset_distance > 0 ? 1 : 0, offset_distance > 0 ? 0 : 1);
+
+    if (!result.empty()) {
+        return result[0];
+    }
+    return geometry::Polygons();
+#else
+    // Fallback: simple scaling-based offset
+    geometry::Polygons offset_polygons;
+    for (const auto& polygon : polygons) {
+        geometry::Polygon offset_polygon;
+        geometry::Point2D center = calculate_polygon_centroid(polygon);
+
+        for (const auto& point : polygon) {
+            geometry::Point2D direction = point - center;
+            double length = std::sqrt(direction.x * direction.x + direction.y * direction.y);
+            if (length > 1e-10) {
+                direction = direction / length;
+                geometry::Point2D offset_point = point + direction * offset_distance;
+                offset_polygon.push_back(offset_point);
+            } else {
+                offset_polygon.push_back(point);
+            }
+        }
+        offset_polygons.push_back(offset_polygon);
+    }
+    return offset_polygons;
+#endif
+}
+
+double AdvancedInfillGenerator::calculate_polygon_area(const geometry::Polygon& polygon) {
+    if (polygon.size() < 3) return 0.0;
+
+    double area = 0.0;
+    for (size_t i = 0; i < polygon.size(); ++i) {
+        size_t j = (i + 1) % polygon.size();
+        area += polygon[i].x * polygon[j].y;
+        area -= polygon[j].x * polygon[i].y;
+    }
+    return std::abs(area) / 2.0;
+}
+
+geometry::Point2D AdvancedInfillGenerator::calculate_polygon_centroid(const geometry::Polygon& polygon) {
+    if (polygon.empty()) return geometry::Point2D(0, 0);
+
+    double area = 0.0;
+    double cx = 0.0, cy = 0.0;
+
+    for (size_t i = 0; i < polygon.size(); ++i) {
+        size_t j = (i + 1) % polygon.size();
+        double cross = polygon[i].x * polygon[j].y - polygon[j].x * polygon[i].y;
+        area += cross;
+        cx += (polygon[i].x + polygon[j].x) * cross;
+        cy += (polygon[i].y + polygon[j].y) * cross;
+    }
+
+    area /= 2.0;
+    if (std::abs(area) < 1e-10) {
+        // Fallback to simple average
+        for (const auto& point : polygon) {
+            cx += point.x;
+            cy += point.y;
+        }
+        cx /= polygon.size();
+        cy /= polygon.size();
+        return geometry::Point2D(cx, cy);
+    }
+
+    cx /= (6.0 * area);
+    cy /= (6.0 * area);
+    return geometry::Point2D(cx, cy);
+}
+
+void AdvancedInfillGenerator::calculate_bounding_box(
+    const geometry::Polygons& polygons,
+    geometry::Point2D& min_point,
+    geometry::Point2D& max_point
+) {
+    if (polygons.empty() || polygons[0].empty()) {
+        min_point = geometry::Point2D(0, 0);
+        max_point = geometry::Point2D(0, 0);
+        return;
+    }
+
+    min_point = polygons[0][0];
+    max_point = polygons[0][0];
+
+    for (const auto& polygon : polygons) {
+        for (const auto& point : polygon) {
+            min_point.x = std::min(min_point.x, point.x);
+            min_point.y = std::min(min_point.y, point.y);
+            max_point.x = std::max(max_point.x, point.x);
+            max_point.y = std::max(max_point.y, point.y);
+        }
+    }
+}
+
+std::vector<geometry::LineSegment2D> AdvancedInfillGenerator::rotate_segments(
+    const std::vector<geometry::LineSegment2D>& segments,
+    double angle
+) {
+    std::vector<geometry::LineSegment2D> rotated;
+    double cos_a = std::cos(angle);
+    double sin_a = std::sin(angle);
+
+    for (const auto& segment : segments) {
+        geometry::Point2D p1_rot(
+            segment.p1.x * cos_a - segment.p1.y * sin_a,
+            segment.p1.x * sin_a + segment.p1.y * cos_a
+        );
+        geometry::Point2D p2_rot(
+            segment.p2.x * cos_a - segment.p2.y * sin_a,
+            segment.p2.x * sin_a + segment.p2.y * cos_a
+        );
+        rotated.push_back(geometry::LineSegment2D(p1_rot, p2_rot));
+    }
+
+    return rotated;
+}
+
 bool validate_infill_configuration(const InfillGenConfig& config) {
     if (config.density < 0.0 || config.density > 1.0) {
         return false;

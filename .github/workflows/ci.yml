@@ -1,0 +1,596 @@
+name: TurboSnail CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+  schedule:
+    # Run comprehensive tests daily at 2 AM UTC
+    - cron: '0 2 * * *'
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type'
+        required: true
+        default: 'Release'
+        type: choice
+        options: [Debug, Release, RelWithDebInfo]
+      run_performance:
+        description: 'Run performance benchmarks'
+        required: true
+        default: 'true'
+        type: boolean
+
+env:
+  # Configuration
+  BUILD_TYPE: Release
+  VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+  VCPKG_BINARY_SOURCES: 'clear;files,readwrite'
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_MAXSIZE: '500M'
+  CCACHE_COMPRESS: 'true'
+
+jobs:
+  # Code Quality and Static Analysis
+  code-quality:
+    name: Code Quality Analysis
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup C++
+      uses: egor-tensin/setup-cpp@v1
+      with:
+        version: 17
+        platform: x64
+
+    - name: Install dependencies
+      run: |
+        vcpkg install --triplet x64-windows-static \
+          benchmark \
+          gtest \
+          spdlog \
+          nlohmann-json \
+          fmt \
+          boost-geometry \
+          boost-bimap \
+          boost-mpl \
+          clipper2 \
+          assimp \
+          opencl-sdk
+
+    - name: Run static analysis
+      run: |
+        # Run Clang-Tidy if available
+        if command -v clang-tidy &> /dev/null; then
+          clang-tidy src/**/*.cpp -- -std=c++17 -I./include
+        fi
+
+        # Run Cppcheck
+        if command -v cppcheck &> /dev/null; then
+          cppcheck --enable=all --inconclusive --std=c++17 src/ include/ 2> cppcheck-report.txt
+        fi
+
+    - name: Upload analysis results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: static-analysis-results
+        path: |
+          cppcheck-report.txt
+          clang-tidy-report.txt
+
+  # Build and Test on Windows
+  build-windows:
+    name: Windows Build & Test
+    runs-on: windows-latest
+    needs: code-quality
+
+    strategy:
+      matrix:
+        build_type: [Debug, Release]
+        test_type: [unit, integration, performance]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup C++
+      uses: egor-tensin/setup-cpp@v1
+      with:
+        version: 17
+        platform: x64
+        cc: cl
+        cxx: cl
+
+    - name: Cache vcpkg dependencies
+      uses: actions/cache@v3
+      with:
+        path: vcpkg_installed
+        key: ${{ runner.os }}-vcpkg-${{ hashFiles('vcpkg.json') }}
+
+    - name: Install vcpkg dependencies
+      run: |
+        vcpkg install --triplet x64-windows-static \
+          benchmark \
+          gtest \
+          spdlog \
+          nlohmann-json \
+          fmt \
+          boost-geometry \
+          boost-bimap \
+          boost-mpl \
+          clipper2 \
+          assimp \
+          opencl-sdk
+
+    - name: Configure CMake
+      run: |
+        cmake -B build -G "Visual Studio 17 2022" -A x64 `
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} `
+          -DENABLE_TEST_COVERAGE=ON `
+          -DENABLE_MEMORY_SANITIZER=OFF `
+          -DENABLE_ADDRESS_SANITIZER=ON `
+          -DVCPKG_TARGET_TRIPLET=x64-windows-static
+
+    - name: Build
+      run: |
+        cmake --build build --config ${{ matrix.build_type }} --parallel 4
+
+    - name: Run Unit Tests
+      if: matrix.test_type == 'unit'
+      run: |
+        cd build
+        ctest --output-on-failure -C ${{ matrix.build_type }} --label-regex unit
+      env:
+        CTEST_OUTPUT_ON_FAILURE: 1
+
+    - name: Run Integration Tests
+      if: matrix.test_type == 'integration'
+      run: |
+        cd build
+        ctest --output-on-failure -C ${{ matrix.build_type }} --label-regex integration
+      env:
+        CTEST_OUTPUT_ON_FAILURE: 1
+
+    - name: Run Performance Tests
+      if: matrix.test_type == 'performance'
+      run: |
+        cd build
+        ctest --output-on-failure -C ${{ matrix.build_type }} --label-regex performance
+      env:
+        CTEST_OUTPUT_ON_FAILURE: 1
+
+    - name: Upload test results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: test-results-${{ matrix.build_type }}-${{ matrix.test_type }}-windows
+        path: |
+          build/Testing/**/*.xml
+          build/test_results/*.xml
+          test_reports/**/*.html
+          test_reports/**/*.json
+
+  # Build and Test on Linux
+  build-linux:
+    name: Linux Build & Test
+    runs-on: ubuntu-22.04
+    needs: code-quality
+
+    strategy:
+      matrix:
+        build_type: [Debug, Release]
+        compiler: [gcc, clang]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup C++
+      uses: egor-tensin/setup-cpp@v1
+      with:
+        version: 17
+        platform: x64
+        compiler: ${{ matrix.compiler }}
+
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          build-essential \
+          cmake \
+          ninja-build \
+          ocl-icd-opencl-dev \
+          libgl1-mesa-dev \
+          libglu1-mesa-dev \
+          ccache
+
+    - name: Setup ccache
+      uses: hendrikmuhs/ccache-action@v1.2
+      with:
+        key: ${{ runner.os }}-${{ matrix.compiler }}-${{ matrix.build_type }}
+
+    - name: Cache vcpkg dependencies
+      uses: actions/cache@v3
+      with:
+        path: vcpkg_installed
+        key: ${{ runner.os }}-vcpkg-${{ hashFiles('vcpkg.json') }}
+
+    - name: Install vcpkg dependencies
+      run: |
+        vcpkg install --triplet x64-linux \
+          benchmark \
+          gtest \
+          spdlog \
+          nlohmann-json \
+          fmt \
+          boost-geometry \
+          boost-bimap \
+          boost-mpl \
+          clipper2 \
+          assimp \
+          opencl-sdk
+
+    - name: Configure CMake
+      run: |
+        cmake -B build -G "Unix Makefiles" \
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+          -DENABLE_TEST_COVERAGE=ON \
+          -DENABLE_MEMORY_SANITIZER=ON \
+          -DENABLE_ADDRESS_SANITIZER=ON \
+          -DCMAKE_C_COMPILER=${{ matrix.compiler }} \
+          -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}++ \
+          -DVCPKG_TARGET_TRIPLET=x64-linux \
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+    - name: Build
+      run: |
+        cmake --build build --config ${{ matrix.build_type }} --parallel $(nproc)
+
+    - name: Run all tests
+      run: |
+        cd build
+        ctest --output-on-failure -C ${{ matrix.build_type }} --timeout 300
+      env:
+        CTEST_OUTPUT_ON_FAILURE: 1
+
+    - name: Generate coverage report
+      if: matrix.build_type == 'Debug' && matrix.compiler == 'gcc'
+      run: |
+        cd build
+        lcov --directory . --capture --output-file coverage.info
+        lcov --remove coverage.info '/usr/*' '*/vcpkg/*' '*/tests/*' --output-file coverage.info.filtered
+        genhtml coverage.info.filtered --output-directory coverage_report
+
+    - name: Upload coverage report
+      uses: actions/upload-artifact@v3
+      if: matrix.build_type == 'Debug' && matrix.compiler == 'gcc'
+      with:
+        name: coverage-report-linux
+        path: coverage_report/
+
+  # Build and Test on macOS
+  build-macos:
+    name: macOS Build & Test
+    runs-on: macos-12
+    needs: code-quality
+
+    strategy:
+      matrix:
+        build_type: [Debug, Release]
+        compiler: [clang, apple-clang]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup C++
+      uses: egor-tensin/setup-cpp@v1
+      with:
+        version: 17
+        platform: x64
+        compiler: ${{ matrix.compiler }}
+
+    - name: Install system dependencies
+      run: |
+        brew install cmake ninja ccache
+
+    - name: Setup ccache
+      uses: hendrikmuhs/ccache-action@v1.2
+      with:
+        key: ${{ runner.os }}-${{ matrix.compiler }}-${{ matrix.build_type }}
+
+    - name: Cache vcpkg dependencies
+      uses: actions/cache@v3
+      with:
+        path: vcpkg_installed
+        key: ${{ runner.os }}-vcpkg-${{ hashFiles('vcpkg.json') }}
+
+    - name: Install vcpkg dependencies
+      run: |
+        vcpkg install --triplet x64-osx \
+          benchmark \
+          gtest \
+          spdlog \
+          nlohmann-json \
+          fmt \
+          boost-geometry \
+          boost-bimap \
+          boost-mpl \
+          clipper2 \
+          assimp \
+          opencl-sdk
+
+    - name: Configure CMake
+      run: |
+        cmake -B build -G "Ninja" \
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+          -DENABLE_TEST_COVERAGE=ON \
+          -DENABLE_MEMORY_SANITIZER=ON \
+          -DENABLE_ADDRESS_SANITIZER=ON \
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+          -DVCPKG_TARGET_TRIPLET=x64-osx
+
+    - name: Build
+      run: |
+        cmake --build build --config ${{ matrix.build_type }} --parallel $(sysctl -n hw.ncpu)
+
+    - name: Run all tests
+      run: |
+        cd build
+        ctest --output-on-failure -C ${{ matrix.build_type }} --timeout 300
+      env:
+        CTEST_OUTPUT_ON_FAILURE: 1
+
+    - name: Upload test results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: test-results-${{ matrix.build_type }}-macos
+        path: |
+          build/Testing/**/*.xml
+          build/test_results/*.xml
+
+  # Performance Benchmarking
+  performance-benchmark:
+    name: Performance Benchmarking
+    runs-on: windows-latest
+    needs: build-windows
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup C++
+      uses: egor-tensin/setup-cpp@v1
+      with:
+        version: 17
+        platform: x64
+
+    - name: Download build artifacts
+      uses: actions/download-artifact@v3
+      with:
+        name: test-results-Release-performance-windows
+        path: build/
+
+    - name: Run performance benchmarks
+      run: |
+        cd build
+        ./performance_tests --benchmark_format=json > benchmark_results.json
+
+    - name: Compare with baseline
+      run: |
+        python scripts/compare_benchmarks.py benchmark_results.json baseline_performance.json
+
+    - name: Upload benchmark results
+      uses: actions/upload-artifact@v3
+      with:
+        name: performance-benchmark-results
+        path: |
+          benchmark_results.json
+          performance_report.html
+
+  # Security Scanning
+  security-scan:
+    name: Security Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Run CodeQL Analysis
+      uses: github/codeql-action/init@v2
+      with:
+        languages: cpp
+
+    - name: Autobuild
+      uses: github/codeql-action/autobuild@v2
+
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@v2
+
+  # Documentation Build
+  build-docs:
+    name: Build Documentation
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install documentation dependencies
+      run: |
+        pip install mkdocs mkdocs-material mkdocs-mermaid2-plugin mkdocs-swagger-ui-tag
+
+    - name: Build documentation
+      run: |
+        mkdocs build
+
+    - name: Upload documentation
+      uses: actions/upload-artifact@v3
+      with:
+        name: documentation-site
+        path: site/
+
+  # Package Building
+  build-packages:
+    name: Build Distribution Packages
+    runs-on: windows-latest
+    needs: [build-windows, build-linux, build-macos]
+
+    strategy:
+      matrix:
+        package_type: [installer, portable, dev-package]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup C++
+      uses: egor-tensin/setup-cpp@v1
+      with:
+        version: 17
+        platform: x64
+
+    - name: Build package
+      if: matrix.package_type == 'installer'
+      run: |
+        cmake -B build_package -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release -DBUILD_INSTALLER=ON
+        cmake --build build_package --config Release
+        cpack -G NSIS -C Release
+
+    - name: Build portable package
+      if: matrix.package_type == 'portable'
+      run: |
+        cmake -B build_package -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release -DBUILD_PORTABLE=ON
+        cmake --build build_package --config Release
+        cpack -G ZIP -C Release
+
+    - name: Build development package
+      if: matrix.package_type == 'dev-package'
+      run: |
+        cmake -B build_package -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Debug -DBUILD_DEV_PACKAGE=ON
+        cmake --build build_package --config Debug
+        cpack -G ZIP -C Debug
+
+    - name: Upload packages
+      uses: actions/upload-artifact@v3
+      with:
+        name: packages-${{ matrix.package_type }}
+        path: |
+          build_package/*.exe
+          build_package/*.zip
+          build_package/*.7z
+
+  # Summary Report
+  test-summary:
+    name: Test Summary Report
+    runs-on: ubuntu-latest
+    needs: [build-windows, build-linux, build-macos, performance-benchmark]
+
+    if: always()
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Download all test results
+      uses: actions/download-artifact@v3
+
+    - name: Generate summary report
+      run: |
+        python scripts/generate_test_summary.py
+
+    - name: Upload summary report
+      uses: actions/upload-artifact@v3
+      with:
+        name: test-summary-report
+        path: test_summary.html
+
+    - name: Comment PR with test results
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v6
+      with:
+        script: |
+          const fs = require('fs');
+          const path = require('path');
+
+          if (fs.existsSync('test_summary.html')) {
+            const summary = fs.readFileSync('test_summary.html', 'utf8');
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## 🧪 Test Results Summary\n\n${summary}`
+            });
+          }
+
+  # Deployment (only on main/master branch)
+  deploy:
+    name: Deploy Release
+    runs-on: ubuntu-latest
+    needs: [build-packages, build-docs, test-summary]
+
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Download packages
+      uses: actions/download-artifact@v3
+
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        tag_name: v${{ github.run_number }}
+        name: TurboSnail Release ${{ github.run_number }}
+        body: |
+          ## TurboSnail Release ${{ github.run_number }}
+
+          ### What's New
+          - Latest features and improvements
+          - Performance optimizations
+          - Bug fixes
+
+          ### Installation
+          - Download the installer for your platform
+          - Extract portable packages to use immediately
+
+          ### Documentation
+          - [Online Documentation](https://turbo-snail.readthedocs.io)
+          - [API Reference](https://turbo-snail.readthedocs.io/api)
+
+          ### System Requirements
+          - Windows 10+ or Linux
+          - 8GB RAM recommended
+          - 2GB free disk space
+
+          ### Changelog
+          See CHANGELOG.md for detailed release notes.
+        files: |
+          packages-*/*.exe
+          packages-*/*.zip
+          documentation-site/**
+        draft: false
+        prerelease: false
+
+    - name: Deploy Documentation
+      uses: peaceiris/actions-gh-pages@v3
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./site
+        destination_dir: docs

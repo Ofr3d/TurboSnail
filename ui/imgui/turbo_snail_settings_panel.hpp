@@ -52,6 +52,11 @@ public:
         on_settings_changed_ = callback;
     }
 
+    // Convenience alias for consistency
+    void set_settings_changed_callback(std::function<void()> callback) {
+        set_on_settings_changed(callback);
+    }
+
     void set_on_validation_error(std::function<void(const std::string&)> callback) {
         on_validation_error_ = callback;
     }

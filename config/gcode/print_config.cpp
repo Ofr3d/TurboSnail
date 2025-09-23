@@ -2,6 +2,11 @@
 #include "../../utils/logging.hpp"
 #include <fstream>
 #include <sstream>
+#include <filesystem>
+#include <chrono>
+#include <iomanip>
+#include <nlohmann/json.hpp>
+#include <ctime>
 
 namespace turbo_snail {
 namespace config {
@@ -632,6 +637,445 @@ bool ConfigManager::validate_printer_material_compatibility() const {
         return true;
     } catch (const std::exception& e) {
         utils::Logger::instance().error("Error validating printer-material compatibility: " + std::string(e.what()));
+        return false;
+    }
+}
+
+// NEW: Missing save_config method implementation
+bool ConfigManager::save_config(const std::string& config_file) const {
+    std::ofstream file(config_file);
+    if (!file.is_open()) {
+        utils::Logger::instance().error("Could not open config file for writing: " + config_file);
+        return false;
+    }
+
+    file << serialize_config();
+    utils::Logger::instance().info("Configuration saved to: " + config_file);
+    return true;
+}
+
+// JSON persistence methods
+bool ConfigManager::save_config_json(const std::string& config_file) const {
+    try {
+        std::string json_content = config_to_json();
+        std::ofstream file(config_file);
+        if (!file.is_open()) {
+            utils::Logger::instance().error("Could not open JSON config file for writing: " + config_file);
+            return false;
+        }
+
+        file << json_content;
+        utils::Logger::instance().info("Configuration saved as JSON to: " + config_file);
+        return true;
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Failed to save JSON config: " + std::string(e.what()));
+        return false;
+    }
+}
+
+bool ConfigManager::load_config_json(const std::string& config_file) {
+    try {
+        std::ifstream file(config_file);
+        if (!file.is_open()) {
+            utils::Logger::instance().error("Could not open JSON config file: " + config_file);
+            return false;
+        }
+
+        std::string json_content((std::istreambuf_iterator<char>(file)),
+                                std::istreambuf_iterator<char>());
+
+        if (json_to_config(json_content)) {
+            utils::Logger::instance().info("Configuration loaded from JSON: " + config_file);
+            return true;
+        } else {
+            utils::Logger::instance().error("Failed to parse JSON config: " + config_file);
+            return false;
+        }
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Failed to load JSON config: " + std::string(e.what()));
+        return false;
+    }
+}
+
+// User profile management
+bool ConfigManager::save_user_profile(const std::string& profile_name) const {
+    try {
+        std::string profiles_dir = get_user_profiles_directory();
+        if (!ensure_directory_exists(profiles_dir)) {
+            return false;
+        }
+
+        std::string profile_file = profiles_dir + "/" + profile_name + ".json";
+        return save_config_json(profile_file);
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Failed to save user profile: " + std::string(e.what()));
+        return false;
+    }
+}
+
+bool ConfigManager::load_user_profile(const std::string& profile_name) {
+    try {
+        std::string profiles_dir = get_user_profiles_directory();
+        std::string profile_file = profiles_dir + "/" + profile_name + ".json";
+        return load_config_json(profile_file);
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Failed to load user profile: " + std::string(e.what()));
+        return false;
+    }
+}
+
+std::vector<std::string> ConfigManager::get_available_user_profiles() const {
+    std::vector<std::string> profiles;
+    try {
+        std::string profiles_dir = get_user_profiles_directory();
+        if (!std::filesystem::exists(profiles_dir)) {
+            return profiles;
+        }
+
+        for (const auto& entry : std::filesystem::directory_iterator(profiles_dir)) {
+            if (entry.is_regular_file() && entry.path().extension() == ".json") {
+                profiles.push_back(entry.path().stem().string());
+            }
+        }
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Error enumerating user profiles: " + std::string(e.what()));
+    }
+
+    std::sort(profiles.begin(), profiles.end());
+    return profiles;
+}
+
+bool ConfigManager::delete_user_profile(const std::string& profile_name) {
+    try {
+        std::string profiles_dir = get_user_profiles_directory();
+        std::string profile_file = profiles_dir + "/" + profile_name + ".json";
+
+        if (std::filesystem::exists(profile_file)) {
+            std::filesystem::remove(profile_file);
+            utils::Logger::instance().info("Deleted user profile: " + profile_name);
+            return true;
+        } else {
+            utils::Logger::instance().warn("User profile not found: " + profile_name);
+            return false;
+        }
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Failed to delete user profile: " + std::string(e.what()));
+        return false;
+    }
+}
+
+// History management
+void ConfigManager::push_to_history(const PrintConfig& config) {
+    try {
+        // Remove any entries after current index (redo stack)
+        history_.resize(current_history_index_);
+
+        // Add new entry
+        HistoryEntry entry;
+        entry.config = config;
+        entry.description = generate_history_description(config);
+
+        // Generate timestamp
+        auto now = std::chrono::system_clock::now();
+        auto time_t = std::chrono::system_clock::to_time_t(now);
+        std::stringstream ss;
+        ss << std::put_time(std::localtime(&time_t), "%Y-%m-%d %H:%M:%S");
+        entry.timestamp = ss.str();
+
+        history_.push_back(entry);
+        current_history_index_++;
+
+        // Limit history size
+        if (history_.size() > MAX_HISTORY_SIZE) {
+            history_.erase(history_.begin());
+            current_history_index_--;
+        }
+
+        utils::Logger::instance().debug("Added configuration to history: " + entry.description);
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Failed to add to history: " + std::string(e.what()));
+    }
+}
+
+bool ConfigManager::undo() {
+    if (current_history_index_ > 0) {
+        current_history_index_--;
+        print_config_ = history_[current_history_index_].config;
+        utils::Logger::instance().info("Undid configuration change: " + history_[current_history_index_].description);
+        return true;
+    }
+    return false;
+}
+
+bool ConfigManager::redo() {
+    if (current_history_index_ < history_.size() - 1) {
+        current_history_index_++;
+        print_config_ = history_[current_history_index_].config;
+        utils::Logger::instance().info("Redid configuration change: " + history_[current_history_index_].description);
+        return true;
+    }
+    return false;
+}
+
+void ConfigManager::clear_history() {
+    history_.clear();
+    current_history_index_ = 0;
+    utils::Logger::instance().info("Configuration history cleared");
+}
+
+std::vector<std::string> ConfigManager::get_history_description() const {
+    std::vector<std::string> descriptions;
+    for (const auto& entry : history_) {
+        descriptions.push_back(entry.timestamp + " - " + entry.description);
+    }
+    return descriptions;
+}
+
+// Import/Export methods
+bool ConfigManager::import_orcaslicer_config(const std::string& config_file) {
+    utils::Logger::instance().info("OrcaSlicer config import not yet implemented: " + config_file);
+    return false; // TODO: Implement OrcaSlicer compatibility
+}
+
+bool ConfigManager::export_orcaslicer_config(const std::string& config_file) const {
+    utils::Logger::instance().info("OrcaSlicer config export not yet implemented: " + config_file);
+    return false; // TODO: Implement OrcaSlicer compatibility
+}
+
+bool ConfigManager::export_settings_summary(const std::string& summary_file) const {
+    try {
+        std::ofstream file(summary_file);
+        if (!file.is_open()) {
+            utils::Logger::instance().error("Could not open summary file for writing: " + summary_file);
+            return false;
+        }
+
+        file << "TurboSnail Configuration Summary\n";
+        file << "================================\n\n";
+        file << "Generated: " << generate_history_description(print_config_) << "\n\n";
+
+        file << "Printer Profile: " << print_config_.selected_printer_profile << "\n";
+        file << "Material Profile: " << print_config_.selected_material_profile << " (" << print_config_.selected_material_type << ")\n\n";
+
+        file << "Key Settings:\n";
+        file << "  Layer Height: " << print_config_.layer_height << "mm\n";
+        file << "  Nozzle Diameter: " << print_config_.nozzle_diameter << "mm\n";
+        file << "  Print Speed: " << print_config_.print_speed << "mm/s\n";
+        file << "  Infill Density: " << (print_config_.infill_density * 100) << "%\n";
+        file << "  Nozzle Temperature: " << print_config_.nozzle_temperature << "°C\n";
+        file << "  Bed Temperature: " << print_config_.bed_temperature << "°C\n";
+
+        if (print_config_.enable_support) {
+            file << "  Supports: Enabled (" << print_config_.support_pattern << ", " << (print_config_.support_density * 100) << "%)\n";
+        } else {
+            file << "  Supports: Disabled\n";
+        }
+
+        file << "\nAdvanced Features:\n";
+        file << "  AI Optimization: " << (print_config_.enable_ai_optimization ? "Enabled" : "Disabled") << "\n";
+        file << "  Smart Width Distribution: " << (print_config_.enable_smart_width_distribution ? "Enabled" : "Disabled") << "\n";
+        file << "  Intelligent Toolpath: " << (print_config_.enable_intelligent_toolpath ? "Enabled" : "Disabled") << "\n";
+        file << "  Critical Zone Enhancement: " << (print_config_.enable_critical_zone_enhancement ? "Enabled" : "Disabled") << "\n";
+
+        utils::Logger::instance().info("Settings summary exported to: " + summary_file);
+        return true;
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Failed to export settings summary: " + std::string(e.what()));
+        return false;
+    }
+}
+
+// Private helper methods
+std::string ConfigManager::serialize_config() const {
+    std::stringstream ss;
+    ss << "# TurboSnail Configuration File\n";
+    ss << "# Generated by TurboSnail Advanced Toolpath Engine\n";
+    ss << "# Auto-generated from current settings\n\n";
+
+    // Delegate to PrintConfig's save method for the actual content
+    PrintConfig temp_config = print_config_;
+    std::stringstream config_stream;
+
+    // Basic settings
+    ss << "# Basic Print Settings\n";
+    ss << "layer_height=" << temp_config.layer_height << "\n";
+    ss << "first_layer_height=" << temp_config.first_layer_height << "\n";
+    ss << "line_width=" << temp_config.line_width << "\n";
+    ss << "nozzle_diameter=" << temp_config.nozzle_diameter << "\n\n";
+
+    // Continue with all other settings (abbreviated for brevity)
+    ss << "# Speed Settings (mm/s)\n";
+    ss << "print_speed=" << temp_config.print_speed << "\n";
+    ss << "travel_speed=" << temp_config.travel_speed << "\n";
+    ss << "first_layer_speed=" << temp_config.first_layer_speed << "\n\n";
+
+    ss << "# Temperature Settings (°C)\n";
+    ss << "nozzle_temperature=" << temp_config.nozzle_temperature << "\n";
+    ss << "bed_temperature=" << temp_config.bed_temperature << "\n";
+    ss << "chamber_temperature=" << temp_config.chamber_temperature << "\n\n";
+
+    // Profile information
+    ss << "# Profile Information\n";
+    ss << "selected_printer_profile=" << temp_config.selected_printer_profile << "\n";
+    ss << "selected_material_profile=" << temp_config.selected_material_profile << "\n";
+    ss << "selected_material_type=" << temp_config.selected_material_type << "\n";
+    ss << "auto_sync_printer_profile=" << (temp_config.auto_sync_printer_profile ? "true" : "false") << "\n";
+    ss << "auto_sync_material_profile=" << (temp_config.auto_sync_material_profile ? "true" : "false") << "\n\n";
+
+    return ss.str();
+}
+
+std::string ConfigManager::get_user_profiles_directory() const {
+    std::string app_data_dir;
+    char* app_data_path = nullptr;
+    size_t len = 0;
+
+    // Windows specific path
+    if (_dupenv_s(&app_data_path, &len, "APPDATA") == 0 && app_data_path != nullptr) {
+        app_data_dir = std::string(app_data_path) + "\\TurboSnail\\profiles";
+        free(app_data_path);
+    } else {
+        // Fallback to current directory
+        app_data_dir = "profiles";
+    }
+
+    return app_data_dir;
+}
+
+std::string ConfigManager::generate_history_description(const PrintConfig& config) const {
+    std::stringstream ss;
+    ss << "Layer: " << config.layer_height << "mm, ";
+    ss << "Speed: " << config.print_speed << "mm/s, ";
+    ss << "Temp: " << config.nozzle_temperature << "°C";
+    return ss.str();
+}
+
+std::string ConfigManager::config_to_json() const {
+    using json = nlohmann::json;
+
+    json j;
+
+    // Basic settings
+    j["layer_height"] = print_config_.layer_height;
+    j["first_layer_height"] = print_config_.first_layer_height;
+    j["line_width"] = print_config_.line_width;
+    j["nozzle_diameter"] = print_config_.nozzle_diameter;
+
+    // Speed settings
+    j["print_speed"] = print_config_.print_speed;
+    j["travel_speed"] = print_config_.travel_speed;
+    j["first_layer_speed"] = print_config_.first_layer_speed;
+    j["outer_perimeter_speed"] = print_config_.outer_perimeter_speed;
+    j["inner_perimeter_speed"] = print_config_.inner_perimeter_speed;
+    j["infill_speed"] = print_config_.infill_speed;
+
+    // Temperature settings
+    j["nozzle_temperature"] = print_config_.nozzle_temperature;
+    j["bed_temperature"] = print_config_.bed_temperature;
+    j["chamber_temperature"] = print_config_.chamber_temperature;
+
+    // Quality settings
+    j["perimeter_count"] = print_config_.perimeter_count;
+    j["infill_density"] = print_config_.infill_density;
+    j["infill_pattern"] = print_config_.infill_pattern;
+
+    // Support settings
+    j["enable_support"] = print_config_.enable_support;
+    j["support_overhang_threshold"] = print_config_.support_overhang_threshold;
+    j["support_density"] = print_config_.support_density;
+    j["support_pattern"] = print_config_.support_pattern;
+
+    // Profile information
+    j["selected_printer_profile"] = print_config_.selected_printer_profile;
+    j["selected_material_profile"] = print_config_.selected_material_profile;
+    j["selected_material_type"] = print_config_.selected_material_type;
+    j["auto_sync_printer_profile"] = print_config_.auto_sync_printer_profile;
+    j["auto_sync_material_profile"] = print_config_.auto_sync_material_profile;
+
+    // Advanced features
+    j["enable_ai_optimization"] = print_config_.enable_ai_optimization;
+    j["enable_smart_width_distribution"] = print_config_.enable_smart_width_distribution;
+    j["enable_intelligent_toolpath"] = print_config_.enable_intelligent_toolpath;
+    j["enable_critical_zone_enhancement"] = print_config_.enable_critical_zone_enhancement;
+
+    // Metadata
+    j["metadata"]["version"] = "1.0";
+    j["metadata"]["timestamp"] = std::to_string(std::chrono::duration_cast<std::chrono::seconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count());
+
+    return j.dump(4); // Pretty print with 4-space indentation
+}
+
+bool ConfigManager::json_to_config(const std::string& json_str) {
+    try {
+        using json = nlohmann::json;
+        json j = json::parse(json_str);
+
+        // Create backup of current config
+        PrintConfig backup = print_config_;
+
+        // Parse basic settings
+        if (j.contains("layer_height")) print_config_.layer_height = j["layer_height"].get<double>();
+        if (j.contains("first_layer_height")) print_config_.first_layer_height = j["first_layer_height"].get<double>();
+        if (j.contains("line_width")) print_config_.line_width = j["line_width"].get<double>();
+        if (j.contains("nozzle_diameter")) print_config_.nozzle_diameter = j["nozzle_diameter"].get<double>();
+
+        // Parse speed settings
+        if (j.contains("print_speed")) print_config_.print_speed = j["print_speed"].get<double>();
+        if (j.contains("travel_speed")) print_config_.travel_speed = j["travel_speed"].get<double>();
+        if (j.contains("first_layer_speed")) print_config_.first_layer_speed = j["first_layer_speed"].get<double>();
+
+        // Parse temperature settings
+        if (j.contains("nozzle_temperature")) print_config_.nozzle_temperature = j["nozzle_temperature"].get<double>();
+        if (j.contains("bed_temperature")) print_config_.bed_temperature = j["bed_temperature"].get<double>();
+        if (j.contains("chamber_temperature")) print_config_.chamber_temperature = j["chamber_temperature"].get<double>();
+
+        // Parse quality settings
+        if (j.contains("perimeter_count")) print_config_.perimeter_count = j["perimeter_count"].get<int>();
+        if (j.contains("infill_density")) print_config_.infill_density = j["infill_density"].get<double>();
+        if (j.contains("infill_pattern")) print_config_.infill_pattern = j["infill_pattern"].get<std::string>();
+
+        // Parse support settings
+        if (j.contains("enable_support")) print_config_.enable_support = j["enable_support"].get<bool>();
+        if (j.contains("support_overhang_threshold")) print_config_.support_overhang_threshold = j["support_overhang_threshold"].get<double>();
+        if (j.contains("support_density")) print_config_.support_density = j["support_density"].get<double>();
+        if (j.contains("support_pattern")) print_config_.support_pattern = j["support_pattern"].get<std::string>();
+
+        // Parse profile information
+        if (j.contains("selected_printer_profile")) print_config_.selected_printer_profile = j["selected_printer_profile"].get<std::string>();
+        if (j.contains("selected_material_profile")) print_config_.selected_material_profile = j["selected_material_profile"].get<std::string>();
+        if (j.contains("selected_material_type")) print_config_.selected_material_type = j["selected_material_type"].get<std::string>();
+        if (j.contains("auto_sync_printer_profile")) print_config_.auto_sync_printer_profile = j["auto_sync_printer_profile"].get<bool>();
+        if (j.contains("auto_sync_material_profile")) print_config_.auto_sync_material_profile = j["auto_sync_material_profile"].get<bool>();
+
+        // Parse advanced features
+        if (j.contains("enable_ai_optimization")) print_config_.enable_ai_optimization = j["enable_ai_optimization"].get<bool>();
+        if (j.contains("enable_smart_width_distribution")) print_config_.enable_smart_width_distribution = j["enable_smart_width_distribution"].get<bool>();
+        if (j.contains("enable_intelligent_toolpath")) print_config_.enable_intelligent_toolpath = j["enable_intelligent_toolpath"].get<bool>();
+        if (j.contains("enable_critical_zone_enhancement")) print_config_.enable_critical_zone_enhancement = j["enable_critical_zone_enhancement"].get<bool>();
+
+        // Validate the loaded configuration
+        if (!print_config_.validate()) {
+            utils::Logger::instance().warn("Loaded configuration has validation errors");
+            print_config_ = backup; // Restore backup
+            return false;
+        }
+
+        return true;
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("JSON parsing failed: " + std::string(e.what()));
+        return false;
+    }
+}
+
+bool ConfigManager::ensure_directory_exists(const std::string& path) const {
+    try {
+        if (!std::filesystem::exists(path)) {
+            return std::filesystem::create_directories(path);
+        }
+        return true;
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Failed to create directory: " + path + " - " + e.what());
         return false;
     }
 }

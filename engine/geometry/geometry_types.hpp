@@ -275,11 +275,11 @@ public:
     struct BoundingBox {
         Point3D min_point, max_point;
         bool is_valid = false;
-        
+
         Point3D size() const {
             return max_point - min_point;
         }
-        
+
         Point3D center() const {
             return Point3D(
                 (min_point.x + max_point.x) / 2.0,
@@ -288,8 +288,6 @@ public:
             );
         }
     };
-    
-    BoundingBox get_bounding_box() const;
     size_t triangle_count() const { return triangles.size(); }
     bool is_empty() const { return triangles.empty(); }
     
@@ -302,6 +300,42 @@ public:
     // Additional methods needed by turbo_snail
     double get_surface_area() const;
     std::vector<Point3D> vertices; // For compatibility
+
+    // Methods for 3D viewer compatibility
+    void calculate_normals() {
+        for (auto& triangle : triangles) {
+            triangle.calculate_normal();
+        }
+    }
+
+    void calculate_bounding_box() {
+        if (triangles.empty()) {
+            bounding_box_.is_valid = false;
+            return;
+        }
+
+        bounding_box_.min_point = triangles[0].vertices[0];
+        bounding_box_.max_point = triangles[0].vertices[0];
+        bounding_box_.is_valid = true;
+
+        for (const auto& triangle : triangles) {
+            for (const auto& vertex : triangle.vertices) {
+                bounding_box_.min_point.x = std::min(bounding_box_.min_point.x, vertex.x);
+                bounding_box_.min_point.y = std::min(bounding_box_.min_point.y, vertex.y);
+                bounding_box_.min_point.z = std::min(bounding_box_.min_point.z, vertex.z);
+                bounding_box_.max_point.x = std::max(bounding_box_.max_point.x, vertex.x);
+                bounding_box_.max_point.y = std::max(bounding_box_.max_point.y, vertex.y);
+                bounding_box_.max_point.z = std::max(bounding_box_.max_point.z, vertex.z);
+            }
+        }
+    }
+
+    const BoundingBox& get_bounding_box() const {
+        return bounding_box_;
+    }
+
+private:
+    BoundingBox bounding_box_;
 };
 
 // 2D Line segment for slicing operations

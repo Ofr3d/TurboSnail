@@ -1,0 +1,207 @@
+# TurboSnail Distribution Build Configuration
+# Optimized for production releases and deployment
+
+cmake_minimum_required(VERSION 3.27)
+project(TurboSnail VERSION 1.0.0 LANGUAGES CXX)
+
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Distribution build configuration
+set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Build type" FORCE)
+
+# Version management
+set(TURBOSNAIL_VERSION_MAJOR 1)
+set(TURBOSNAIL_VERSION_MINOR 0)
+set(TURBOSNAIL_VERSION_PATCH 0)
+set(TURBOSNAIL_VERSION_BUILD 0)
+
+# Configure version file
+configure_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/version.h.in
+    ${CMAKE_CURRENT_BINARY_DIR}/version.h
+)
+
+# Aggressive optimization flags for distribution
+set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /O2 /Oi /Ot /GL /MT")
+set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /D NDEBUG")
+set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /arch:AVX2")
+set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /favor:AMD64")
+
+# Link time optimization
+set(CMAKE_SHARED_LINKER_FLAGS_RELEASE "${CMAKE_SHARED_LINKER_FLAGS_RELEASE} /LTCG")
+set(CMAKE_EXE_LINKER_FLAGS_RELEASE "${CMAKE_EXE_LINKER_FLAGS_RELEASE} /LTCG")
+
+# Output directories for distribution
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/dist)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/dist/lib)
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/dist/lib)
+
+# Vcpkg integration for deployment
+set(CMAKE_TOOLCHAIN_FILE ${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake
+    CACHE STRING "Vcpkg toolchain file")
+
+# Static linking for deployment
+set(VCPKG_TARGET_TRIPLET "x64-windows-static" CACHE STRING "Vcpkg target triplet")
+
+# Add our cmake modules
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+
+# Include directories
+include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/installed/x64-windows-static/include)
+link_directories(${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/installed/x64-windows-static/lib)
+
+# Source files for main GUI version
+set(TURBOSNAIL_SOURCES
+    turbo_snail_clean_gui.cpp
+    ui/imgui/d3d11_model_viewer.cpp
+    ui/imgui/turbo_snail_settings_simple.cpp
+    input/multi_format_loader.cpp
+    config/validation/settings_validator.cpp
+    config/presets/orcaslicer_preset_database.cpp
+)
+
+# Distribution version
+add_executable(TurboSnail ${TURBOSNAIL_SOURCES})
+
+# Find required packages
+find_package(Clipper2 REQUIRED)
+find_package(Boost REQUIRED)
+
+# Link libraries - static linking for distribution
+target_link_libraries(TurboSnail
+    d3d11.lib
+    d3dcompiler.lib
+    dxgi.lib
+    imgui::imgui
+    Clipper2::clipper2
+    Boost::boost
+    Boost::geometry
+    ole32.lib
+    shell32.lib
+    gdi32.lib
+    comctl32.lib
+    user32.lib
+    kernel32.lib
+)
+
+# Add version info resource
+target_sources(TurboSnail PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/version.rc
+)
+
+# Windows-specific settings for distribution
+if(WIN32)
+    target_compile_definitions(TurboSnail PRIVATE
+        WIN32_LEAN_AND_MEAN
+        NOMINMAX
+        UNICODE
+        _UNICODE
+        _CRT_SECURE_NO_WARNINGS
+        _SILENCE_CXX17_C_HEADER_DEPRECATION_WARNING
+        TURBOSNAIL_VERSION_MAJOR=${TURBOSNAIL_VERSION_MAJOR}
+        TURBOSNAIL_VERSION_MINOR=${TURBOSNAIL_VERSION_MINOR}
+        TURBOSNAIL_VERSION_PATCH=${TURBOSNAIL_VERSION_PATCH}
+        TURBOSNAIL_VERSION_BUILD=${TURBOSNAIL_VERSION_BUILD}
+    )
+
+    target_compile_options(TurboSnail PRIVATE
+        /W4
+        /permissive-
+        /std:c++17
+        /Zc:__cplusplus
+        /Zc:inline
+        /Zc:strictStrings
+        /Zc:throwingNew
+        /EHsc
+        /Gy
+        /GF
+        /Gw
+    )
+
+    set_target_properties(TurboSnail PROPERTIES
+        WIN32_EXECUTABLE TRUE
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED ON
+        LINK_FLAGS "/MANIFEST:NO /MANIFESTUAC:NO /SUBSYSTEM:WINDOWS"
+    )
+
+    # Generate manifest
+    set(MANIFEST_FILE ${CMAKE_CURRENT_BINARY_DIR}/TurboSnail.exe.manifest)
+    configure_file(
+        ${CMAKE_CURRENT_SOURCE_DIR}/cmake/app.manifest.in
+        ${MANIFEST_FILE}
+    )
+
+    target_sources(TurboSnail PRIVATE ${MANIFEST_FILE})
+endif()
+
+# Install rules for distribution
+install(TARGETS TurboSnail
+    DESTINATION bin
+    COMPONENT Runtime
+)
+
+# Install required DLLs
+install(DIRECTORY
+    ${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/installed/x64-windows-static/bin/
+    DESTINATION bin
+    COMPONENT Runtime
+    FILES_MATCHING PATTERN "*.dll"
+)
+
+# Install sample files
+install(DIRECTORY
+    ${CMAKE_CURRENT_SOURCE_DIR}/examples/
+    DESTINATION examples
+    COMPONENT Samples
+)
+
+# Install documentation
+install(FILES
+    ${CMAKE_CURRENT_SOURCE_DIR}/README.md
+    ${CMAKE_CURRENT_SOURCE_DIR}/TURBOSNAIL_DOCUMENTATION.md
+    DESTINATION docs
+    COMPONENT Documentation
+)
+
+# Install presets and profiles
+install(DIRECTORY
+    ${CMAKE_CURRENT_SOURCE_DIR}/config/
+    DESTINATION config
+    COMPONENT Configuration
+)
+
+# Create distribution package
+include(CPack)
+
+# CPack configuration
+set(CPACK_PACKAGE_NAME "TurboSnail")
+set(CPACK_PACKAGE_VERSION "${TURBOSNAIL_VERSION_MAJOR}.${TURBOSNAIL_VERSION_MINOR}.${TURBOSNAIL_VERSION_PATCH}")
+set(CPACK_PACKAGE_VENDOR "TurboSnail")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Professional 3D Printing Slicer")
+set(CPACK_PACKAGE_INSTALL_DIRECTORY "TurboSnail")
+set(CPACK_NSIS_MUI_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/turbo_snail_icon.ico")
+set(CPACK_NSIS_MUI_UNIICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/turbo_snail_icon.ico")
+set(CPACK_NSIS_INSTALLED_ICON_NAME "bin\\\\TurboSnail.exe")
+set(CPACK_NSIS_DISPLAY_NAME "TurboSnail")
+set(CPACK_NSIS_HELP_LINK "https://github.com/turbosnail/turbosnail")
+set(CPACK_NSIS_URL_INFO_ABOUT "https://github.com/turbosnail/turbosnail")
+set(CPACK_NSIS_CONTACT "support@turbosnail.com")
+
+# Components
+set(CPACK_COMPONENTS_ALL Runtime Samples Documentation Configuration)
+set(CPACK_COMPONENT_RUNTIME_DISPLAY_NAME "TurboSnail Application")
+set(CPACK_COMPONENT_RUNTIME_DESCRIPTION "The main TurboSnail application")
+set(CPACK_COMPONENT_SAMPLES_DISPLAY_NAME "Sample Models")
+set(CPACK_COMPONENT_SAMPLES_DESCRIPTION "Sample 3D models for testing")
+set(CPACK_COMPONENT_DOCUMENTATION_DISPLAY_NAME "Documentation")
+set(CPACK_COMPONENT_DOCUMENTATION_DESCRIPTION "User documentation and guides")
+set(CPACK_COMPONENT_CONFIGURATION_DISPLAY_NAME "Configuration Files")
+set(CPACK_COMPONENT_CONFIGURATION_DESCRIPTION "Default configuration files and presets")
+
+set(CPACK_GENERATOR "NSIS;ZIP")
+set(CPACK_OUTPUT_FILE_PREFIX "${CMAKE_BINARY_DIR}/packages")

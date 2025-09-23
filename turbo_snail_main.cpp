@@ -114,6 +114,19 @@ static ID3D11DeviceContext* g_pd3dDeviceContext = nullptr;
 static IDXGISwapChain* g_pSwapChain = nullptr;
 static ID3D11RenderTargetView* g_mainRenderTargetView = nullptr;
 
+// D3D11 rendering resources
+static ID3D11VertexShader* g_vertexShader = nullptr;
+static ID3D11PixelShader* g_pixelShader = nullptr;
+static ID3D11InputLayout* g_vertexLayout = nullptr;
+static ID3D11Buffer* g_vertexBuffer = nullptr;
+static ID3D11Buffer* g_indexBuffer = nullptr;
+static ID3D11Buffer* g_constantBuffer = nullptr;
+static ID3D11RasterizerState* g_rasterizerState = nullptr;
+static ID3D11BlendState* g_blendState = nullptr;
+static ID3D11DepthStencilState* g_depthStencilState = nullptr;
+static ID3D11Texture2D* g_depthStencilBuffer = nullptr;
+static ID3D11DepthStencilView* g_depthStencilView = nullptr;
+
 // Professional 3D renderer
 static turbo_snail::gui::d3d11_viewer::D3D11ModelViewer* g_d3d11_viewer = nullptr;
 

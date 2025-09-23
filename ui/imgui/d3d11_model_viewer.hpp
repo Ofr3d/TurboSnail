@@ -20,7 +20,12 @@ struct D3D11Camera {
     float zoom = 0.3f;           // Camera zoom level (lower = zoomed out more)
     float pan_x = 0.0f;          // Pan offset X
     float pan_y = 0.0f;          // Pan offset Y
-    
+
+    // Model positioning
+    float model_offset_x = 0.0f;  // Model X offset on printbed
+    float model_offset_z = 0.0f;  // Model Z offset on printbed
+    bool is_model_dragging = false;  // Model dragging mode
+
     // Interaction state
     bool is_dragging = false;
     bool is_panning = false;

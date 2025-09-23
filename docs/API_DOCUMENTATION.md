@@ -1,5 +1,24 @@
 # TurboSnail API Documentation
 
+---
+
+## 📚 **DOCUMENTATION NAVIGATION**
+
+### 🚀 **Quick Navigation**
+- **[← Back to Documentation Index](README.md)** - Return to main documentation
+- **[User Manual](../USER_MANUAL.md)** - For end users
+- **[Algorithm Documentation](../ALGORITHM_DOCUMENTATION.md)** - Technical algorithms
+- **[Code Examples](../CODE_EXAMPLES.md)** - Practical examples
+- **[Testing Framework](../TESTING_FRAMEWORK.md)** - Testing procedures
+
+### 📑 **Related Sections**
+- **[Getting Started](#development-setup)** - Environment setup
+- **[Architecture](#code-organization)** - Code structure
+- **[Performance](#performance-optimization)** - Optimization guide
+- **[Contributing](#contributing-guidelines)** - How to contribute
+
+---
+
 ## Table of Contents
 1. [Overview](#overview)
 2. [Core Types](#core-types)
@@ -11,6 +30,11 @@
 8. [AI Optimization API](#ai-optimization-api)
 9. [Examples](#examples)
 10. [Error Handling](#error-handling)
+11. [Development Setup](#development-setup)
+12. [Code Organization](#code-organization)
+13. [Performance Optimization](#performance-optimization)
+14. [Testing and Quality Assurance](#testing-and-quality-assurance)
+15. [Contributing Guidelines](#contributing-guidelines)
 
 ## Overview
 
@@ -916,6 +940,843 @@ TURBO_LOG_ERROR("Failed to connect to printer: {}", error_message);
 }
 ```
 
+## Development Setup
+
+### Prerequisites
+
+#### System Requirements
+- **Operating System**: Windows 10/11 (64-bit), Linux (Ubuntu 20.04+), macOS 12+
+- **Compiler**: MSVC 19.30+ (Windows), GCC 9+ (Linux), Clang 12+ (macOS)
+- **Build System**: CMake 3.27+
+- **Memory**: 8GB RAM minimum, 16GB recommended for development
+- **Storage**: 2GB free space for build artifacts
+
+#### Required Tools
+```bash
+# Windows (Visual Studio 2022)
+cmake --version  # 3.27+
+cl.exe           # MSVC 19.30+
+
+# Linux (Ubuntu/Debian)
+sudo apt-get install build-essential cmake git
+
+# macOS (Homebrew)
+brew install cmake git
+```
+
+### Building from Source
+
+#### Step 1: Clone Repository
+```bash
+git clone https://github.com/turbosnail/turbo-snail.git
+cd turbo-snail
+```
+
+#### Step 2: Configure Build
+```bash
+# Create build directory
+mkdir build && cd build
+
+# Configure with CMake
+cmake .. -DCMAKE_BUILD_TYPE=Release \
+         -DTURBOSNAIL_ENABLE_TESTS=ON \
+         -DTURBOSNAIL_ENABLE_EXAMPLES=ON \
+         -DTURBOSNAIL_ENABLE_GPU=ON
+```
+
+#### Step 3: Build
+```bash
+# Build the project
+cmake --build . --config Release
+
+# Build specific target
+cmake --build . --target turbo_snail_core --config Release
+```
+
+#### Step 4: Install
+```bash
+# Install to system (optional)
+cmake --install . --prefix /usr/local
+
+# Or build install target
+cmake --build . --target install --config Release
+```
+
+### IDE Integration
+
+#### Visual Studio Code
+```json
+// .vscode/c_cpp_properties.json
+{
+    "configurations": [
+        {
+            "name": "Win32",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "${workspaceFolder}/build/include"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE"
+            ],
+            "compilerPath": "cl.exe",
+            "cStandard": "c17",
+            "cppStandard": "c++20",
+            "intelliSenseMode": "windows-msvc-x64"
+        }
+    ],
+    "version": 4
+}
+```
+
+#### Visual Studio 2022
+```bash
+# Generate Visual Studio solution
+cmake .. -G "Visual Studio 17 2022" -A x64
+
+# Open solution
+start turbo-snail.sln
+```
+
+### Dependencies Management
+
+#### Using vcpkg (Recommended)
+```bash
+# Install vcpkg
+git clone https://github.com/microsoft/vcpkg.git
+cd vcpkg
+./bootstrap-vcpkg.bat  # Windows
+./bootstrap-vcpkg.sh    # Linux/macOS
+
+# Install dependencies
+vcpkg install imgui:x64-windows
+vcpkg install clipper2:x64-windows
+vcpkg install assimp:x64-windows
+vcpkg install boost-geometry:x64-windows
+```
+
+#### Manual Dependencies
+```cmake
+# CMakeLists.txt
+find_package(ImGui REQUIRED)
+find_package(Clipper2 REQUIRED)
+find_package(Assimp REQUIRED)
+find_package(Boost REQUIRED COMPONENTS geometry)
+```
+
+## Code Organization
+
+### Directory Structure
+
+```
+turbo-snail/
+├── src/                          # Source code
+│   ├── core/                     # Core algorithms and data structures
+│   │   ├── geometry/            # 3D geometry operations
+│   │   ├── slicing/             # Slicing algorithms
+│   │   ├── config/              # Configuration management
+│   │   └── ai/                  # AI optimization algorithms
+│   ├── io/                      # Input/output operations
+│   │   ├── multi_format_loader.cpp
+│   │   └── gcode_generator.cpp
+│   ├── gpu/                     # GPU acceleration
+│   │   ├── gpu_slicer.cpp
+│   │   └── opencl_backend.cpp
+│   ├── printer/                 # Printer communication
+│   │   ├── bambu_printer.cpp
+│   │   └── generic_printer.cpp
+│   ├── gui/                     # User interface
+│   │   ├── imgui/
+│   │   └── viewer.cpp
+│   └── utils/                   # Utility functions
+│       ├── logging.cpp
+│       ├── memory_pool.cpp
+│       └── performance_timer.cpp
+├── include/                     # Public headers
+│   ├── turbo_snail/             # Main include directory
+│   │   ├── core/
+│   │   ├── io/
+│   │   ├── gpu/
+│   │   └── ...
+│   └── turbo_snail.hpp          # Master header
+├── tests/                       # Unit tests
+│   ├── test_geometry.cpp
+│   ├── test_slicing.cpp
+│   └── test_gpu.cpp
+├── examples/                    # Example applications
+│   ├── basic_slicer/
+│   ├── custom_gui/
+│   └── batch_processor/
+├── docs/                        # Documentation
+├── cmake/                       # CMake modules
+└── vcpkg.json                   # Dependencies specification
+```
+
+### Module Architecture
+
+#### Core Module
+```cpp
+// Core module responsibilities
+namespace turbo_snail::core {
+    // 3D geometry types and operations
+    namespace geometry {
+        class Point3D, Triangle, Mesh, BoundingBox
+    }
+
+    // Slicing algorithms and data structures
+    namespace slicing {
+        class SlicingEngine, LayerSlice, Toolpath
+    }
+
+    // Configuration and settings management
+    namespace config {
+        class PrintConfig, QualityPreset, MaterialProfile
+    }
+
+    // AI optimization algorithms
+    namespace ai {
+        class OrientationOptimizer, OptimizationParams
+    }
+}
+```
+
+#### I/O Module
+```cpp
+// I/O module responsibilities
+namespace turbo_snail::io {
+    // File format loading
+    namespace loader {
+        class MultiFormatLoader, STLParser, OBJParser
+    }
+
+    // G-code generation
+    namespace gcode {
+        class GCodeGenerator, CommandWriter
+    }
+
+    // File format detection
+    namespace format {
+        enum FileFormat { STL, OBJ, 3MF, PLY, STEP }
+        FileFormat detect_format(const std::string& filename)
+    }
+}
+```
+
+#### GPU Module
+```cpp
+// GPU acceleration module
+namespace turbo_snail::gpu {
+    // GPU device management
+    namespace device {
+        class GPUDevice, DeviceManager
+    }
+
+    // GPU-accelerated algorithms
+    namespace algorithms {
+        class GPUSlicer, GPUMeshProcessor
+    }
+
+    // Memory management
+    namespace memory {
+        class GPUMemoryPool, BufferManager
+    }
+}
+```
+
+### Coding Standards
+
+#### Naming Conventions
+```cpp
+// Classes and types: PascalCase
+class MultiFormatLoader;
+class SlicingEngine;
+
+// Functions and methods: snake_case
+void load_model(const std::string& filename);
+void calculate_bounds();
+
+// Variables: snake_case
+int triangle_count;
+double layer_height;
+
+// Constants: UPPER_SNAKE_CASE
+constexpr double DEFAULT_LAYER_HEIGHT = 0.2;
+constexpr int MAX_TRIANGLES = 1000000;
+
+// Namespaces: lowercase
+namespace turbo_snail::core::geometry;
+```
+
+#### Code Style Guidelines
+```cpp
+// Header guards: TURBOSNAIL_MODULE_FILENAME_HPP
+#pragma once // or traditional include guards
+
+// Use C++20 features where appropriate
+#include <memory>
+#include <vector>
+#include <string_view>
+
+// Prefer references over pointers for parameters
+void process_mesh(const Mesh& mesh);  // Good
+void process_mesh(Mesh* mesh);        // Avoid unless needed
+
+// Use RAII and smart pointers
+class MeshProcessor {
+private:
+    std::unique_ptr<GPUSlicer> gpu_slicer_;
+    std::vector<Triangle> triangles_;
+public:
+    MeshProcessor();
+    ~MeshProcessor();  // Automatic cleanup
+};
+
+// Document public APIs
+/**
+ * @brief Load a 3D model from file
+ * @param filename Path to the model file
+ * @return LoadedModel containing mesh and metadata
+ * @throws FileIOException if file cannot be loaded
+ */
+LoadedModel load_model(const std::string& filename);
+```
+
+## Performance Optimization
+
+### Memory Management
+
+#### Object Pool Pattern
+```cpp
+template<typename T>
+class ObjectPool {
+private:
+    std::vector<std::unique_ptr<T>> pool_;
+    std::queue<T*> available_;
+
+public:
+    T* acquire() {
+        if (available_.empty()) {
+            pool_.emplace_back(std::make_unique<T>());
+            available_.push(pool_.back().get());
+        }
+        T* obj = available_.front();
+        available_.pop();
+        return obj;
+    }
+
+    void release(T* obj) {
+        available_.push(obj);
+    }
+};
+
+// Usage for triangle processing
+ObjectPool<Triangle> triangle_pool(10000);
+Triangle* tri = triangle_pool.acquire();
+// ... process triangle
+triangle_pool.release(tri);
+```
+
+#### Memory Arena for Temporary Objects
+```cpp
+class MemoryArena {
+private:
+    std::vector<uint8_t> buffer_;
+    size_t offset_ = 0;
+
+public:
+    template<typename T>
+    T* allocate() {
+        size_t size = sizeof(T);
+        size_t alignment = alignof(T);
+
+        offset_ = (offset_ + alignment - 1) & ~(alignment - 1);
+
+        if (offset_ + size > buffer_.size()) {
+            buffer_.resize(buffer_.size() * 2);
+        }
+
+        T* obj = new (buffer_.data() + offset_) T();
+        offset_ += size;
+        return obj;
+    }
+
+    void reset() { offset_ = 0; }
+};
+```
+
+### Algorithm Optimization
+
+#### Spatial Indexing with BVH
+```cpp
+class BVHNode {
+public:
+    BoundingBox bounds;
+    std::unique_ptr<BVHNode> left, right;
+    std::vector<Triangle> triangles;
+
+    bool is_leaf() const { return !left && !right; }
+};
+
+class BVHTree {
+private:
+    std::unique_ptr<BVHNode> root_;
+
+    std::unique_ptr<BVHNode> build_bvh(
+        std::vector<Triangle>& triangles,
+        int start, int end
+    );
+
+public:
+    void build(const std::vector<Triangle>& triangles);
+    std::vector<Triangle> query_intersection(const Ray& ray) const;
+};
+```
+
+#### Parallel Processing
+```cpp
+#include <thread>
+#include <mutex>
+#include <atomic>
+
+class ParallelSlicer {
+private:
+    std::vector<std::thread> workers_;
+    std::mutex queue_mutex_;
+    std::queue<SlicingTask> task_queue_;
+    std::atomic<bool> stop_flag_{false};
+
+public:
+    void start_workers(int thread_count = std::thread::hardware_concurrency()) {
+        for (int i = 0; i < thread_count; ++i) {
+            workers_.emplace_back(&ParallelSlicer::worker_thread, this);
+        }
+    }
+
+    void add_slicing_task(const SlicingTask& task) {
+        {
+            std::lock_guard<std::mutex> lock(queue_mutex_);
+            task_queue_.push(task);
+        }
+    }
+
+private:
+    void worker_thread() {
+        while (!stop_flag_) {
+            SlicingTask task;
+            {
+                std::lock_guard<std::mutex> lock(queue_mutex_);
+                if (task_queue_.empty()) continue;
+                task = task_queue_.front();
+                task_queue_.pop();
+            }
+
+            process_task(task);
+        }
+    }
+};
+```
+
+### GPU Optimization Strategies
+
+#### Memory Transfer Optimization
+```cpp
+class GPUMemoryOptimizer {
+private:
+    // Staging buffers for asynchronous transfers
+    cl_mem staging_buffer_;
+    cl_mem device_buffer_;
+
+public:
+    void upload_mesh_async(const std::vector<Triangle>& mesh) {
+        // Use staging buffer for pinned memory
+        void* mapped_ptr = clEnqueueMapBuffer(
+            command_queue_, staging_buffer_,
+            CL_TRUE, CL_MAP_WRITE, 0, mesh.size() * sizeof(Triangle)
+        );
+
+        // Copy data to staging buffer
+        memcpy(mapped_ptr, mesh.data(), mesh.size() * sizeof(Triangle));
+
+        // Async transfer to device
+        clEnqueueUnmapMemObject(command_queue_, staging_buffer_, mapped_ptr);
+        clEnqueueCopyBuffer(command_queue_, staging_buffer_, device_buffer_,
+                          0, 0, mesh.size() * sizeof(Triangle));
+    }
+};
+```
+
+#### Kernel Optimization
+```cpp
+// Optimized OpenCL kernel for mesh-plane intersection
+__kernel void slice_mesh_kernel(
+    __global const Triangle* triangles,
+    int triangle_count,
+    float plane_height,
+    __global Intersection* intersections,
+    __global int* intersection_count
+) {
+    int gid = get_global_id(0);
+    if (gid >= triangle_count) return;
+
+    Triangle tri = triangles[gid];
+    Intersection result = intersect_triangle_plane(tri, plane_height);
+
+    if (result.valid) {
+        int index = atomic_inc(intersection_count);
+        intersections[index] = result;
+    }
+}
+```
+
+## Testing and Quality Assurance
+
+### Unit Testing Framework
+
+#### Using Google Test
+```cpp
+#include <gtest/gtest.h>
+
+class GeometryTest : public ::testing::Test {
+protected:
+    void SetUp() override {
+        // Setup test data
+        triangle_ = Triangle(
+            Point3D(0, 0, 0),
+            Point3D(1, 0, 0),
+            Point3D(0, 1, 0)
+        );
+    }
+
+    Triangle triangle_;
+};
+
+TEST_F(GeometryTest, TriangleAreaCalculation) {
+    double area = triangle_.area();
+    EXPECT_DOUBLE_EQ(area, 0.5);
+}
+
+TEST_F(GeometryTest, TriangleNormalCalculation) {
+    Point3D normal = triangle_.normal();
+    EXPECT_DOUBLE_EQ(normal.z, 1.0);
+}
+
+TEST(MeshLoaderTest, LoadValidSTL) {
+    MultiFormatLoader loader;
+    auto result = loader.try_load_model("test_data/cube.stl");
+
+    ASSERT_TRUE(result.is_success());
+    EXPECT_GT(result.value().mesh.triangle_count(), 0);
+}
+```
+
+#### Performance Testing
+```cpp
+#include <benchmark/benchmark.h>
+
+static void BM_MeshLoading(benchmark::State& state) {
+    MultiFormatLoader loader;
+
+    for (auto _ : state) {
+        auto result = loader.try_load_model("test_data/large_model.stl");
+        benchmark::DoNotOptimize(result);
+    }
+}
+BENCHMARK(BM_MeshLoading);
+
+static void BM_SlicingPerformance(benchmark::State& state) {
+    SlicingEngine slicer;
+    auto mesh = load_test_mesh();
+
+    for (auto _ : state) {
+        auto layers = slicer.slice_mesh(mesh, SlicingParameters());
+        benchmark::DoNotOptimize(layers);
+    }
+}
+BENCHMARK(BM_SlicingPerformance);
+```
+
+### Integration Testing
+
+#### End-to-End Workflow Test
+```cpp
+TEST(IntegrationTest, CompleteSlicingWorkflow) {
+    // 1. Load model
+    MultiFormatLoader loader;
+    auto model = loader.load_model("test_data/benchy.stl");
+    ASSERT_TRUE(model.is_valid());
+
+    // 2. Configure settings
+    PrintConfig config;
+    config.set_layer_height(0.2);
+    config.set_infill_density(0.15);
+
+    // 3. Slice model
+    SlicingEngine slicer;
+    auto layers = slicer.slice_mesh(model.mesh, config.to_slicing_params());
+    ASSERT_FALSE(layers.empty());
+
+    // 4. Generate G-code
+    GCodeGenerator gcode_gen;
+    auto gcode = gcode_gen.generate(layers);
+    ASSERT_FALSE(gcode.empty());
+
+    // 5. Validate output
+    EXPECT_TRUE(gcode_contains_required_commands(gcode));
+    EXPECT_GT(calculate_estimated_print_time(gcode), 0);
+}
+```
+
+### Code Quality Tools
+
+#### Static Analysis with Clang-Tidy
+```yaml
+# .clang-tidy
+Checks: >
+  *,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-type-reinterpret-cast,
+  -readability-magic-numbers
+HeaderFilterRegex: '.*\.hpp$'
+WarningsAsErrors: '*'
+```
+
+#### Continuous Integration
+```yaml
+# .github/workflows/ci.yml
+name: CI
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        build_type: [Debug, Release]
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Configure CMake
+      run: >
+        cmake -B ${{github.workspace}}/build
+        -DCMAKE_BUILD_TYPE=${{matrix.build_type}}
+        -DTURBOSNAIL_ENABLE_TESTS=ON
+
+    - name: Build
+      run: cmake --build ${{github.workspace}}/build --config ${{matrix.build_type}}
+
+    - name: Test
+      run: ctest --test-dir ${{github.workspace}}/build -C ${{matrix.build_type}}
+```
+
+## Contributing Guidelines
+
+### Development Workflow
+
+#### 1. Fork and Clone
+```bash
+# Fork the repository on GitHub
+git clone https://github.com/your-username/turbo-snail.git
+cd turbo-snail
+git remote add upstream https://github.com/turbosnail/turbo-snail.git
+```
+
+#### 2. Create Feature Branch
+```bash
+git checkout -b feature/your-feature-name
+```
+
+#### 3. Make Changes
+```bash
+# Write code following coding standards
+# Add tests for new functionality
+# Update documentation
+
+# Run tests locally
+cmake --build build --target test
+
+# Run static analysis
+clang-tidy src/core/your_file.cpp --checks=*
+```
+
+#### 4. Commit Changes
+```bash
+git add .
+git commit -m "feat: add new feature description
+
+- Add detailed description of changes
+- Include performance implications
+- Reference relevant issues"
+
+# Use conventional commit format
+# feat: new feature
+# fix: bug fix
+# docs: documentation changes
+# test: test changes
+```
+
+#### 5. Submit Pull Request
+```bash
+git push origin feature/your-feature-name
+# Create PR on GitHub with detailed description
+```
+
+### Code Review Guidelines
+
+#### Pull Request Checklist
+- [ ] Code follows project coding standards
+- [ ] All tests pass locally
+- [ ] Documentation is updated
+- [ ] Performance impact is measured
+- [ ] Security implications considered
+- [ ] Backward compatibility maintained
+
+#### Review Process
+1. **Automated Checks**: CI runs tests, static analysis, and benchmarks
+2. **Peer Review**: At least one maintainer reviews the code
+3. **Performance Review**: Significant changes require performance validation
+4. **Documentation Review**: API changes require documentation updates
+5. **Merge Approval**: Final approval from project maintainers
+
+### Feature Development Process
+
+#### 1. Proposal and Discussion
+```markdown
+## Feature Proposal: Adaptive Layer Height
+
+### Problem Description
+Current fixed layer height doesn't optimize for model geometry
+
+### Proposed Solution
+Implement adaptive layer height algorithm that varies layer thickness based on surface angle
+
+### Implementation Plan
+1. Add surface angle calculation to mesh processing
+2. Implement adaptive layer height algorithm
+3. Update G-code generator for variable layer heights
+4. Add configuration options for adaptive settings
+
+### Performance Considerations
+- 10-15% increase in slicing time
+- 20-30% reduction in print time for suitable models
+- Additional memory usage for layer height calculations
+
+### Testing Strategy
+- Unit tests for angle calculations
+- Integration tests with various model types
+- Performance benchmarks vs fixed layer height
+```
+
+#### 2. Implementation
+```cpp
+// New feature implementation
+class AdaptiveLayerHeightCalculator {
+public:
+    struct LayerHeightConfig {
+        double min_height = 0.05;
+        double max_height = 0.4;
+        double angle_threshold = 30.0; // degrees
+    };
+
+    std::vector<double> calculate_layer_heights(
+        const Mesh& mesh,
+        double base_height,
+        const LayerHeightConfig& config
+    );
+};
+```
+
+#### 3. Testing and Validation
+```cpp
+TEST(AdaptiveLayerHeightTest, AngleBasedHeightVariation) {
+    Mesh test_mesh = create_test_mesh_with_varied_angles();
+    AdaptiveLayerHeightCalculator calculator;
+
+    auto heights = calculator.calculate_layer_heights(
+        test_mesh, 0.2, {0.1, 0.3, 45.0}
+    );
+
+    // Verify height variation based on surface angle
+    EXPECT_GT(heights.back(), heights.front());
+    EXPECT_TRUE(all_heights_in_range(heights, 0.1, 0.3));
+}
+```
+
+### Documentation Standards
+
+#### API Documentation
+```cpp
+/**
+ * @brief Calculate optimal layer heights based on surface geometry
+ *
+ * This algorithm analyzes the surface angles of the mesh and determines
+ * optimal layer heights to balance print quality and speed. Steep surfaces
+ * use thinner layers for better detail, while shallow surfaces use thicker
+ * layers for faster printing.
+ *
+ * @param mesh The input mesh to analyze
+ * @param base_height Default layer height in millimeters
+ * @param config Configuration parameters for adaptation
+ * @return std::vector<double> Layer heights for each Z level
+ *
+ * @pre mesh must be valid and contain triangles
+ * @pre base_height must be positive and reasonable (0.05-0.4mm)
+ * @pre config must have valid min/max height relationship
+ *
+ * @throws std::invalid_argument if parameters are invalid
+ *
+ * @see AdaptiveLayerHeightCalculator::LayerHeightConfig
+ * @see MeshProcessor::calculate_surface_angles
+ *
+ * @since 1.1.0
+ *
+ * @example
+ * AdaptiveLayerHeightCalculator calc;
+ * auto heights = calc.calculate_layer_heights(mesh, 0.2, config);
+ */
+std::vector<double> calculate_layer_heights(
+    const Mesh& mesh,
+    double base_height,
+    const LayerHeightConfig& config
+);
+```
+
+#### Example Code
+```cpp
+// Examples should be complete and runnable
+void example_adaptive_layer_height() {
+    // Load a complex model
+    MultiFormatLoader loader;
+    auto model = loader.load_model("complex_model.stl");
+
+    // Configure adaptive layer height
+    AdaptiveLayerHeightCalculator::LayerHeightConfig config;
+    config.min_height = 0.1;
+    config.max_height = 0.3;
+    config.angle_threshold = 45.0;
+
+    // Calculate optimal layer heights
+    AdaptiveLayerHeightCalculator calculator;
+    auto heights = calculator.calculate_layer_heights(
+        model.mesh, 0.2, config
+    );
+
+    // Apply to print configuration
+    PrintConfig print_config;
+    print_config.set_adaptive_layer_heights(heights);
+
+    // Slice with adaptive heights
+    SlicingEngine slicer;
+    auto layers = slicer.slice_mesh(model.mesh, print_config);
+}
+```
+
 ---
 
 *This API documentation is for TurboSnail v1.0. For the latest updates and examples, visit the official documentation website.*
+
+**Documentation Version**: 2.0.0
+**Last Updated**: September 2025
+**API Version**: 1.0.0

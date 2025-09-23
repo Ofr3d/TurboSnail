@@ -17,6 +17,9 @@
 //Path to a program.
 CMAKE_AR:FILEPATH=C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/lib.exe
 
+//Build type
+CMAKE_BUILD_TYPE:STRING=Release
+
 //Semicolon separated list of supported configuration types, only
 // supports Debug, Release, MinSizeRel, and RelWithDebInfo, anything
 // else will be ignored.
@@ -185,6 +188,12 @@ CMAKE_TOOLCHAIN_FILE:STRING=D:/TurboSnail/vcpkg/scripts/buildsystems/vcpkg.cmake
 // Studio IDE projects all commands are done without /nologo.
 CMAKE_VERBOSE_MAKEFILE:BOOL=FALSE
 
+//Path to a file.
+Clipper2_INCLUDE_DIR:PATH=D:/TurboSnail/vcpkg/installed/x64-windows/include
+
+//Path to a library.
+Clipper2_LIBRARY:FILEPATH=D:/TurboSnail/vcpkg/installed/x64-windows/lib/Clipper2.lib
+
 //Value Computed by CMake
 TurboSnailWorking_BINARY_DIR:STATIC=D:/TurboSnail/build
 
@@ -322,4 +331,10 @@ CMAKE_STATIC_LINKER_FLAGS_RELEASE-ADVANCED:INTERNAL=1
 CMAKE_STATIC_LINKER_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_VERBOSE_MAKEFILE
 CMAKE_VERBOSE_MAKEFILE-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: Clipper2_INCLUDE_DIR
+Clipper2_INCLUDE_DIR-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: Clipper2_LIBRARY
+Clipper2_LIBRARY-ADVANCED:INTERNAL=1
+//Details about finding Clipper2
+FIND_PACKAGE_MESSAGE_DETAILS_Clipper2:INTERNAL=[D:/TurboSnail/vcpkg/installed/x64-windows/include][D:/TurboSnail/vcpkg/installed/x64-windows/lib/Clipper2.lib][v()]
 

@@ -1,0 +1,162 @@
+{
+  "printer_profiles": {
+    "generic_fdm": {
+      "name": "Generic FDM Printer",
+      "vendor": "Generic",
+      "model": "FDM",
+      "bed_size": [200, 200],
+      "build_volume": [200, 200, 180],
+      "nozzle_diameter": 0.4,
+      "extruders": 1,
+      " heated_bed": true,
+      "max_temp": 250,
+      "max_bed_temp": 100,
+      "retraction": {
+        "enabled": true,
+        "distance": 1.0,
+        "speed": 40,
+        "extra_prime": 0.1
+      }
+    },
+    "bambu_a1": {
+      "name": "Bambu Lab A1",
+      "vendor": "Bambu Lab",
+      "model": "A1",
+      "bed_size": [220, 220],
+      "build_volume": [220, 220, 250],
+      "nozzle_diameter": 0.4,
+      "extruders": 1,
+      "heated_bed": true,
+      "max_temp": 280,
+      "max_bed_temp": 100,
+      "retraction": {
+        "enabled": true,
+        "distance": 0.8,
+        "speed": 35,
+        "extra_prime": 0.05
+      }
+    },
+    "prusa_mk4": {
+      "name": "Prusa MK4",
+      "vendor": "Prusa",
+      "model": "MK4",
+      "bed_size": [250, 210],
+      "build_volume": [250, 210, 220],
+      "nozzle_diameter": 0.4,
+      "extruders": 1,
+      "heated_bed": true,
+      "max_temp": 300,
+      "max_bed_temp": 120,
+      "retraction": {
+        "enabled": true,
+        "distance": 0.8,
+        "speed": 35,
+        "extra_prime": 0.05
+      }
+    }
+  },
+  "material_profiles": {
+    "pla": {
+      "name": "PLA",
+      "type": "PLA",
+      "temperature": 200,
+      "bed_temperature": 60,
+      "cooling": true,
+      "fan_speed": 100,
+      "retraction": {
+        "distance": 0.8,
+        "speed": 35
+      },
+      "flow_rate": 100,
+      "density": 1.24
+    },
+    "abs": {
+      "name": "ABS",
+      "type": "ABS",
+      "temperature": 240,
+      "bed_temperature": 100,
+      "cooling": false,
+      "fan_speed": 0,
+      "retraction": {
+        "distance": 1.2,
+        "speed": 40
+      },
+      "flow_rate": 100,
+      "density": 1.04
+    },
+    "petg": {
+      "name": "PETG",
+      "type": "PETG",
+      "temperature": 230,
+      "bed_temperature": 80,
+      "cooling": true,
+      "fan_speed": 50,
+      "retraction": {
+        "distance": 1.0,
+        "speed": 35
+      },
+      "flow_rate": 100,
+      "density": 1.27
+    },
+    "tpu": {
+      "name": "TPU",
+      "type": "TPU",
+      "temperature": 220,
+      "bed_temperature": 50,
+      "cooling": true,
+      "fan_speed": 100,
+      "retraction": {
+        "distance": 0.5,
+        "speed": 25
+      },
+      "flow_rate": 100,
+      "density": 1.20
+    }
+  },
+  "print_presets": {
+    "draft": {
+      "name": "Draft",
+      "layer_height": 0.3,
+      "perimeters": 2,
+      "infill_density": 15,
+      "infill_pattern": "grid",
+      "support": false,
+      "raft": false,
+      "speed": 80,
+      "quality": "low"
+    },
+    "standard": {
+      "name": "Standard",
+      "layer_height": 0.2,
+      "perimeters": 3,
+      "infill_density": 20,
+      "infill_pattern": "rectilinear",
+      "support": false,
+      "raft": false,
+      "speed": 60,
+      "quality": "medium"
+    },
+    "fine": {
+      "name": "Fine",
+      "layer_height": 0.1,
+      "perimeters": 4,
+      "infill_density": 25,
+      "infill_pattern": "honeycomb",
+      "support": false,
+      "raft": false,
+      "speed": 40,
+      "quality": "high"
+    },
+    "ultra_fine": {
+      "name": "Ultra Fine",
+      "layer_height": 0.05,
+      "perimeters": 5,
+      "infill_density": 30,
+      "infill_pattern": "gyroid",
+      "support": true,
+      "raft": false,
+      "speed": 20,
+      "quality": "ultra"
+    }
+  }
+}

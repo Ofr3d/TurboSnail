@@ -1,0 +1,67 @@
+{
+  "name": "turbo-snail",
+  "version": "1.0.0",
+  "description": "Production-grade 3D slicer for makers and commercial use",
+  "homepage": "https://github.com/your-username/turbo-snail",
+  "license": "MIT",
+  "supports": "!(arm | uwp)",
+  "dependencies": [
+    "benchmark",
+    "gtest",
+    "spdlog",
+    "nlohmann-json",
+    "fmt",
+    "boost-geometry",
+    "boost-bimap",
+    "boost-mpl",
+    "clipper2",
+    "assimp",
+    "opencl-sdk"
+  ],
+  "features": {
+    "gui": {
+      "description": "GUI components",
+      "dependencies": [
+        "imgui",
+        "glfw3"
+      ]
+    },
+    "networking": {
+      "description": "Network functionality",
+      "dependencies": [
+        "openssl",
+        "curl",
+        "cpp-httplib"
+      ]
+    },
+    "cloud": {
+      "description": "Cloud integration features",
+      "dependencies": [
+        "openssl",
+        "curl",
+        "cpp-redis"
+      ]
+    },
+    "test": {
+      "description": "Testing framework",
+      "dependencies": [
+        "gtest",
+        "benchmark"
+      ]
+    },
+    "development": {
+      "description": "Development tools",
+      "dependencies": [
+        "benchmark",
+        "gtest",
+        "cppcheck",
+        "clang-tidy"
+      ]
+    }
+  },
+  "default-features": [
+    "gui",
+    "networking",
+    "test"
+  ]
+}

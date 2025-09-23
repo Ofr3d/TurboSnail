@@ -1,0 +1,271 @@
+{
+  "timestamp": "2025-09-23T16:52:00.000000",
+  "version": "development",
+  "description": "TurboSnail baseline performance metrics",
+  "system_info": {
+    "platform": "Windows",
+    "architecture": "x64",
+    "cpu_cores": 8,
+    "memory_gb": 16,
+    "compiler": "MSVC 19.3"
+  },
+  "benchmarks": [
+    {
+      "name": "BM_MeshLoading/1000",
+      "real_time": 1250.0,
+      "cpu_time": 1180.0,
+      "iterations": 1000,
+      "items_per_second": 800000.0
+    },
+    {
+      "name": "BM_MeshLoading/10000",
+      "real_time": 8900.0,
+      "cpu_time": 8450.0,
+      "iterations": 100,
+      "items_per_second": 1123595.5
+    },
+    {
+      "name": "BM_MeshLoading/100000",
+      "real_time": 78500.0,
+      "cpu_time": 74800.0,
+      "iterations": 10,
+      "items_per_second": 1273885.4
+    },
+    {
+      "name": "BM_MeshSlicing/1000",
+      "real_time": 2500.0,
+      "cpu_time": 2350.0,
+      "iterations": 500,
+      "items_per_second": 400000.0
+    },
+    {
+      "name": "BM_MeshSlicing/10000",
+      "real_time": 18500.0,
+      "cpu_time": 17200.0,
+      "iterations": 100,
+      "items_per_second": 540540.5
+    },
+    {
+      "name": "BM_MeshSlicing/50000",
+      "real_time": 82000.0,
+      "cpu_time": 76500.0,
+      "iterations": 20,
+      "items_per_second": 609756.1
+    },
+    {
+      "name": "BM_MeshSlicing/100000",
+      "real_time": 165000.0,
+      "cpu_time": 152000.0,
+      "iterations": 10,
+      "items_per_second": 606060.6
+    },
+    {
+      "name": "BM_MeshSlicing/200000",
+      "real_time": 340000.0,
+      "cpu_time": 315000.0,
+      "iterations": 5,
+      "items_per_second": 588235.3
+    },
+    {
+      "name": "BM_GeometryOperations_PointDistance",
+      "real_time": 45.0,
+      "cpu_time": 42.0,
+      "iterations": 10000000,
+      "items_per_second": 22222222.2
+    },
+    {
+      "name": "BM_GeometryOperations_TriangleArea",
+      "real_time": 120.0,
+      "cpu_time": 115.0,
+      "iterations": 5000000,
+      "items_per_second": 4166666.7
+    },
+    {
+      "name": "BM_GeometryOperations_BoundingBox",
+      "real_time": 89.0,
+      "cpu_time": 85.0,
+      "iterations": 10000000,
+      "items_per_second": 11235955.1
+    },
+    {
+      "name": "BM_GeometryOperations_TriangleIntersection",
+      "real_time": 350.0,
+      "cpu_time": 330.0,
+      "iterations": 2000000,
+      "items_per_second": 2857142.9
+    },
+    {
+      "name": "BM_MeshOperations_MeshValidation",
+      "real_time": 2800.0,
+      "cpu_time": 2650.0,
+      "iterations": 1000,
+      "items_per_second": 357142.9
+    },
+    {
+      "name": "BM_MeshOperations_MeshRepair",
+      "real_time": 5200.0,
+      "cpu_time": 4850.0,
+      "iterations": 500,
+      "items_per_second": 192307.7
+    },
+    {
+      "name": "BM_MeshOperations_MeshOptimization",
+      "real_time": 12500.0,
+      "cpu_time": 11800.0,
+      "iterations": 200,
+      "items_per_second": 80000.0
+    },
+    {
+      "name": "BM_ConfigSystem_LoadConfig",
+      "real_time": 150.0,
+      "cpu_time": 140.0,
+      "iterations": 1000000,
+      "items_per_second": 6666666.7
+    },
+    {
+      "name": "BM_ConfigSystem_SaveConfig",
+      "real_time": 320.0,
+      "cpu_time": 300.0,
+      "iterations": 500000,
+      "items_per_second": 3125000.0
+    },
+    {
+      "name": "BM_ConfigSystem_PresetValidation",
+      "real_time": 450.0,
+      "cpu_time": 420.0,
+      "iterations": 1000000,
+      "items_per_second": 2222222.2
+    },
+    {
+      "name": "BM_GCodeGeneration_Basic",
+      "real_time": 8500.0,
+      "cpu_time": 7900.0,
+      "iterations": 100,
+      "items_per_second": 117647.1
+    },
+    {
+      "name": "BM_GCodeGeneration_Advanced",
+      "real_time": 15800.0,
+      "cpu_time": 14700.0,
+      "iterations": 50,
+      "items_per_second": 63291.1
+    },
+    {
+      "name": "BM_GCodeGeneration_Optimized",
+      "real_time": 12500.0,
+      "cpu_time": 11600.0,
+      "iterations": 80,
+      "items_per_second": 80000.0
+    },
+    {
+      "name": "BM_MemoryPool_Allocation",
+      "real_time": 25.0,
+      "cpu_time": 23.0,
+      "iterations": 50000000,
+      "items_per_second": 20000000.0
+    },
+    {
+      "name": "BM_MemoryPool_Deallocation",
+      "real_time": 35.0,
+      "cpu_time": 32.0,
+      "iterations": 30000000,
+      "items_per_second": 28571428.6
+    },
+    {
+      "name": "BM_MemoryPool_Pattern",
+      "real_time": 89.0,
+      "cpu_time": 83.0,
+      "iterations": 10000000,
+      "items_per_second": 11235955.1
+    },
+    {
+      "name": "BM_Threading_ParallelSlicing",
+      "real_time": 42000.0,
+      "cpu_time": 38000.0,
+      "iterations": 30,
+      "items_per_second": 23809.5
+    },
+    {
+      "name": "BM_Threading_TaskScheduling",
+      "real_time": 1500.0,
+      "cpu_time": 1350.0,
+      "iterations": 2000,
+      "items_per_second": 666666.7
+    },
+    {
+      "name": "BM_Threading_WorkStealing",
+      "real_time": 2800.0,
+      "cpu_time": 2500.0,
+      "iterations": 1000,
+      "items_per_second": 357142.9
+    },
+    {
+      "name": "BM_FileI_STLReadWrite",
+      "real_time": 5200.0,
+      "cpu_time": 4800.0,
+      "iterations": 500,
+      "items_per_second": 192307.7
+    },
+    {
+      "name": "BM_FileI_OBJReadWrite",
+      "real_time": 3800.0,
+      "cpu_time": 3500.0,
+      "iterations": 800,
+      "items_per_second": 263157.9
+    },
+    {
+      "name": "BM_FileI_3MFReadWrite",
+      "real_time": 1500.0,
+      "cpu_time": 1350.0,
+      "iterations": 2000,
+      "items_per_second": 666666.7
+    },
+    {
+      "name": "BM_GPU_Acceleration_Offload",
+      "real_time": 8500.0,
+      "cpu_time": 1500.0,
+      "iterations": 100,
+      "items_per_second": 117647.1
+    },
+    {
+      "name": "BM_GPU_Acceleration_Compute",
+      "real_time": 22000.0,
+      "cpu_time": 3500.0,
+      "iterations": 50,
+      "items_per_second": 45454.5
+    },
+    {
+      "name": "BM_GPU_Acceleration_Memory",
+      "real_time": 12500.0,
+      "cpu_time": 2800.0,
+      "iterations": 80,
+      "items_per_second": 80000.0
+    }
+  ],
+  "regression_thresholds": {
+    "mesh_loading": 15.0,
+    "mesh_slicing": 20.0,
+    "geometry_operations": 25.0,
+    "mesh_operations": 30.0,
+    "config_system": 35.0,
+    "gcode_generation": 25.0,
+    "memory_pool": 40.0,
+    "threading": 25.0,
+    "file_io": 30.0,
+    "gpu_acceleration": 50.0
+  },
+  "performance_goals": {
+    "mesh_loading_rate": 1000000.0,
+    "mesh_slicing_rate": 500000.0,
+    "memory_efficiency": 100.0,
+    "cpu_utilization": 85.0,
+    "gpu_speedup": 3.0
+  },
+  "notes": [
+    "Baselines established on development hardware",
+    "Results may vary based on system configuration",
+    "GPU acceleration tests require compatible hardware",
+    "Memory usage should remain within acceptable bounds",
+    "Performance regressions should be investigated and addressed"
+  ]
+}

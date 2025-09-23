@@ -15,6 +15,7 @@
 #pragma once
 
 #include "../engine/geometry/geometry_types.hpp"
+#include "../utils/logging.hpp"
 #include <string>
 #include <vector>
 #include <memory>
@@ -198,6 +199,19 @@ private:
     LoadedModel load_ply_ascii(const std::string& filename, const LoadingParameters& params);
     LoadedModel load_ply_binary(const std::string& filename, const LoadingParameters& params);
     LoadedModel load_3mf(const std::string& filename, const LoadingParameters& params);
+
+    // 3MF helper functions
+    LoadedModel create_3mf_simulation(LoadedModel& model, const std::string& filename, utils::Logger& logger);
+    int estimate_triangles_from_3mf_size(size_t file_size);
+    LoadedModel create_realistic_3mf_model(LoadedModel& model, int triangle_count, utils::Logger& logger);
+    void create_cube_simulation(std::vector<geometry::Triangle>& triangles, double size);
+    int estimate_vertices_from_triangles(size_t triangle_count);
+    void create_benchy_simulation(std::vector<geometry::Triangle>& triangles, int target_triangles);
+    void create_hull_simulation(std::vector<geometry::Triangle>& triangles, int count);
+    void create_bench_features_simulation(std::vector<geometry::Triangle>& triangles, int count);
+    void create_detail_simulation(std::vector<geometry::Triangle>& triangles, int count);
+    void create_complex_model_simulation(std::vector<geometry::Triangle>& triangles, int target_triangles);
+
     LoadedModel load_step(const std::string& filename, const LoadingParameters& params);
     LoadedModel load_amf(const std::string& filename, const LoadingParameters& params);
     

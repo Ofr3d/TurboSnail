@@ -366,6 +366,31 @@ private:
     // GPU resources (if enabled)
     void* gpu_context_ = nullptr;
     bool gpu_initialized_ = false;
+
+    // Helper methods
+    std::vector<geometry::LineSegment2D> generate_hexagon_outline(
+        const geometry::Point2D& center,
+        double size,
+        double thickness
+    );
+
+    geometry::Polygons offset_polygons(
+        const geometry::Polygons& polygons,
+        double offset_distance
+    );
+
+    double calculate_polygon_area(const geometry::Polygon& polygon);
+    geometry::Point2D calculate_polygon_centroid(const geometry::Polygon& polygon);
+    void calculate_bounding_box(
+        const geometry::Polygons& polygons,
+        geometry::Point2D& min_point,
+        geometry::Point2D& max_point
+    );
+
+    std::vector<geometry::LineSegment2D> rotate_segments(
+        const std::vector<geometry::LineSegment2D>& segments,
+        double angle
+    );
 };
 
 // Factory functions for common configurations

@@ -17,6 +17,7 @@
 #include <sstream>
 #include <iomanip>
 #include <algorithm>
+#include "../../config/gcode/print_config.hpp"
 
 namespace turbo_snail {
 namespace gui {
@@ -201,7 +202,7 @@ public:
     // Sync quality presets
     static void sync_quality_preset(const std::string& preset_name,
                                    SettingsStateManager& turbo_snail_state);
-}
+};
 
 } // namespace turbo_snail_settings
 } // namespace gui

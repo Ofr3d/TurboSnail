@@ -362,12 +362,38 @@ void D3D11ModelViewer::HandleInput(ImVec2 viewer_size, ImVec2 canvas_pos) {
     }
     
     if (camera.is_panning && io.MouseDown[1]) {
-        ImVec2 delta = ImVec2(io.MousePos.x - camera.last_mouse_pos.x, 
+        ImVec2 delta = ImVec2(io.MousePos.x - camera.last_mouse_pos.x,
                              io.MousePos.y - camera.last_mouse_pos.y);
-        
+
         camera.pan_x += delta.x * 0.001f * camera.zoom;
         camera.pan_y -= delta.y * 0.001f * camera.zoom; // Invert Y for intuitive panning
-        
+
+        camera.last_mouse_pos = io.MousePos;
+    }
+
+    // Middle-click drag for model positioning
+    if (io.MouseClicked[2]) {
+        camera.is_model_dragging = true;
+        camera.last_mouse_pos = io.MousePos;
+    }
+
+    if (io.MouseReleased[2]) {
+        camera.is_model_dragging = false;
+    }
+
+    if (camera.is_model_dragging && io.MouseDown[2]) {
+        ImVec2 delta = ImVec2(io.MousePos.x - camera.last_mouse_pos.x,
+                             io.MousePos.y - camera.last_mouse_pos.y);
+
+        // Convert screen delta to world coordinates
+        float sensitivity = 0.1f * camera.zoom;
+        camera.model_offset_x += delta.x * sensitivity;
+        camera.model_offset_z += delta.y * sensitivity;
+
+        // Keep model within reasonable bounds
+        camera.model_offset_x = std::max(-100.0f, std::min(100.0f, camera.model_offset_x));
+        camera.model_offset_z = std::max(-100.0f, std::min(100.0f, camera.model_offset_z));
+
         camera.last_mouse_pos = io.MousePos;
     }
 }
@@ -378,8 +404,11 @@ void D3D11ModelViewer::ResetView() {
     camera.zoom = 0.3f;  // Better initial zoom to see full model
     camera.pan_x = 0.0f;
     camera.pan_y = 0.0f;
+    camera.model_offset_x = 0.0f;
+    camera.model_offset_z = 0.0f;
     camera.is_dragging = false;
     camera.is_panning = false;
+    camera.is_model_dragging = false;
 }
 
 void D3D11ModelViewer::ZoomToFit(const geometry::Mesh::BoundingBox& bounds) {
@@ -395,21 +424,25 @@ void D3D11ModelViewer::ZoomToFit(const geometry::Mesh::BoundingBox& bounds) {
 XMMATRIX D3D11ModelViewer::CalculateWorldMatrix() {
     // Position model on top of the build plate, centered
     // Build plate is at Y=-1, so position model so its bottom sits on the build plate
-    
+
     if (current_bounds.is_valid) {
         // Calculate offset to place model bottom at build plate level (Y=-1)
         float model_bottom = static_cast<float>(current_bounds.min_point.y);
         float y_offset = -1.0f - model_bottom; // Build plate at Y=-1
-        
+
         // Center model in X and Z
         float x_center = static_cast<float>((current_bounds.min_point.x + current_bounds.max_point.x) * 0.5);
         float z_center = static_cast<float>((current_bounds.min_point.z + current_bounds.max_point.z) * 0.5);
-        
+
+        // Apply user-controlled model offsets for positioning on printbed
+        x_center += camera.model_offset_x;
+        z_center += camera.model_offset_z;
+
         return XMMatrixTranslation(-x_center, y_offset, -z_center);
     }
-    
-    // Fallback if no bounds available
-    return XMMatrixTranslation(0.0f, -1.0f, 0.0f);
+
+    // Fallback if no bounds available - still apply model offsets
+    return XMMatrixTranslation(camera.model_offset_x, -1.0f, camera.model_offset_z);
 }
 
 XMMATRIX D3D11ModelViewer::CalculateViewMatrix() {
@@ -612,9 +645,24 @@ void D3D11ModelViewer::Render(
     
     // Display rendered texture in ImGui
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
-    draw_list->AddImage(reinterpret_cast<ImTextureID>(render_state.shader_resource_view), 
-                       canvas_pos, 
+    draw_list->AddImage(reinterpret_cast<ImTextureID>(render_state.shader_resource_view),
+                       canvas_pos,
                        ImVec2(canvas_pos.x + viewer_size.x, canvas_pos.y + viewer_size.y));
+
+    // Draw model dragging indicator
+    if (camera.is_model_dragging) {
+        const char* drag_text = "MOVING MODEL";
+        ImVec2 text_size = ImGui::CalcTextSize(drag_text);
+        ImVec2 text_pos = ImVec2(canvas_pos.x + 10.0f, canvas_pos.y + 90.0f);
+
+        // Draw semi-transparent background
+        draw_list->AddRectFilled(ImVec2(text_pos.x - 5.0f, text_pos.y - 2.0f),
+                                ImVec2(text_pos.x + text_size.x + 5.0f, text_pos.y + text_size.y + 2.0f),
+                                IM_COL32(255, 165, 0, 180)); // Orange background
+
+        // Draw text
+        draw_list->AddText(text_pos, IM_COL32(255, 255, 255, 255), drag_text);
+    }
 }
 
 bool D3D11ModelViewer::CreateBuildPlate(ID3D11Device* d3d_device) {

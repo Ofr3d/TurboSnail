@@ -9,13 +9,16 @@
 #pragma once
 
 #include "../engine/geometry/geometry_types.hpp"
-// Note: real_slicer.hpp removed during cleanup
+#include "../threading/thread_safe_wrapper.hpp"
+#include "../threading/enhanced_error_handling.hpp"
 #include <vector>
 #include <memory>
 #include <chrono>
 #include <functional>
 #include <map>
 #include <set>
+#include <mutex>
+#include <atomic>
 
 namespace turbo_snail {
 namespace gpu {
@@ -159,6 +162,16 @@ public:
      * @brief Update configuration (requires re-initialization)
      */
     void set_config(const GPUSlicingConfig& config);
+
+    // Thread-safe operations
+    template<typename F>
+    auto execute_gpu_operation(const std::string& operation_name, F&& operation)
+        -> decltype(operation());
+
+    void wait_for_gpu_available();
+    bool is_gpu_available() const;
+    void acquire_gpu_lock();
+    void release_gpu_lock();
     
 private:
     // GPU resource management
@@ -224,9 +237,18 @@ private:
     void handle_gpu_error(const std::string& operation, int error_code);
     
     // Configuration and state
-    GPUSlicingConfig config_;
-    GPUSlicingStats stats_;
-    bool gpu_initialized_ = false;
+    threading::ThreadSafeWrapper<GPUSlicingConfig> config_;
+    threading::ThreadSafeWrapper<GPUSlicingStats> stats_;
+    std::atomic<bool> gpu_initialized_{false};
+
+    // Thread safety
+    mutable std::mutex gpu_mutex_;
+    std::condition_variable gpu_condition_;
+    std::atomic<bool> gpu_busy_{false};
+    threading::ThreadSafeFlag operation_in_progress_;
+
+    // Error handling
+    threading::ThreadSafeCircuitBreaker gpu_circuit_breaker_;
     
     // GPU resources (RAII-managed with null initializers)
     std::unique_ptr<void, void(*)(void*)> opencl_context_{nullptr, [](void*){}};       // OpenCL context

@@ -208,11 +208,11 @@ public:
 private:
     // Core Clipper2-based algorithms
 #ifdef HAVE_CLIPPER2
-    Clipper2Lib::PathsD convert_to_clipper_paths(const geometry::Polygons& polygons) const;
-    geometry::Polygons convert_from_clipper_paths(const Clipper2Lib::PathsD& clipper_paths) const;
+    Clipper2Lib::Paths64 convert_to_clipper_paths(const geometry::Polygons& polygons) const;
+    geometry::Polygons convert_from_clipper_paths(const Clipper2Lib::Paths64& clipper_paths) const;
 
     geometry::Polygons clipper_offset_paths(
-        const Clipper2Lib::PathsD& input_paths,
+        const Clipper2Lib::Paths64& input_paths,
         double offset_distance,
         bool external_perimeter = false
     );

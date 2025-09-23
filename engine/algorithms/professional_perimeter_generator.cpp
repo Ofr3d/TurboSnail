@@ -694,15 +694,19 @@ geometry::Polygons ProfessionalPerimeterGenerator::smooth_perimeter_joints(
 // =============================================================================
 
 #ifdef HAVE_CLIPPER2
-Clipper2Lib::PathsD ProfessionalPerimeterGenerator::convert_to_clipper_paths(
+Clipper2Lib::Paths64 ProfessionalPerimeterGenerator::convert_to_clipper_paths(
     const geometry::Polygons& polygons
 ) const {
-    Clipper2Lib::PathsD clipper_paths;
+    Clipper2Lib::Paths64 clipper_paths;
+    const double scale = 1000.0; // Scale factor for precision
 
     for (const auto& polygon : polygons) {
-        Clipper2Lib::PathD clipper_path;
+        Clipper2Lib::Path64 clipper_path;
         for (const auto& point : polygon) {
-            clipper_path.push_back(Clipper2Lib::PointD(point.x, point.y));
+            clipper_path.push_back(Clipper2Lib::Point64(
+                static_cast<int64_t>(point.x * scale),
+                static_cast<int64_t>(point.y * scale)
+            ));
         }
         clipper_paths.push_back(clipper_path);
     }
@@ -711,14 +715,18 @@ Clipper2Lib::PathsD ProfessionalPerimeterGenerator::convert_to_clipper_paths(
 }
 
 geometry::Polygons ProfessionalPerimeterGenerator::convert_from_clipper_paths(
-    const Clipper2Lib::PathsD& clipper_paths
+    const Clipper2Lib::Paths64& clipper_paths
 ) const {
     geometry::Polygons polygons;
+    const double scale = 1.0 / 1000.0; // Scale factor back to original
 
     for (const auto& clipper_path : clipper_paths) {
         geometry::Polygon polygon;
         for (const auto& point : clipper_path) {
-            polygon.push_back(geometry::Point2D(point.x, point.y));
+            polygon.push_back(geometry::Point2D(
+                static_cast<double>(point.x) * scale,
+                static_cast<double>(point.y) * scale
+            ));
         }
         polygons.push_back(polygon);
     }
@@ -727,7 +735,7 @@ geometry::Polygons ProfessionalPerimeterGenerator::convert_from_clipper_paths(
 }
 
 geometry::Polygons ProfessionalPerimeterGenerator::clipper_offset_paths(
-    const Clipper2Lib::PathsD& input_paths,
+    const Clipper2Lib::Paths64& input_paths,
     double offset_distance,
     bool external_perimeter
 ) {
@@ -735,7 +743,7 @@ geometry::Polygons ProfessionalPerimeterGenerator::clipper_offset_paths(
     utils::PerformanceTimer timer;
     timer.start("clipper_offset");
 
-    Clipper2Lib::PathsD result;
+    Clipper2Lib::Paths64 result;
 
     try {
         Clipper2Lib::ClipperOffset clipper_offset;
@@ -749,9 +757,9 @@ geometry::Polygons ProfessionalPerimeterGenerator::clipper_offset_paths(
         // Add paths with appropriate parameters
         clipper_offset.AddPaths(input_paths, join_type, end_type);
 
-        // Execute offsetting
-        double delta = offset_distance * (external_perimeter ? 1.0 : -1.0);
-        result = clipper_offset.Execute(delta);
+        // Execute offsetting (scale offset distance)
+        double delta = offset_distance * 1000.0 * (external_perimeter ? 1.0 : -1.0);
+        clipper_offset.Execute(delta, result);
 
         stats_.clipper_processing_time += timer.end("clipper_offset");
 

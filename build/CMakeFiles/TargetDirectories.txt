@@ -1,3 +1,5 @@
-D:/TurboSnail/build/CMakeFiles/turbo_snail_working.dir
+D:/TurboSnail/build/CMakeFiles/turbo_snail_gui.dir
+D:/TurboSnail/build/CMakeFiles/comprehensive_memory_test.dir
+D:/TurboSnail/build/CMakeFiles/simple_memory_test.dir
 D:/TurboSnail/build/CMakeFiles/ALL_BUILD.dir
 D:/TurboSnail/build/CMakeFiles/ZERO_CHECK.dir

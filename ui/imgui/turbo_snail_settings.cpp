@@ -8,9 +8,6 @@
 #include <imgui.h>
 #include <fstream>
 #include <sstream>
-#include <nlohmann/json.hpp>
-
-using json = nlohmann::json;
 
 namespace turbo_snail {
 namespace gui {
@@ -50,17 +47,21 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "resolution", "Resolution", "dropdown",
-            .options = {"0.006", "0.008", "0.01", "0.012", "0.015", "0.02"},
-            .default_value = std::string("0.012")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown)
+            {"0.006", "0.008", "0.01", "0.012", "0.015", "0.02"},  // options
+            std::string("0.012")  // default_value
         },
         {
             "arc_fitting", "Arc fitting", "toggle",
-            .default_value = true
+            0.0, 100.0, 1.0, "",  // Range fields (unused for toggle)
+            {},  // Empty options
+            true  // default_value
         },
         {
             "seam_position", "Seam position", "dropdown",
-            .options = {"aligned", "nearest", "random", "back", "aligned back"},
-            .default_value = std::string("aligned")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown)
+            {"aligned", "nearest", "random", "back", "aligned back"},  // options
+            std::string("aligned")  // default_value
         },
         {
             "seam_gap", "Seam gap", "range",
@@ -68,12 +69,11 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "scarf_joint", "Scarf joint", "toggle",
-            .default_value = true
+            true
         },
         {
             "scarf_joint_angle", "Scarf angle", "range",
-            0, 180, 1, "deg", 155,
-            .visible_if = {{"scarf_joint", true}}
+            0, 180, 1, "deg", 155
         },
         {
             "elephant_foot_compensation", "Elephant foot compensation", "range",
@@ -93,7 +93,7 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "detect_overhang_walls", "Detect overhang walls", "toggle",
-            .default_value = true
+            true
         },
         {
             "top_bottom_solid_overlap", "Top/Bottom solid overlap", "range",
@@ -101,7 +101,7 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "only_one_wall_on_top", "Only one wall on top surfaces", "toggle",
-            .default_value = true
+            true
         }
     };
     quality_tab.groups.push_back(quality_core);
@@ -121,8 +121,9 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "wall_loop_direction", "Wall loop direction", "dropdown",
-            .options = {"auto", "inner to outer", "outer to inner"},
-            .default_value = std::string("auto")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"auto", "inner to outer", "outer to inner"},
+            std::string("auto")
         },
         {
             "top_shell_layers", "Top shell layers", "range",
@@ -142,13 +143,15 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "top_pattern", "Top pattern", "dropdown",
-            .options = {"monotonic", "monotonic line", "align", "hilbert curve", "archimedean chords"},
-            .default_value = std::string("monotonic")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"monotonic", "monotonic line", "align", "hilbert curve", "archimedean chords"},
+            std::string("monotonic")
         },
         {
             "bottom_pattern", "Bottom pattern", "dropdown",
-            .options = {"monotonic", "monotonic line", "align", "hilbert curve", "archimedean chords"},
-            .default_value = std::string("monotonic")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"monotonic", "monotonic line", "align", "hilbert curve", "archimedean chords"},
+            std::string("monotonic")
         },
         {
             "sparse_infill_density", "Sparse infill density", "range",
@@ -156,9 +159,10 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "sparse_infill_pattern", "Sparse infill pattern", "dropdown",
-            .options = {"crosshatch", "grid", "lines", "rectilinear", "triangles", "honeycomb",
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"crosshatch", "grid", "lines", "rectilinear", "triangles", "honeycomb",
                        "cubic", "gyroid", "3d infill", "concentric", "zig-zag"},
-            .default_value = std::string("crosshatch")
+            std::string("crosshatch")
         },
         {
             "sparse_infill_direction", "Sparse infill direction", "range",
@@ -178,8 +182,9 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "internal_solid_infill_pattern", "Internal solid infill pattern", "dropdown",
-            .options = {"monotonic", "monotonic line", "align", "hilbert curve", "archimedean chords"},
-            .default_value = std::string("monotonic")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"monotonic", "monotonic line", "align", "hilbert curve", "archimedean chords"},
+            std::string("monotonic")
         },
         {
             "solid_infill_direction", "Solid infill direction", "range",
@@ -187,13 +192,15 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "ensure_vertical_shell_thickness", "Ensure vertical shell thickness", "dropdown",
-            .options = {"none", "critical", "all"},
-            .default_value = std::string("all")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"none", "critical", "all"},
+            std::string("all")
         },
         {
             "wall_generator", "Wall generator", "dropdown",
-            .options = {"classic", "arachne"},
-            .default_value = std::string("classic")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"classic", "arachne"},
+            std::string("classic")
         }
     };
     strength_tab.groups.push_back(strength_core);
@@ -209,17 +216,19 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
     supports_core.fields = {
         {
             "enable_support", "Enable support", "toggle",
-            .default_value = false
+            false
         },
         {
             "support_type", "Support type", "dropdown",
-            .options = {"normal(auto)", "tree(organic)", "supports everywhere", "for support enforcers only"},
-            .default_value = std::string("normal(auto)")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"normal(auto)", "tree(organic)", "supports everywhere", "for support enforcers only"},
+            std::string("normal(auto)")
         },
         {
             "support_style", "Support style", "dropdown",
-            .options = {"default", "grid", "lines", "zig-zag", "cross", "concentric", "snug"},
-            .default_value = std::string("default")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"default", "grid", "lines", "zig-zag", "cross", "concentric", "snug"},
+            std::string("default")
         },
         {
             "threshold_angle", "Threshold angle", "range",
@@ -231,11 +240,11 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "on_build_plate_only", "On build plate only", "toggle",
-            .default_value = false
+            false
         },
         {
             "remove_small_overhangs", "Remove small overhangs", "toggle",
-            .default_value = true
+            true
         },
         {
             "raft_layers", "Raft layers", "range",
@@ -283,8 +292,9 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "interface_pattern", "Interface pattern", "dropdown",
-            .options = {"auto", "rectilinear", "concentric"},
-            .default_value = std::string("auto")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"auto", "rectilinear", "concentric"},
+            std::string("auto")
         },
         {
             "interface_spacing", "Interface spacing", "range",
@@ -293,17 +303,17 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         {
             "tree_branch_angle", "Tree branch angle", "range",
             10, 90, 1, "deg", 45,
-            .visible_if = {{"support_type", std::string("tree(organic)")}}
+            {}  // visible_if placeholder,{"support_type", std::string("tree(organic)")}}
         },
         {
             "tree_branch_diameter", "Tree branch diameter", "range",
             1, 10, 0.1, "mm", 2.0,
-            .visible_if = {{"support_type", std::string("tree(organic)")}}
+            {}  // visible_if placeholder,{"support_type", std::string("tree(organic)")}}
         },
         {
             "tree_wall_count", "Tree wall count", "range",
             0, 5, 1, "", 0,
-            .visible_if = {{"support_type", std::string("tree(organic)")}}
+            {}  // visible_if placeholder,{"support_type", std::string("tree(organic)")}}
         }
     };
     supports_tab.groups.push_back(supports_core);
@@ -319,12 +329,13 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
     material_core.fields = {
         {
             "material_type", "Material type", "dropdown",
-            .options = {
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {
                 "PLA", "TPU", "PLA-CF", "PLA-AERO", "PVA", "BVOH", "SBS",
                 "ABS", "ASA", "PC", "PA", "PA-CF", "PA-GF", "PA6-CF", "PET-CF", "PPS", "PPS-CF", "PPA-CF", "PPA-GF", "ABS-GF", "ASA-Aero",
                 "HIPS", "PETG", "PE", "PP", "EVA", "PE-CF", "PP-CF", "PP-GF", "PHA"
             },
-            .default_value = std::string("PLA")
+            std::string("PLA")
         },
         {
             "nozzle_temperature", "Nozzle temperature", "range",
@@ -344,8 +355,9 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "filament_diameter", "Filament diameter", "dropdown",
-            .options = {"1.75mm", "2.85mm", "3.00mm"},
-            .default_value = std::string("1.75mm")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"1.75mm", "2.85mm", "3.00mm"},
+            std::string("1.75mm")
         },
         {
             "flow_rate", "Flow rate", "range",
@@ -353,22 +365,22 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "cooling", "Cooling", "toggle",
-            .default_value = true
+            true
         },
         {
             "min_fan_speed", "Min fan speed", "range",
             0, 100, 1, "%", 100,
-            .visible_if = {{"cooling", true}}
+            {}  // visible_if placeholder,{"cooling", true}}
         },
         {
             "max_fan_speed", "Max fan speed", "range",
             0, 100, 1, "%", 100,
-            .visible_if = {{"cooling", true}}
+            {}  // visible_if placeholder,{"cooling", true}}
         },
         {
             "overhang_fan_threshold", "Overhang fan threshold", "range",
             0, 100, 1, "%", 50,
-            .visible_if = {{"cooling", true}}
+            {}  // visible_if placeholder,{"cooling", true}}
         },
         {
             "min_layer_time", "Minimum layer time", "range",
@@ -444,13 +456,15 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
     machine_core.fields = {
         {
             "nozzle_diameter", "Nozzle diameter", "dropdown",
-            .options = {"0.2mm", "0.25mm", "0.3mm", "0.4mm", "0.5mm", "0.6mm", "0.8mm", "1.0mm", "1.2mm"},
-            .default_value = std::string("0.4mm")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"0.2mm", "0.25mm", "0.3mm", "0.4mm", "0.5mm", "0.6mm", "0.8mm", "1.0mm", "1.2mm"},
+            std::string("0.4mm")
         },
         {
             "nozzle_type", "Nozzle type", "dropdown",
-            .options = {"brass", "stainless_steel", "hardened_steel"},
-            .default_value = std::string("brass")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"brass", "stainless_steel", "hardened_steel"},
+            std::string("brass")
         },
         {
             "extruder_offset_x", "Extruder offset X", "range",
@@ -474,12 +488,13 @@ std::vector<SettingsTab> TurboSnailSettingsSchema::create_schema() {
         },
         {
             "gcode_flavor", "G-code flavor", "dropdown",
-            .options = {"Marlin", "RepRap", "Teacup", "Makerware", "Sailfish", "Mach3", "UltiGCode", "Smoothie", "Repetier", "Grbl"},
-            .default_value = std::string("Marlin")
+            0.0, 100.0, 1.0, "", 0.0,  // Range fields (unused for dropdown/toggle)
+            {"Marlin", "RepRap", "Teacup", "Makerware", "Sailfish", "Mach3", "UltiGCode", "Smoothie", "Repetier", "Grbl"},
+            std::string("Marlin")
         },
         {
             "use_relative_e_distances", "Use relative E distances", "toggle",
-            .default_value = false
+            false
         }
     };
     machine_tab.groups.push_back(machine_core);
@@ -814,6 +829,91 @@ std::string format_range(double min, double max, const std::string& unit) {
 }
 
 } // namespace setting_utils
+
+// ================================================================
+// CONFIG INTEGRATION IMPLEMENTATION
+// ================================================================
+
+void ConfigIntegration::to_print_config(const SettingsStateManager& turbo_snail_state,
+                                       turbo_snail::config::PrintConfig& config) {
+    // Convert TurboSnail settings to PrintConfig
+    // This is a simplified implementation - in production this would be more comprehensive
+
+    // Basic settings
+    config.layer_height = setting_utils::value_to_double(turbo_snail_state.get_value("layer_height"));
+    config.nozzle_temperature = setting_utils::value_to_double(turbo_snail_state.get_value("nozzle_temperature"));
+    config.bed_temperature = setting_utils::value_to_double(turbo_snail_state.get_value("bed_temperature"));
+    config.infill_density = setting_utils::value_to_double(turbo_snail_state.get_value("sparse_infill_density")) / 100.0;
+    config.print_speed = setting_utils::value_to_double(turbo_snail_state.get_value("outer_wall_speed"));
+
+    // Perimeter settings
+    config.perimeter_count = setting_utils::value_to_int(turbo_snail_state.get_value("wall_loops"));
+    config.line_width = setting_utils::value_to_double(turbo_snail_state.get_value("line_width"));
+
+    // Support settings
+    config.enable_support = setting_utils::value_to_bool(turbo_snail_state.get_value("enable_support"));
+
+    // Material and printer profiles
+    auto material_value = turbo_snail_state.get_value("material_preset");
+    if (std::holds_alternative<std::string>(material_value)) {
+        config.selected_material_profile = std::get<std::string>(material_value);
+    }
+
+    auto printer_value = turbo_snail_state.get_value("printer_preset");
+    if (std::holds_alternative<std::string>(printer_value)) {
+        config.selected_printer_profile = std::get<std::string>(printer_value);
+    }
+}
+
+void ConfigIntegration::from_print_config(const turbo_snail::config::PrintConfig& config,
+                                         SettingsStateManager& turbo_snail_state) {
+    // Convert PrintConfig to TurboSnail settings
+    // This syncs the existing config with the new settings system
+
+    // Basic settings
+    turbo_snail_state.set_value("layer_height", config.layer_height);
+    turbo_snail_state.set_value("nozzle_temperature", config.nozzle_temperature);
+    turbo_snail_state.set_value("bed_temperature", config.bed_temperature);
+    turbo_snail_state.set_value("sparse_infill_density", config.infill_density * 100.0);
+    turbo_snail_state.set_value("outer_wall_speed", config.print_speed);
+
+    // Perimeter settings
+    turbo_snail_state.set_value("wall_loops", config.perimeter_count);
+    turbo_snail_state.set_value("line_width", config.line_width);
+
+    // Support settings
+    turbo_snail_state.set_value("enable_support", config.enable_support);
+
+    // Material and printer profiles
+    turbo_snail_state.set_value("material_preset", config.selected_material_profile);
+    turbo_snail_state.set_value("printer_preset", config.selected_printer_profile);
+}
+
+void ConfigIntegration::sync_quality_preset(const std::string& preset_name,
+                                          SettingsStateManager& turbo_snail_state) {
+    // Sync quality preset settings
+    if (preset_name == "0.04mm Ultra Fine") {
+        turbo_snail_state.set_value("layer_height", 0.04);
+        turbo_snail_state.set_value("outer_wall_speed", 25.0);
+        turbo_snail_state.set_value("sparse_infill_density", 15.0);
+    } else if (preset_name == "0.08mm Fine") {
+        turbo_snail_state.set_value("layer_height", 0.08);
+        turbo_snail_state.set_value("outer_wall_speed", 40.0);
+        turbo_snail_state.set_value("sparse_infill_density", 20.0);
+    } else if (preset_name == "0.12mm Standard") {
+        turbo_snail_state.set_value("layer_height", 0.12);
+        turbo_snail_state.set_value("outer_wall_speed", 50.0);
+        turbo_snail_state.set_value("sparse_infill_density", 25.0);
+    } else if (preset_name == "0.16mm Draft") {
+        turbo_snail_state.set_value("layer_height", 0.16);
+        turbo_snail_state.set_value("outer_wall_speed", 80.0);
+        turbo_snail_state.set_value("sparse_infill_density", 30.0);
+    } else if (preset_name == "0.20mm Fast") {
+        turbo_snail_state.set_value("layer_height", 0.20);
+        turbo_snail_state.set_value("outer_wall_speed", 100.0);
+        turbo_snail_state.set_value("sparse_infill_density", 40.0);
+    }
+}
 
 } // namespace turbo_snail_settings
 } // namespace gui

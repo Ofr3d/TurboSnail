@@ -1,5 +1,22 @@
 # TurboSnail User Manual
 
+---
+
+## 📚 **DOCUMENTATION NAVIGATION**
+
+### 🚀 **Quick Navigation**
+- **[← Back to Documentation Index](README.md)** - Return to main documentation
+- **[API Documentation](../API_DOCUMENTATION.md)** - For developers
+- **[Algorithm Documentation](../ALGORITHM_DOCUMENTATION.md)** - Technical details
+- **[Code Examples](../CODE_EXAMPLES.md)** - Implementation examples
+
+### 📑 **Related Sections**
+- **[Getting Help](#getting-help)** - Troubleshooting and support
+- **[For Developers](#for-developers)** - Development resources
+- **[Community](#community)** - Forums and discussions
+
+---
+
 ## Table of Contents
 1. [Getting Started](#getting-started)
 2. [Interface Overview](#interface-overview)
@@ -9,7 +26,10 @@
 6. [Printer Integration](#printer-integration)
 7. [Slicing and Output](#slicing-and-output)
 8. [Advanced Features](#advanced-features)
-9. [Tips and Best Practices](#tips-and-best-practices)
+9. [Troubleshooting and Maintenance](#troubleshooting-and-maintenance)
+10. [Workflow Tutorials](#workflow-tutorials)
+11. [Tips and Best Practices](#tips-and-best-practices)
+12. [Appendix](#appendix)
 
 ## Getting Started
 
@@ -289,6 +309,252 @@ turbo-snail.exe model.stl -v -o output.gcode
 - **Performance Monitoring**: Track slicing performance over time
 - **Settings Backup**: Regularly export your custom configurations
 
+## Troubleshooting and Maintenance
+
+### Common Issues and Solutions
+
+#### Loading Problems
+**Issue**: Model fails to load or appears corrupted
+- **Solution**: Check file integrity, try repairing mesh in CAD software
+- **Prevention**: Use 3MF format for best results, validate meshes before export
+
+#### Slicing Errors
+**Issue**: Slicing fails with geometry errors
+- **Solution**: Enable mesh repair, check for non-manifold edges
+- **Prevention**: Use watertight models, avoid floating geometry
+
+#### Print Quality Issues
+**Issue**: Poor surface finish or layer separation
+- **Solution**: Adjust temperature settings, increase layer adhesion
+- **Prevention**: Calibrate printer, use fresh filament
+
+### Performance Optimization
+
+#### System Performance
+- **Memory Usage**: Monitor RAM usage, close unnecessary applications
+- **GPU Acceleration**: Enable for complex models, ensure drivers are current
+- **Disk Space**: Maintain adequate free space for temporary files
+
+#### Slicing Performance
+- **Mesh Simplification**: Reduce triangle count for faster processing
+- **Preview Settings**: Disable preview for faster slicing
+- **Background Processing**: Continue working while slicing
+
+### Maintenance Procedures
+
+#### Regular Updates
+- **Automatic Updates**: TurboSnail checks for updates automatically
+- **Manual Updates**: Check for updates in Help menu
+- **Version Compatibility**: Ensure printer profiles are compatible
+
+#### Data Management
+- **Profile Backup**: Export custom settings regularly
+- **Project Organization**: Use consistent folder structure
+- **Cache Management**: Clear temporary files periodically
+
+#### System Health
+- **Driver Updates**: Keep graphics drivers current
+- **Disk Cleanup**: Remove unnecessary files
+- **System Monitoring**: Watch for performance degradation
+
+## Workflow Tutorials
+
+### Tutorial 1: First Print with TurboSnail
+
+#### Step 1: Model Selection and Loading
+1. **Choose a Simple Model**: Start with a basic object like a calibration cube
+2. **Load the Model**: Click "Load Model" and select your STL/OBJ/3MF file
+3. **Verify Model**: Check dimensions and orientation in the viewer
+
+#### Step 2: Basic Configuration
+1. **Select Printer**: Choose your printer from the list
+2. **Choose Material**: Select appropriate filament type
+3. **Apply Preset**: Use "Standard" quality preset for first print
+
+#### Step 3: Slicing and Preview
+1. **Click Slice**: Start the slicing process
+2. **Monitor Progress**: Watch the progress bar and statistics
+3. **Review Toolpath**: Examine the generated toolpath in preview
+
+#### Step 4: Export and Print
+1. **Save G-code**: Export to file or send directly to printer
+2. **Prepare Printer**: Ensure printer is ready and calibrated
+3. **Start Print**: Monitor first few layers for quality
+
+### Tutorial 2: Advanced Model Preparation
+
+#### Complex Model Handling
+1. **Mesh Analysis**: Check for non-manifold edges and holes
+2. **Support Strategy**: Plan support structures for overhangs
+3. **Orientation Optimization**: Use AI to find optimal orientation
+
+#### Multi-Part Assembly
+1. **Load Multiple Parts**: Add all components to the build plate
+2. **Arrange Components**: Optimize placement for efficiency
+3. **Unified Settings**: Apply consistent settings across all parts
+
+### Tutorial 3: Quality Optimization
+
+#### Fine-Tuning Parameters
+1. **Layer Height Adjustment**: Balance detail and print time
+2. **Speed Optimization**: Adjust speeds for different features
+3. **Temperature Calibration**: Find optimal temperatures for your filament
+
+#### Advanced Support Strategies
+1. **Custom Support Settings**: Configure support density and patterns
+2. **Support Interface**: Optimize support removal surfaces
+3. **Tree Supports**: Use for complex overhangs and minimal material usage
+
+### Tutorial 4: Batch Processing
+
+#### Multiple Model Workflow
+1. **Load Model Queue**: Add multiple models to processing queue
+2. **Configure Each Model**: Set individual parameters
+3. **Batch Slice**: Process all models simultaneously
+4. **Output Management**: Organize results by project or date
+
+## Appendix
+
+### Technical Specifications
+
+#### File Format Support
+| Format | Description | Features | Recommended |
+|--------|-------------|----------|-------------|
+| STL | Standard Tessellation Language | Basic geometry | ✓ Most compatible |
+| OBJ | Wavefront OBJ | Materials, textures | ✓ Multi-material |
+| 3MF | 3D Manufacturing Format | Complete project | ✓ Best choice |
+| PLY | Polygon File Format | Color information | ✓ Visual models |
+| STEP | CAD Exchange Format | Precise geometry | ✓ Engineering |
+
+#### Supported Printers
+| Brand | Models | Integration Level | Features |
+|-------|--------|------------------|----------|
+| Bambu Lab | P1S, X1C, A1 | Native | Full integration |
+| Prusa | i3 MK4, MINI | Generic | Basic support |
+| Creality | Ender 3, CR-10 | Generic | Basic support |
+| Ultimaker | S5, 3 | Generic | Basic support |
+
+#### Performance Benchmarks
+| Model Type | Triangles | Load Time | Slice Time | Memory Usage |
+|------------|-----------|------------|------------|--------------|
+| Calibration Cube | 12 | 0.01s | 0.5s | 50MB |
+| 3D Benchy | 2,280 | 0.03s | 2.1s | 75MB |
+| Mechanical Part | 45,000 | 0.12s | 8.5s | 120MB |
+| Complex Sculpture | 228,000 | 0.17s | 11.2s | 250MB |
+
+### Keyboard Shortcuts Reference
+
+#### Navigation Controls
+| Shortcut | Action | Context |
+|----------|--------|---------|
+| `F` | Focus on model | 3D Viewer |
+| `Mouse Wheel` | Zoom in/out | 3D Viewer |
+| `Left Click + Drag` | Rotate view | 3D Viewer |
+| `Right Click + Drag` | Pan view | 3D Viewer |
+| `Shift + Click` | Select multiple | 3D Viewer |
+
+#### File Operations
+| Shortcut | Action | Context |
+|----------|--------|---------|
+| `Ctrl + O` | Open model | Main Window |
+| `Ctrl + S` | Save project | Main Window |
+| `Ctrl + Shift + S` | Save as | Main Window |
+| `Ctrl + N` | New project | Main Window |
+
+#### Edit Operations
+| Shortcut | Action | Context |
+|----------|--------|---------|
+| `Ctrl + Z` | Undo | Main Window |
+| `Ctrl + Y` | Redo | Main Window |
+| `Ctrl + X` | Cut | Settings Panels |
+| `Ctrl + C` | Copy | Settings Panels |
+| `Ctrl + V` | Paste | Settings Panels |
+
+#### View Controls
+| Shortcut | Action | Context |
+|----------|--------|---------|
+| `Ctrl + 1` | Solid view | 3D Viewer |
+| `Ctrl + 2` | Wireframe view | 3D Viewer |
+| `Ctrl + 3` | X-ray view | 3D Viewer |
+| `Ctrl + 4` | Layers view | 3D Viewer |
+
+### G-code Reference
+
+#### Movement Commands
+| Command | Description | Parameters |
+|----------|-------------|------------|
+| `G0` | Rapid move | X, Y, Z, F |
+| `G1` | Linear move | X, Y, Z, E, F |
+| `G28` | Home axes | (optional) X, Y, Z |
+| `G90` | Absolute positioning | - |
+| `G91` | Relative positioning | - |
+
+#### Temperature Commands
+| Command | Description | Parameters |
+|----------|-------------|------------|
+| `M104` | Set nozzle temp | S (temperature) |
+| `M140` | Set bed temp | S (temperature) |
+| `M109` | Wait for nozzle temp | S (temperature) |
+| `M190` | Wait for bed temp | S (temperature) |
+
+#### Extruder Commands
+| Command | Description | Parameters |
+|----------|-------------|------------|
+| `G92` | Set extruder position | E (position) |
+| `M82` | Absolute extrusion | - |
+| `M83` | Relative extrusion | - |
+| `M207` | Set retraction | S, Z, F |
+
+### Quality Preset Matrix
+
+#### Layer Height vs. Quality
+| Layer Height | Quality Level | Best Use Case | Print Time | Detail Level |
+|--------------|---------------|---------------|------------|--------------|
+| 0.05mm | Ultra Fine | Miniatures, detailed parts | Very Slow | Excellent |
+| 0.1mm | Fine | Functional parts, models | Slow | Very Good |
+| 0.2mm | Standard | Everyday prints | Medium | Good |
+| 0.3mm | Draft | Prototypes, quick prints | Fast | Fair |
+| 0.4mm | Super Draft | Large parts, rough prototypes | Very Fast | Poor |
+
+#### Infill Density Matrix
+| Density | Strength | Material Usage | Print Time | Best For |
+|---------|----------|----------------|------------|-----------|
+| 5-10% | Very Low | Minimal | Fast | Decorative items |
+| 15-25% | Low | Low | Medium | Light functional parts |
+| 30-50% | Medium | Medium | Medium | Standard functional parts |
+| 60-80% | High | High | Slow | Structural components |
+| 90-100% | Very High | Very High | Very Slow | High-stress applications |
+
+### Error Codes and Solutions
+
+#### File Loading Errors
+| Error Code | Description | Solution |
+|------------|-------------|----------|
+| E001 | Invalid file format | Use supported formats (STL, OBJ, 3MF) |
+| E002 | Corrupted mesh | Repair mesh in CAD software |
+| E003 | Non-manifold geometry | Fix mesh holes and edges |
+| E004 | File too large | Simplify model or use GPU acceleration |
+
+#### Slicing Errors
+| Error Code | Description | Solution |
+|------------|-------------|----------|
+| E101 | Geometry too small | Scale model or use smaller nozzle |
+| E102 | Invalid layer height | Use appropriate layer height for nozzle |
+| E103 | Support generation failed | Adjust support settings or orientation |
+| E104 | G-code generation failed | Check model integrity and settings |
+
+#### Printer Communication Errors
+| Error Code | Description | Solution |
+|------------|-------------|----------|
+| E201 | Connection timeout | Check network connection and printer status |
+| E202 | Authentication failed | Verify access code and permissions |
+| E203 | Printer not ready | Wait for printer to complete current operation |
+| E204 | File transfer failed | Check file size and printer storage |
+
 ---
 
-*TurboSnail User Manual v1.0 - For technical support, visit our website or contact the development team.*
+*TurboSnail User Manual v2.0 - For technical support, visit our website or contact the development team.*
+
+**Documentation Version**: 2.0.0
+**Last Updated**: September 2025
+**Software Version**: 1.0.0

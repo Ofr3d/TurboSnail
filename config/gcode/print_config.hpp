@@ -4,8 +4,8 @@
 #include <unordered_map>
 #include <vector>
 // Note: support_generator.hpp removed during cleanup - placeholder comment
-#include "printer_profile.hpp"
-#include "material_profile.hpp"
+#include "../printers/printer_profile.hpp"
+#include "../materials/material_profile.hpp"
 
 namespace turbo_snail {
 namespace config {
@@ -266,6 +266,26 @@ public:
     // Configuration file management
     bool load_config(const std::string& config_file);
     bool save_config(const std::string& config_file) const;
+    bool save_config_json(const std::string& config_file) const;
+    bool load_config_json(const std::string& config_file);
+
+    // User profile management
+    bool save_user_profile(const std::string& profile_name) const;
+    bool load_user_profile(const std::string& profile_name);
+    std::vector<std::string> get_available_user_profiles() const;
+    bool delete_user_profile(const std::string& profile_name);
+
+    // Settings history and undo/redo
+    void push_to_history(const PrintConfig& config);
+    bool undo();
+    bool redo();
+    void clear_history();
+    std::vector<std::string> get_history_description() const;
+
+    // Import/Export for OrcaSlicer compatibility
+    bool import_orcaslicer_config(const std::string& config_file);
+    bool export_orcaslicer_config(const std::string& config_file) const;
+    bool export_settings_summary(const std::string& summary_file) const;
     
     // Profile management (Enhanced for integrated workflow)
     bool load_printer_profile(const std::string& profile_file);
@@ -301,6 +321,23 @@ private:
     ConfigManager() = default;
     PrintConfig print_config_;
     std::string serialize_config() const;
+
+    // History management
+    struct HistoryEntry {
+        PrintConfig config;
+        std::string description;
+        std::string timestamp;
+    };
+    std::vector<HistoryEntry> history_;
+    size_t current_history_index_ = 0;
+    static const size_t MAX_HISTORY_SIZE = 50;
+
+    // Settings management helpers
+    std::string get_user_profiles_directory() const;
+    std::string generate_history_description(const PrintConfig& config) const;
+    std::string config_to_json() const;
+    bool json_to_config(const std::string& json_str);
+    bool ensure_directory_exists(const std::string& path) const;
 };
 
 } // namespace config
