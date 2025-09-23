@@ -1,4 +1,4 @@
-# TurboSnail - Next-Generation 3D Printing Slicer
+# TurboSnail - 3D Printing Slicer
 
 A production-grade 3D printing slicer designed to become the new industry standard for makers and professionals. TurboSnail combines AI optimization, GPU acceleration, and intuitive design to deliver superior print quality with minimal user effort.
 
