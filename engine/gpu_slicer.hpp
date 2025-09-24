@@ -11,6 +11,7 @@
 #include "../engine/geometry/geometry_types.hpp"
 #include "../threading/thread_safe_wrapper.hpp"
 #include "../threading/enhanced_error_handling.hpp"
+#include "gpu/opencl_acceleration_system.hpp"
 #include <vector>
 #include <memory>
 #include <chrono>
@@ -202,13 +203,23 @@ private:
         int layer_index
     );
     
-    // OpenCL processing methods
+    // Real OpenCL processing methods
+    std::vector<GPULayerResult> process_with_real_opencl(
+        const geometry::Mesh& mesh,
+        const std::vector<double>& layer_heights
+    );
+
+    // Legacy simulation methods (fallback)
     bool load_opencl_kernels();
     std::vector<GPULayerResult> process_with_opencl(
         const geometry::Mesh& mesh,
         const std::vector<double>& layer_heights
     );
     std::vector<GPULayerResult> process_with_cpu_simulation(
+        const geometry::Mesh& mesh,
+        const std::vector<double>& layer_heights
+    );
+    std::vector<GPULayerResult> process_with_cpu_fallback(
         const geometry::Mesh& mesh,
         const std::vector<double>& layer_heights
     );
@@ -250,19 +261,13 @@ private:
     // Error handling
     threading::ThreadSafeCircuitBreaker gpu_circuit_breaker_;
     
-    // GPU resources (RAII-managed with null initializers)
-    std::unique_ptr<void, void(*)(void*)> opencl_context_{nullptr, [](void*){}};       // OpenCL context
-    std::unique_ptr<void, void(*)(void*)> opencl_device_{nullptr, [](void*){}};        // OpenCL device
-    std::unique_ptr<void, void(*)(void*)> opencl_queue_{nullptr, [](void*){}};         // Command queue
+    // Real OpenCL acceleration system
+    std::unique_ptr<OpenCLAccelerationSystem> opencl_system_;     // Real OpenCL system
+
+    // Legacy simulation resources (maintained for fallback)
     std::unique_ptr<void, void(*)(void*)> intersection_kernel_{nullptr, [](void*){}};   // Triangle-plane intersection kernel
     std::unique_ptr<void, void(*)(void*)> polygon_kernel_{nullptr, [](void*){}};       // Polygon formation kernel
     std::unique_ptr<void, void(*)(void*)> segment_kernel_{nullptr, [](void*){}};       // Segment generation kernel
-    
-    // GPU memory buffers (RAII-managed with null initializers)
-    std::unique_ptr<void, void(*)(void*)> triangle_buffer_{nullptr, [](void*){}};      // Triangle data on GPU
-    std::unique_ptr<void, void(*)(void*)> layer_buffer_{nullptr, [](void*){}};         // Layer height data on GPU  
-    std::unique_ptr<void, void(*)(void*)> result_buffer_{nullptr, [](void*){}};        // Intersection results on GPU
-    std::unique_ptr<void, void(*)(void*)> polygon_buffer_{nullptr, [](void*){}};       // Polygon data on GPU
     
     // Performance monitoring
     std::chrono::high_resolution_clock::time_point last_operation_start_;

@@ -17,6 +17,16 @@
 #include "../config/print_config.hpp"
 #include "../utils/performance_timer.hpp"
 #include "../utils/logging.hpp"
+#include "../gpu/opencl_acceleration_system.hpp"
+#include "../slice_engine.hpp"
+#include <thread>
+#include <mutex>
+#include <atomic>
+#include <condition_variable>
+#include <queue>
+#include <future>
+#include <vector>
+#include <memory>
 #include <vector>
 #include <memory>
 #include <functional>
@@ -192,16 +202,66 @@ private:
         const AdvancedLayerConfig& config
     );
 
+    // Helper methods for layer processing
+    geometry::Polygons intersect_mesh_at_height_simple(
+        const geometry::Mesh& mesh,
+        double z_height
+    );
+
+    geometry::Polygons generate_layer_perimeters(
+        const geometry::Polygons& contours,
+        const engine::SliceLayer& layer,
+        const config::PrintConfig& config
+    );
+
+    geometry::Polygons generate_layer_infill(
+        const geometry::Polygons& boundaries,
+        const engine::SliceLayer& layer,
+        const config::PrintConfig& config
+    );
+
+    void calculate_layer_statistics(engine::SliceLayer& layer) const;
+    void validate_layer_integrity(engine::SliceLayer& layer) const;
+
+    // Logging utilities
+    void log_error(const std::string& message) const;
+    void log_info(const std::string& message) const;
+    void log_debug(const std::string& message) const;
+
     // GPU acceleration methods (if available)
     void initialize_gpu_acceleration();
     void shutdown_gpu_acceleration();
     bool gpu_analysis_available() const;
 
-    // Threading and performance
+    // Parallel processing system
     void analyze_layers_parallel(
         const geometry::Mesh& mesh,
         const std::vector<double>& layer_positions,
         std::vector<LayerHeightAnalysis>& analyses
+    );
+
+    void generate_layers_parallel(
+        const geometry::Mesh& mesh,
+        const std::vector<double>& layer_heights,
+        std::vector<engine::SliceLayer>& layers
+    );
+
+    void process_layers_parallel(
+        std::vector<engine::SliceLayer>& layers,
+        const config::PrintConfig& config
+    );
+
+    // GPU-accelerated batch processing
+    void analyze_layers_gpu_batch(
+        const geometry::Mesh& mesh,
+        const std::vector<double>& layer_positions,
+        std::vector<LayerHeightAnalysis>& analyses
+    );
+
+    void generate_layers_gpu_batch(
+        const geometry::Mesh& mesh,
+        const std::vector<double>& layer_heights,
+        std::vector<engine::SliceLayer>& layers
     );
 
     // Member variables
@@ -218,8 +278,35 @@ private:
     } stats_;
 
     // GPU resources (if enabled)
-    void* gpu_context_ = nullptr;
+    std::unique_ptr<gpu::OpenCLAccelerationSystem> opencl_system_;
     bool gpu_initialized_ = false;
+
+    // Parallel processing resources
+    mutable std::mutex processing_mutex_;
+    std::condition_variable processing_cv_;
+    std::atomic<bool> stop_processing_{false};
+
+    // Thread pool for parallel processing
+    std::vector<std::thread> worker_threads_;
+    std::queue<std::function<void()>> task_queue_;
+    mutable std::mutex queue_mutex_;
+
+    // Performance tracking for parallel operations
+    mutable struct {
+        size_t parallel_layers_generated = 0;
+        size_t gpu_batches_processed = 0;
+        double total_parallel_time = 0.0;
+        double gpu_processing_time = 0.0;
+        size_t cache_hits = 0;
+        size_t cache_misses = 0;
+    } parallel_stats_;
+
+    // Thread pool management
+    void initialize_thread_pool(int num_threads);
+    void shutdown_thread_pool();
+    void worker_loop();
+    template<typename F>
+    auto submit_task(F&& task) -> std::future<decltype(task())>;
 };
 
 // Factory functions for common configurations

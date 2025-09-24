@@ -6,6 +6,8 @@
 #include "layer_system.hpp"
 #include "../utils/logging.hpp"
 #include "../utils/performance_timer.hpp"
+
+#define _USE_MATH_DEFINES
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -533,17 +535,17 @@ double LayerSystem::calculate_overhang_severity(const geometry::Mesh& mesh, doub
 
         if (z_position >= min_z && z_position <= max_z) {
             // Calculate triangle normal
-            Point3D edge1 = triangle.vertices[1] - triangle.vertices[0];
-            Point3D edge2 = triangle.vertices[2] - triangle.vertices[0];
-            Point3D normal = edge1.cross(edge2);
+            geometry::Point3D edge1 = triangle.vertices[1] - triangle.vertices[0];
+            geometry::Point3D edge2 = triangle.vertices[2] - triangle.vertices[0];
+            geometry::Point3D normal = edge1.cross(edge2);
 
             // Calculate angle from vertical
-            double vertical_dot = normal.dot(Point3D(0, 0, 1));
+            double vertical_dot = normal.dot(geometry::Point3D(0, 0, 1));
             double angle = std::acos(std::abs(vertical_dot) / normal.length());
 
             // Convert to overhang severity (0-1)
             double overhang_angle = (M_PI / 2.0) - angle;
-            double severity = std::max(0.0, overhang_angle / (M_PI / 4.0)); // Normalize to 45°
+            double severity = std::max({0.0, overhang_angle / (M_PI / 4.0)}); // Normalize to 45°
 
             total_overhang += severity;
             analyzed_triangles++;

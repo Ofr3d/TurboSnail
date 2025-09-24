@@ -117,3 +117,9 @@ private:
 
 } // namespace utils
 } // namespace turbo_snail
+
+// Convenience macros for logging
+#define log_debug(msg) turbo_snail::utils::Logger::instance().debug(msg)
+#define log_info(msg) turbo_snail::utils::Logger::instance().info(msg)
+#define log_warn(msg) turbo_snail::utils::Logger::instance().warn(msg)
+#define log_error(msg) turbo_snail::utils::Logger::instance().error(msg)

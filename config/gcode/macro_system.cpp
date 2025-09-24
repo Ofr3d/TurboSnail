@@ -366,25 +366,173 @@ void MacroManager::create_generic_profile() {
 
 MacroProfile MacroManager::load_profile_from_file(const std::string& filename) const {
     MacroProfile profile;
-    // TODO: Implement JSON loading
-    return profile;
+
+    try {
+        std::ifstream file(filename);
+        if (!file.is_open()) {
+            utils::Logger::instance().error("Could not open macro profile file: " + filename);
+            return profile;
+        }
+
+        nlohmann::json json_data;
+        file >> json_data;
+        file.close();
+
+        // Load basic profile information
+        if (json_data.contains("printer_name")) {
+            profile.printer_name = json_data["printer_name"].get<std::string>();
+        }
+        if (json_data.contains("version")) {
+            profile.version = json_data["version"].get<std::string>();
+        }
+        if (json_data.contains("description")) {
+            profile.description = json_data["description"].get<std::string>();
+        }
+        if (json_data.contains("last_modified")) {
+            profile.last_modified = json_data["last_modified"].get<std::string>();
+        }
+
+        // Load macros
+        if (json_data.contains("macros") && json_data["macros"].is_array()) {
+            for (const auto& macro_json : json_data["macros"]) {
+                GCodeMacro macro;
+
+                if (macro_json.contains("name")) {
+                    macro.name = macro_json["name"].get<std::string>();
+                }
+                if (macro_json.contains("description")) {
+                    macro.description = macro_json["description"].get<std::string>();
+                }
+                if (macro_json.contains("enabled")) {
+                    macro.enabled = macro_json["enabled"].get<bool>();
+                }
+                if (macro_json.contains("category")) {
+                    macro.category = macro_json["category"].get<std::string>();
+                }
+
+                // Load G-code commands
+                if (macro_json.contains("commands") && macro_json["commands"].is_array()) {
+                    for (const auto& cmd : macro_json["commands"]) {
+                        macro.commands.push_back(cmd.get<std::string>());
+                    }
+                }
+
+                // Load parameters
+                if (macro_json.contains("parameters") && macro_json["parameters"].is_object()) {
+                    for (auto& [key, value] : macro_json["parameters"].items()) {
+                        if (value.is_number()) {
+                            macro.parameters[key] = value.get<double>();
+                        } else if (value.is_string()) {
+                            macro.parameters[key] = value.get<std::string>();
+                        } else if (value.is_boolean()) {
+                            macro.parameters[key] = value.get<bool>();
+                        }
+                    }
+                }
+
+                // Load conditions
+                if (macro_json.contains("conditions") && macro_json["conditions"].is_array()) {
+                    for (const auto& cond : macro_json["conditions"]) {
+                        if (cond.is_string()) {
+                            macro.conditions.push_back(cond.get<std::string>());
+                        }
+                    }
+                }
+
+                profile.macros.push_back(macro);
+            }
+        }
+
+        utils::Logger::instance().info("Loaded macro profile: " + profile.printer_name +
+                                      " with " + std::to_string(profile.macros.size()) + " macros");
+        return profile;
+
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Error loading macro profile: " + std::string(e.what()));
+        return profile;
+    }
 }
 
 bool MacroManager::save_profile_to_file(const MacroProfile& profile, const std::string& filename) const {
     // Ensure directory exists
     std::filesystem::path file_path(filename);
     std::filesystem::create_directories(file_path.parent_path());
-    
-    // TODO: Implement JSON saving - for now just create empty file
-    std::ofstream file(filename);
-    if (file.is_open()) {
-        file << "# Macro profile for " << profile.printer_name << "\n";
-        file << "# Version: " << profile.version << "\n";
-        file << "# Last modified: " << profile.last_modified << "\n";
+
+    try {
+        nlohmann::json json_data;
+
+        // Save basic profile information
+        json_data["printer_name"] = profile.printer_name;
+        json_data["version"] = profile.version;
+        json_data["description"] = profile.description;
+        json_data["last_modified"] = profile.last_modified;
+
+        // Save macros
+        nlohmann::json macros_array = nlohmann::json::array();
+        for (const auto& macro : profile.macros) {
+            nlohmann::json macro_json;
+
+            macro_json["name"] = macro.name;
+            macro_json["description"] = macro.description;
+            macro_json["enabled"] = macro.enabled;
+            macro_json["category"] = macro.category;
+
+            // Save G-code commands
+            nlohmann::json commands_array = nlohmann::json::array();
+            for (const auto& cmd : macro.commands) {
+                commands_array.push_back(cmd);
+            }
+            macro_json["commands"] = commands_array;
+
+            // Save parameters
+            nlohmann::json params_json = nlohmann::json::object();
+            for (const auto& [key, value] : macro.parameters) {
+                if (std::holds_alternative<double>(value)) {
+                    params_json[key] = std::get<double>(value);
+                } else if (std::holds_alternative<std::string>(value)) {
+                    params_json[key] = std::get<std::string>(value);
+                } else if (std::holds_alternative<bool>(value)) {
+                    params_json[key] = std::get<bool>(value);
+                }
+            }
+            macro_json["parameters"] = params_json;
+
+            // Save conditions
+            nlohmann::json conditions_array = nlohmann::json::array();
+            for (const auto& cond : macro.conditions) {
+                conditions_array.push_back(cond);
+            }
+            macro_json["conditions"] = conditions_array;
+
+            macros_array.push_back(macro_json);
+        }
+        json_data["macros"] = macros_array;
+
+        // Add metadata
+        json_data["metadata"] = {
+            {"exporter", "TurboSnail"},
+            {"export_timestamp", std::time(nullptr)},
+            {"macro_count", profile.macros.size()}
+        };
+
+        // Write JSON to file
+        std::ofstream file(filename);
+        if (!file.is_open()) {
+            utils::Logger::instance().error("Could not open macro profile file for writing: " + filename);
+            return false;
+        }
+
+        file << json_data.dump(4); // Pretty print with 4-space indentation
         file.close();
+
+        utils::Logger::instance().info("Saved macro profile: " + profile.printer_name +
+                                      " with " + std::to_string(profile.macros.size()) + " macros");
         return true;
+
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Error saving macro profile: " + std::string(e.what()));
+        return false;
     }
-    return false;
 }
 
 std::string MacroManager::evaluate_condition(const std::string& condition, const MacroContext& context) const {

@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing - TurboSnail 3D Slicer</title>
+    <meta name="description" content="Choose the right TurboSnail edition for your needs. Free for hobbyists, professional features for businesses, and enterprise solutions for teams.">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="TurboSnail Pricing - Professional 3D Slicer">
+    <meta property="og:description" content="Transparent pricing for TurboSnail 3D slicer. Free edition available, professional features at competitive prices.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://turbosnail.com/pricing">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-blue: #0066FF;
+            --secondary-red: #FF3333;
+            --tech-gray: #2C3E50;
+            --innovation-white: #FFFFFF;
+            --speed-yellow: #FFD700;
+            --precision-green: #00FF88;
+            --gradient-primary: linear-gradient(135deg, var(--primary-blue), var(--secondary-red));
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        /* Header */
+        .pricing-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 5rem 0 3rem;
+            text-align: center;
+        }
+
+        .pricing-header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .pricing-header .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--primary-blue) !important;
+        }
+
+        .navbar-brand i {
+            margin-right: 0.5rem;
+            color: var(--secondary-red);
+        }
+
+        /* Pricing Cards */
+        .pricing-section {
+            padding: 4rem 0;
+        }
+
+        .pricing-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            height: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .pricing-card.featured {
+            border: 3px solid var(--primary-blue);
+            transform: scale(1.05);
+        }
+
+        .pricing-card.featured::before {
+            content: "Most Popular";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--primary-blue);
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .pricing-card.featured .pricing-header-card {
+            margin-top: 1rem;
+        }
+
+        .pricing-header-card {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .pricing-plan {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--tech-gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-price {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-price .currency {
+            font-size: 1.5rem;
+            vertical-align: top;
+        }
+
+        .pricing-price .period {
+            font-size: 1rem;
+            color: #666;
+            font-weight: normal;
+        }
+
+        .pricing-description {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+        }
+
+        .pricing-features {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 2rem;
+        }
+
+        .pricing-features li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+        }
+
+        .pricing-features li:last-child {
+            border-bottom: none;
+        }
+
+        .pricing-features li i {
+            color: var(--precision-green);
+            margin-right: 0.75rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .pricing-features li.feature-disabled {
+            color: #ccc;
+        }
+
+        .pricing-features li.feature-disabled i {
+            color: #ccc;
+        }
+
+        .pricing-action {
+            text-align: center;
+        }
+
+        .btn-pricing {
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .btn-primary-pricing {
+            background: var(--gradient-primary);
+            color: white !important;
+        }
+
+        .btn-primary-pricing:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 102, 255, 0.4);
+            color: white !important;
+        }
+
+        .btn-secondary-pricing {
+            background: transparent;
+            color: var(--primary-blue);
+            border-color: var(--primary-blue);
+        }
+
+        .btn-secondary-pricing:hover {
+            background: var(--primary-blue);
+            color: white !important;
+        }
+
+        /* Feature Comparison */
+        .comparison-section {
+            background: white;
+            padding: 4rem 0;
+        }
+
+        .comparison-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .comparison-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th {
+            background: var(--tech-gray);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .feature-name {
+            font-weight: 600;
+            color: var(--tech-gray);
+        }
+
+        .check-icon {
+            color: var(--precision-green);
+            font-size: 1.2rem;
+        }
+
+        .cross-icon {
+            color: #ccc;
+            font-size: 1.2rem;
+        }
+
+        /* FAQ Section */
+        .faq-section {
+            padding: 4rem 0;
+            background: #f8f9fa;
+        }
+
+        .faq-item {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .faq-question {
+            padding: 1.5rem;
+            background: white;
+            border: none;
+            width: 100%;
+            text-align: left;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--tech-gray);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: #f8f9fa;
+        }
+
+        .faq-question::after {
+            content: '+';
+            float: right;
+            font-size: 1.5rem;
+            color: var(--primary-blue);
+            transition: transform 0.3s ease;
+        }
+
+        .faq-question.active::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            padding: 0 1.5rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .faq-answer.active {
+            padding: 1.5rem;
+            max-height: 500px;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--tech-gray);
+            color: white;
+            padding: 3rem 0 1rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: var(--primary-blue);
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary-blue);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .pricing-card.featured {
+                transform: none;
+            }
+
+            .comparison-table {
+                font-size: 0.9rem;
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-rocket"></i>
+                TurboSnail
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/pricing">Pricing</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/#download">Download</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/docs">Documentation</a>
+                    </li>
+                </ul>
+                <a href="/#download" class="btn btn-download ms-3">
+                    <i class="fas fa-download"></i>
+                    Download Free
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Pricing Header -->
+    <section class="pricing-header" style="margin-top: 80px;">
+        <div class="container">
+            <h1 data-aos="fade-up">Simple, Transparent Pricing</h1>
+            <p class="subtitle" data-aos="fade-up" data-aos-delay="100">
+                Choose the perfect plan for your 3D printing needs. Start free, upgrade when you grow.
+            </p>
+        </div>
+    </section>
+
+    <!-- Pricing Cards -->
+    <section class="pricing-section">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4" data-aos="fade-up">
+                    <div class="pricing-card">
+                        <div class="pricing-header-card">
+                            <h3 class="pricing-plan">Free Edition</h3>
+                            <div class="pricing-price">
+                                <span class="currency">$</span>0<span class="period">/forever</span>
+                            </div>
+                            <p class="pricing-description">Perfect for hobbyists and casual users</p>
+                        </div>
+                        <ul class="pricing-features">
+                            <li><i class="fas fa-check"></i> GPU-accelerated slicing (10-50x faster)</li>
+                            <li><i class="fas fa-check"></i> All file format support (STL, OBJ, 3MF, PLY, STEP)</li>
+                            <li><i class="fas fa-check"></i> Basic AI optimization</li>
+                            <li><i class="fas fa-check"></i> Professional GUI with real-time preview</li>
+                            <li><i class="fas fa-check"></i> Community support via Discord</li>
+                            <li><i class="fas fa-check"></i> Regular updates and bug fixes</li>
+                            <li><i class="fas fa-check"></i> Plugin marketplace access</li>
+                            <li><i class="fas fa-check"></i> Basic performance analytics</li>
+                            <li class="feature-disabled"><i class="fas fa-times"></i> Advanced AI features</li>
+                            <li class="feature-disabled"><i class="fas fa-times"></i> Priority email support</li>
+                            <li class="feature-disabled"><i class="fas fa-times"></i> Batch processing</li>
+                            <li class="feature-disabled"><i class="fas fa-times"></i> Cloud integration</li>
+                        </ul>
+                        <div class="pricing-action">
+                            <a href="#" class="btn-pricing btn-secondary-pricing w-100" onclick="downloadTurboSnail('free')">
+                                <i class="fas fa-download"></i>
+                                Download Free
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="pricing-card featured">
+                        <div class="pricing-header-card">
+                            <h3 class="pricing-plan">Professional Edition</h3>
+                            <div class="pricing-price">
+                                <span class="currency">$</span>99<span class="period">/year</span>
+                            </div>
+                            <p class="pricing-description">For professionals and small businesses</p>
+                        </div>
+                        <ul class="pricing-features">
+                            <li><i class="fas fa-check"></i> Everything in Free Edition</li>
+                            <li><i class="fas fa-check"></i> Advanced AI optimization algorithms</li>
+                            <li><i class="fas fa-check"></i> Smart part orientation analysis</li>
+                            <li><i class="fas fa-check"></i> Priority email support (24h response)</li>
+                            <li><i class="fas fa-check"></i> Batch processing for multiple files</li>
+                            <li><i class="fas fa-check"></i> Cloud sync for settings and profiles</li>
+                            <li><i class="fas fa-check"></i> Advanced calibration tools</li>
+                            <li><i class="fas fa-check"></i> Detailed performance analytics</li>
+                            <li><i class="fas fa-check"></i> Early access to new features</li>
+                            <li><i class="fas fa-check"></i> Custom material profiles</li>
+                            <li><i class="fas fa-check"></i> Advanced printer profiles</li>
+                            <li class="feature-disabled"><i class="fas fa-times"></i> Multi-user licenses</li>
+                            <li class="feature-disabled"><i class="fas fa-times"></i> API access</li>
+                        </ul>
+                        <div class="pricing-action">
+                            <a href="#" class="btn-pricing btn-primary-pricing w-100" onclick="startTrial('pro')">
+                                <i class="fas fa-play"></i>
+                                Start Free Trial
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="pricing-card">
+                        <div class="pricing-header-card">
+                            <h3 class="pricing-plan">Enterprise Edition</h3>
+                            <div class="pricing-price">
+                                <span class="currency">$</span>499<span class="period">/year</span>
+                            </div>
+                            <p class="pricing-description">For teams and large organizations</p>
+                        </div>
+                        <ul class="pricing-features">
+                            <li><i class="fas fa-check"></i> Everything in Professional Edition</li>
+                            <li><i class="fas fa-check"></i> 5 user licenses included</li>
+                            <li><i class="fas fa-check"></i> Full REST API access</li>
+                            <li><i class="fas fa-check"></i> Custom integration support</li>
+                            <li><i class="fas fa-check"></i> Dedicated account manager</li>
+                            <li><i class="fas fa-check"></i> Phone support during business hours</li>
+                            <li><i class="fas fa-check"></i> Custom branding options</li>
+                            <li><i class="fas fa-check"></i> On-premises deployment option</li>
+                            <li><i class="fas fa-check"></i> Advanced security features</li>
+                            <li><i class="fas fa-check"></i> SLA guarantee (99.9% uptime)</li>
+                            <li><i class="fas fa-check"></i> Custom plugin development</li>
+                            <li><i class="fas fa-check"></i> Volume discounts available</li>
+                            <li><i class="fas fa-check"></i> Training and onboarding</li>
+                        </ul>
+                        <div class="pricing-action">
+                            <a href="#" class="btn-pricing btn-secondary-pricing w-100" onclick="contactSales()">
+                                <i class="fas fa-phone"></i>
+                                Contact Sales
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature Comparison -->
+    <section class="comparison-section">
+        <div class="container">
+            <h2 class="text-center mb-4" data-aos="fade-up">Feature Comparison</h2>
+            <div class="comparison-table" data-aos="fade-up" data-aos-delay="100">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Free Edition</th>
+                            <th>Professional</th>
+                            <th>Enterprise</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="feature-name">GPU Acceleration</td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="feature-name">File Format Support</td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="feature-name">Basic AI Optimization</td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="feature-name">Advanced AI Features</td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="feature-name">Batch Processing</td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="feature-name">Cloud Integration</td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="feature-name">Priority Support</td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="feature-name">API Access</td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="feature-name">Multi-user Licenses</td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="feature-name">Phone Support</td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="feature-name">SLA Guarantee</td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="feature-name">Custom Integration</td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-times cross-icon"></i></td>
+                            <td><i class="fas fa-check check-icon"></i></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section">
+        <div class="container">
+            <h2 class="text-center mb-4" data-aos="fade-up">Frequently Asked Questions</h2>
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="faq-item" data-aos="fade-up" data-aos-delay="100">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            What's the difference between Free and Professional editions?
+                        </button>
+                        <div class="faq-answer">
+                            <p>The Free edition includes all core slicing features with GPU acceleration and basic AI optimization. The Professional edition adds advanced AI features, batch processing, cloud integration, priority support, and early access to new features.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item" data-aos="fade-up" data-aos-delay="200">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            Can I try the Professional edition before purchasing?
+                        </button>
+                        <div class="faq-answer">
+                            <p>Yes! We offer a 14-day free trial of the Professional edition with full access to all features. No credit card required to start your trial.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item" data-aos="fade-up" data-aos-delay="300">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            What payment methods do you accept?
+                        </button>
+                        <div class="faq-answer">
+                            <p>We accept all major credit cards (Visa, MasterCard, American Express), PayPal, and bank transfers for Enterprise customers. All payments are processed securely through Stripe.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="faq-item" data-aos="fade-up" data-aos-delay="400">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            Can I cancel my subscription anytime?
+                        </button>
+                        <div class="faq-answer">
+                            <p>Yes, you can cancel your subscription at any time. You'll continue to have access to the paid features until the end of your current billing period.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item" data-aos="fade-up" data-aos-delay="500">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            Do you offer discounts for educational institutions?
+                        </button>
+                        <div class="faq-answer">
+                            <p>Yes, we offer significant discounts for educational institutions and students. Contact our sales team with your educational email address to learn more about our education program.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item" data-aos="fade-up" data-aos-delay="600">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            What kind of support do you provide?
+                        </button>
+                        <div class="faq-answer">
+                            <p>Free edition users get community support via Discord. Professional users get priority email support with 24-hour response times. Enterprise customers get dedicated account managers and phone support during business hours.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <h2 data-aos="fade-up">Ready to Get Started?</h2>
+            <p data-aos="fade-up" data-aos-delay="100">
+                Join thousands of users who've revolutionized their 3D printing workflow
+            </p>
+            <div data-aos="fade-up" data-aos-delay="200">
+                <a href="#" class="btn btn-warning btn-lg me-3" onclick="downloadTurboSnail('free')">
+                    <i class="fas fa-download"></i>
+                    Download Free Edition
+                </a>
+                <a href="#" class="btn btn-outline-light btn-lg" onclick="startTrial('pro')">
+                    <i class="fas fa-play"></i>
+                    Try Professional Free
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Product</h3>
+                    <ul>
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/#features">Features</a></li>
+                        <li><a href="/pricing">Pricing</a></li>
+                        <li><a href="/#download">Download</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Developers</h3>
+                    <ul>
+                        <li><a href="/docs">Documentation</a></li>
+                        <li><a href="/api">API Reference</a></li>
+                        <li><a href="/marketplace">Plugin Marketplace</a></li>
+                        <li><a href="/github">GitHub</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Support</h3>
+                    <ul>
+                        <li><a href="/help">Help Center</a></li>
+                        <li><a href="/contact">Contact Us</a></li>
+                        <li><a href="/status">System Status</a></li>
+                        <li><a href="/discord">Community</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Company</h3>
+                    <ul>
+                        <li><a href="/about">About</a></li>
+                        <li><a href="/blog">Blog</a></li>
+                        <li><a href="/careers">Careers</a></li>
+                        <li><a href="/legal">Legal</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 TurboSnail. All rights reserved. | <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms of Service</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+
+        // FAQ Toggle
+        function toggleFAQ(element) {
+            const answer = element.nextElementSibling;
+            const isActive = element.classList.contains('active');
+
+            // Close all FAQ items
+            document.querySelectorAll('.faq-question').forEach(q => {
+                q.classList.remove('active');
+                q.nextElementSibling.classList.remove('active');
+            });
+
+            // Open clicked item if it wasn't active
+            if (!isActive) {
+                element.classList.add('active');
+                answer.classList.add('active');
+            }
+        }
+
+        // Download function
+        function downloadTurboSnail(edition) {
+            alert(`Downloading TurboSnail ${edition} Edition...`);
+
+            // Track download event
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'download', {
+                    'event_category': 'pricing',
+                    'event_label': edition
+                });
+            }
+        }
+
+        // Start trial function
+        function startTrial(edition) {
+            alert(`Starting ${edition} edition trial...`);
+
+            // Track trial start
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'start_trial', {
+                    'event_category': 'pricing',
+                    'event_label': edition
+                });
+            }
+        }
+
+        // Contact sales function
+        function contactSales() {
+            alert('Opening contact form for enterprise sales...');
+
+            // Track contact sales
+            if (typeof gtag !== 'undefined') {
+                gtag('event', 'contact_sales', {
+                    'event_category': 'pricing',
+                    'event_label': 'enterprise'
+                });
+            }
+        }
+    </script>
+</body>
+</html>

@@ -25,25 +25,33 @@ namespace algorithms {
 // =============================================================================
 
 AdvancedLayerGenerator::AdvancedLayerGenerator(const AdvancedLayerConfig& config)
-    : config_(config), gpu_context_(nullptr), gpu_initialized_(false) {
+    : config_(config), gpu_initialized_(false) {
 
     auto& logger = utils::Logger::instance();
     logger.info("🔧 Initializing Advanced Layer Generator");
 
+    // Initialize GPU acceleration if enabled
     if (config_.use_gpu_acceleration) {
         initialize_gpu_acceleration();
+    }
+
+    // Initialize thread pool for parallel processing
+    if (config_.max_threads > 1) {
+        initialize_thread_pool(config_.max_threads);
     }
 
     logger.info("✅ Advanced Layer Generator ready");
     logger.info("   - Adaptive heights: " + std::string(config_.enable_adaptive_heights ? "Enabled" : "Disabled"));
     logger.info("   - Surface detection: " + std::string(config_.enable_surface_detection ? "Enabled" : "Disabled"));
     logger.info("   - GPU acceleration: " + std::string(gpu_initialized_ ? "Available" : "Unavailable"));
+    logger.info("   - Thread pool: " + std::string(config_.max_threads > 1 ? ("Enabled (" + std::to_string(config_.max_threads) + " threads)") : "Disabled"));
 }
 
 AdvancedLayerGenerator::~AdvancedLayerGenerator() {
     if (gpu_initialized_) {
         shutdown_gpu_acceleration();
     }
+    shutdown_thread_pool();
 }
 
 AdaptiveLayerResult AdvancedLayerGenerator::generate_adaptive_layers(
@@ -561,9 +569,20 @@ std::vector<double> AdvancedLayerGenerator::smooth_height_progression(
 }
 
 void AdvancedLayerGenerator::initialize_gpu_acceleration() {
-    // Placeholder for GPU acceleration initialization
-    // In a real implementation, this would initialize OpenCL, CUDA, etc.
-    gpu_initialized_ = false; // Disabled for now
+    // Initialize GPU acceleration with OpenCL
+    try {
+        opencl_system_ = std::make_unique<OpenCLAccelerationSystem>();
+        if (opencl_system_ && opencl_system_->is_initialized()) {
+            gpu_initialized_ = true;
+            LOG_INFO("GPU acceleration initialized successfully");
+        } else {
+            gpu_initialized_ = false;
+            LOG_WARN("GPU acceleration initialization failed, falling back to CPU");
+        }
+    } catch (const std::exception& e) {
+        gpu_initialized_ = false;
+        LOG_ERROR("GPU acceleration initialization error: " + std::string(e.what()));
+    }
 }
 
 void AdvancedLayerGenerator::shutdown_gpu_acceleration() {
@@ -580,34 +599,322 @@ void AdvancedLayerGenerator::analyze_layers_parallel(
     const std::vector<double>& layer_positions,
     std::vector<LayerHeightAnalysis>& analyses
 ) {
-    // Simple parallel implementation using std::thread
+    auto& logger = utils::Logger::instance();
+    utils::PerformanceTimer timer;
+    timer.start("parallel_layer_analysis");
+
     analyses.resize(layer_positions.size());
-    std::atomic<size_t> current_index{0};
-    std::vector<std::thread> threads;
 
-    int num_threads = std::min(config_.max_threads,
-                               static_cast<int>(std::thread::hardware_concurrency()));
+    if (gpu_initialized_ && layer_positions.size() > 50) {
+        // Use GPU batch processing for large datasets
+        logger.info("🚀 Using GPU-accelerated parallel layer analysis");
+        analyze_layers_gpu_batch(mesh, layer_positions, analyses);
+    } else if (config_.max_threads > 1 && layer_positions.size() > 10) {
+        // Use thread pool for CPU parallel processing
+        logger.info("⚡ Using thread pool parallel layer analysis");
 
-    auto worker = [&]() {
-        size_t index;
-        while ((index = current_index.fetch_add(1)) < layer_positions.size()) {
-            double layer_height = (index < layer_positions.size() - 1) ?
-                layer_positions[index + 1] - layer_positions[index] : config_.base_layer_height;
+        std::vector<std::future<void>> futures;
+        futures.reserve(layer_positions.size());
 
-            analyses[index] = analyze_layer_requirements(
-                mesh, layer_positions[index], layer_height
+        for (size_t i = 0; i < layer_positions.size(); ++i) {
+            futures.push_back(submit_task([this, &mesh, &layer_positions, &analyses, i]() {
+                double layer_height = (i < layer_positions.size() - 1) ?
+                    layer_positions[i + 1] - layer_positions[i] : config_.base_layer_height;
+
+                analyses[i] = analyze_layer_requirements(
+                    mesh, layer_positions[i], layer_height
+                );
+            }));
+        }
+
+        // Wait for all tasks to complete
+        for (auto& future : futures) {
+            future.wait();
+        }
+    } else {
+        // Sequential processing for small datasets
+        logger.info("📝 Using sequential layer analysis");
+        for (size_t i = 0; i < layer_positions.size(); ++i) {
+            double layer_height = (i < layer_positions.size() - 1) ?
+                layer_positions[i + 1] - layer_positions[i] : config_.base_layer_height;
+
+            analyses[i] = analyze_layer_requirements(
+                mesh, layer_positions[i], layer_height
             );
         }
-    };
-
-    // Launch worker threads
-    for (int i = 0; i < num_threads; ++i) {
-        threads.emplace_back(worker);
     }
 
-    // Wait for completion
-    for (auto& thread : threads) {
-        thread.join();
+    double elapsed_time = timer.end("parallel_layer_analysis");
+    parallel_stats_.total_parallel_time += elapsed_time;
+    parallel_stats_.parallel_layers_generated += layer_positions.size();
+
+    logger.info("✅ Parallel layer analysis completed in " + std::to_string(elapsed_time) + "ms");
+    logger.info("   - Processed " + std::to_string(layer_positions.size()) + " layers");
+    logger.info("   - Processing rate: " + std::to_string(layer_positions.size() / elapsed_time * 1000.0) + " layers/sec");
+}
+
+void AdvancedLayerGenerator::generate_layers_parallel(
+    const geometry::Mesh& mesh,
+    const std::vector<double>& layer_heights,
+    std::vector<engine::SliceLayer>& layers
+) {
+    auto& logger = utils::Logger::instance();
+    utils::PerformanceTimer timer;
+    timer.start("parallel_layer_generation");
+
+    layers.reserve(layer_heights.size());
+
+    if (gpu_initialized_ && layer_heights.size() > 30) {
+        // Use GPU batch processing for layer generation
+        logger.info("🚀 Using GPU-accelerated parallel layer generation");
+        generate_layers_gpu_batch(mesh, layer_heights, layers);
+    } else if (config_.max_threads > 1 && layer_heights.size() > 5) {
+        // Use thread pool for CPU parallel processing
+        logger.info("⚡ Using thread pool parallel layer generation");
+
+        std::vector<std::future<engine::SliceLayer>> futures;
+        futures.reserve(layer_heights.size());
+
+        double current_z = 0.0;
+        for (size_t i = 0; i < layer_heights.size(); ++i) {
+            double z_pos = current_z;
+            double height = layer_heights[i];
+            current_z += height;
+
+            futures.push_back(submit_task([this, &mesh, z_pos, height, i]() {
+                engine::SliceLayer layer(z_pos, height, static_cast<int>(i));
+
+                // Generate raw contours using mesh intersection
+                geometry::Polygons contours = intersect_mesh_at_height_simple(mesh, z_pos);
+                layer.raw_contours = contours;
+
+                // Set layer-specific properties
+                layer.is_first_layer = (i == 0);
+                layer.adjusted_line_width = config_.base_layer_height * 2.0; // Simplified
+
+                return layer;
+            }));
+        }
+
+        // Collect results
+        for (auto& future : futures) {
+            layers.push_back(future.get());
+        }
+    } else {
+        // Sequential processing for small datasets
+        logger.info("📝 Using sequential layer generation");
+        double current_z = 0.0;
+        for (size_t i = 0; i < layer_heights.size(); ++i) {
+            engine::SliceLayer layer(current_z, layer_heights[i], static_cast<int>(i));
+
+            // Generate raw contours using mesh intersection
+            geometry::Polygons contours = intersect_mesh_at_height_simple(mesh, current_z);
+            layer.raw_contours = contours;
+
+            layer.is_first_layer = (i == 0);
+            layer.adjusted_line_width = config_.base_layer_height * 2.0;
+
+            layers.push_back(layer);
+            current_z += layer_heights[i];
+        }
+    }
+
+    double elapsed_time = timer.end("parallel_layer_generation");
+    parallel_stats_.total_parallel_time += elapsed_time;
+    parallel_stats_.parallel_layers_generated += layer_heights.size();
+
+    logger.info("✅ Parallel layer generation completed in " + std::to_string(elapsed_time) + "ms");
+    logger.info("   - Generated " + std::to_string(layers.size()) + " layers");
+    logger.info("   - Generation rate: " + std::to_string(layers.size() / elapsed_time * 1000.0) + " layers/sec");
+}
+
+void AdvancedLayerGenerator::process_layers_parallel(
+    std::vector<engine::SliceLayer>& layers,
+    const config::PrintConfig& config
+) {
+    auto& logger = utils::Logger::instance();
+    utils::PerformanceTimer timer;
+    timer.start("parallel_layer_processing");
+
+    if (config_.max_threads > 1 && layers.size() > 10) {
+        logger.info("⚡ Using parallel layer processing");
+
+        std::vector<std::future<void>> futures;
+        futures.reserve(layers.size());
+
+        for (size_t i = 0; i < layers.size(); ++i) {
+            futures.push_back(submit_task([this, &layers, &config, i]() {
+                engine::SliceLayer& layer = layers[i];
+
+                // Process contours to generate perimeters
+                layer.perimeters = generate_layer_perimeters(layer.raw_contours, layer, config);
+
+                // Generate infill areas
+                layer.infill_areas = generate_layer_infill(layer.perimeters, layer, config);
+
+                // Calculate layer statistics
+                calculate_layer_statistics(layer);
+
+                // Validate layer integrity
+                validate_layer_integrity(layer);
+            }));
+        }
+
+        // Wait for all tasks to complete
+        for (auto& future : futures) {
+            future.wait();
+        }
+    } else {
+        // Sequential processing
+        logger.info("📝 Using sequential layer processing");
+        for (auto& layer : layers) {
+            // Process contours to generate perimeters
+            layer.perimeters = generate_layer_perimeters(layer.raw_contours, layer, config);
+
+            // Generate infill areas
+            layer.infill_areas = generate_layer_infill(layer.perimeters, layer, config);
+
+            // Calculate layer statistics
+            calculate_layer_statistics(layer);
+
+            // Validate layer integrity
+            validate_layer_integrity(layer);
+        }
+    }
+
+    double elapsed_time = timer.end("parallel_layer_processing");
+    parallel_stats_.total_parallel_time += elapsed_time;
+
+    logger.info("✅ Parallel layer processing completed in " + std::to_string(elapsed_time) + "ms");
+    logger.info("   - Processed " + std::to_string(layers.size()) + " layers");
+    logger.info("   - Processing rate: " + std::to_string(layers.size() / elapsed_time * 1000.0) + " layers/sec");
+}
+
+void AdvancedLayerGenerator::analyze_layers_gpu_batch(
+    const geometry::Mesh& mesh,
+    const std::vector<double>& layer_positions,
+    std::vector<LayerHeightAnalysis>& analyses
+) {
+    auto& logger = utils::Logger::instance();
+    utils::PerformanceTimer timer;
+    timer.start("gpu_batch_analysis");
+
+    if (!gpu_initialized_ || !opencl_system_) {
+        logger.warn("⚠️ GPU not available, falling back to CPU processing");
+        analyze_layers_parallel(mesh, layer_positions, analyses);
+        return;
+    }
+
+    try {
+        // Prepare batch data for GPU processing
+        size_t batch_size = layer_positions.size();
+        std::vector<float> gpu_layer_positions(layer_positions.begin(), layer_positions.end());
+
+        // GPU-accelerated surface complexity analysis
+        std::vector<float> gpu_surface_complexity = opencl_system_->batch_surface_complexity_analysis(
+            mesh, gpu_layer_positions, config_.base_layer_height
+        );
+
+        // GPU-accelerated overhang risk analysis
+        std::vector<float> gpu_overhang_risk = opencl_system_->batch_overhang_analysis(
+            mesh, gpu_layer_positions, config_.base_layer_height
+        );
+
+        // GPU-accelerated bridge detection
+        std::vector<float> gpu_bridge_requirement = opencl_system_->batch_bridge_analysis(
+            mesh, gpu_layer_positions, config_.base_layer_height
+        );
+
+        // Process GPU results and create analyses
+        analyses.resize(batch_size);
+        for (size_t i = 0; i < batch_size; ++i) {
+            LayerHeightAnalysis& analysis = analyses[i];
+
+            // Set GPU-computed values
+            analysis.surface_complexity = gpu_surface_complexity[i];
+            analysis.overhang_risk = gpu_overhang_risk[i];
+            analysis.bridge_requirement = gpu_bridge_requirement[i];
+
+            // Determine special layer types
+            analysis.is_surface_layer = is_flat_surface_region(mesh, layer_positions[i], config_.flat_surface_tolerance);
+            analysis.is_bridge_layer = analysis.bridge_requirement > 0.3;
+            analysis.requires_fine_detail = analysis.surface_complexity > 0.7;
+
+            // Calculate optimal height
+            analysis.optimal_height = calculate_optimal_height(analysis, config_);
+        }
+
+        double elapsed_time = timer.end("gpu_batch_analysis");
+        parallel_stats_.gpu_processing_time += elapsed_time;
+        parallel_stats_.gpu_batches_processed++;
+
+        logger.info("✅ GPU batch analysis completed in " + std::to_string(elapsed_time) + "ms");
+        logger.info("   - Processed " + std::to_string(batch_size) + " layers on GPU");
+        logger.info("   - GPU processing rate: " + std::to_string(batch_size / elapsed_time * 1000.0) + " layers/sec");
+
+    } catch (const std::exception& e) {
+        logger.error("❌ GPU batch analysis failed: " + std::string(e.what()));
+        logger.info("🔄 Falling back to CPU processing");
+        analyze_layers_parallel(mesh, layer_positions, analyses);
+    }
+}
+
+void AdvancedLayerGenerator::generate_layers_gpu_batch(
+    const geometry::Mesh& mesh,
+    const std::vector<double>& layer_heights,
+    std::vector<engine::SliceLayer>& layers
+) {
+    auto& logger = utils::Logger::instance();
+    utils::PerformanceTimer timer;
+    timer.start("gpu_batch_generation");
+
+    if (!gpu_initialized_ || !opencl_system_) {
+        logger.warn("⚠️ GPU not available, falling back to CPU processing");
+        generate_layers_parallel(mesh, layer_heights, layers);
+        return;
+    }
+
+    try {
+        // Prepare batch data for GPU processing
+        std::vector<double> layer_positions;
+        double current_z = 0.0;
+        for (double height : layer_heights) {
+            layer_positions.push_back(current_z);
+            current_z += height;
+        }
+
+        // GPU-accelerated mesh intersection for all layers
+        auto gpu_results = opencl_system_->batch_mesh_intersection(
+            mesh, layer_positions, config_.base_layer_height
+        );
+
+        // Process GPU results and create layers
+        layers.reserve(layer_heights.size());
+        for (size_t i = 0; i < layer_heights.size(); ++i) {
+            engine::SliceLayer layer(layer_positions[i], layer_heights[i], static_cast<int>(i));
+
+            // Set GPU-computed contours
+            layer.raw_contours = gpu_results[i];
+
+            // Set layer properties
+            layer.is_first_layer = (i == 0);
+            layer.adjusted_line_width = config_.base_layer_height * 2.0;
+
+            layers.push_back(layer);
+        }
+
+        double elapsed_time = timer.end("gpu_batch_generation");
+        parallel_stats_.gpu_processing_time += elapsed_time;
+        parallel_stats_.gpu_batches_processed++;
+
+        logger.info("✅ GPU batch generation completed in " + std::to_string(elapsed_time) + "ms");
+        logger.info("   - Generated " + std::to_string(layers.size()) + " layers on GPU");
+        logger.info("   - GPU generation rate: " + std::to_string(layers.size() / elapsed_time * 1000.0) + " layers/sec");
+
+    } catch (const std::exception& e) {
+        logger.error("❌ GPU batch generation failed: " + std::string(e.what()));
+        logger.info("🔄 Falling back to CPU processing");
+        generate_layers_parallel(mesh, layer_heights, layers);
     }
 }
 
@@ -832,6 +1139,303 @@ bool validate_layer_heights(const std::vector<double>& heights, const AdvancedLa
     }
 
     return true;
+}
+
+// =============================================================================
+// Thread Pool Implementation
+// =============================================================================
+
+void AdvancedLayerGenerator::initialize_thread_pool(int num_threads) {
+    auto& logger = utils::Logger::instance();
+
+    stop_processing_ = false;
+    worker_threads_.reserve(num_threads);
+
+    logger.info("🧵 Initializing thread pool with " + std::to_string(num_threads) + " threads");
+
+    for (int i = 0; i < num_threads; ++i) {
+        worker_threads_.emplace_back(&AdvancedLayerGenerator::worker_loop, this);
+    }
+}
+
+void AdvancedLayerGenerator::shutdown_thread_pool() {
+    auto& logger = utils::Logger::instance();
+
+    if (!worker_threads_.empty()) {
+        logger.info("🛑 Shutting down thread pool");
+
+        // Signal all threads to stop
+        stop_processing_ = true;
+        processing_cv_.notify_all();
+
+        // Wait for all threads to finish
+        for (auto& thread : worker_threads_) {
+            if (thread.joinable()) {
+                thread.join();
+            }
+        }
+
+        worker_threads_.clear();
+        logger.info("✅ Thread pool shutdown complete");
+    }
+}
+
+void AdvancedLayerGenerator::worker_loop() {
+    auto& logger = utils::Logger::instance();
+
+    logger.debug("🧵 Worker thread started");
+
+    while (!stop_processing_) {
+        std::function<void()> task;
+
+        {
+            std::unique_lock<std::mutex> lock(queue_mutex_);
+
+            // Wait for a task or stop signal
+            processing_cv_.wait(lock, [this]() {
+                return !task_queue_.empty() || stop_processing_;
+            });
+
+            if (stop_processing_) {
+                break;
+            }
+
+            if (!task_queue_.empty()) {
+                task = std::move(task_queue_.front());
+                task_queue_.pop();
+            }
+        }
+
+        if (task) {
+            try {
+                task();
+            } catch (const std::exception& e) {
+                logger.error("❌ Task execution failed: " + std::string(e.what()));
+            }
+        }
+    }
+
+    logger.debug("🧵 Worker thread stopped");
+}
+
+template<typename F>
+auto AdvancedLayerGenerator::submit_task(F&& task) -> std::future<decltype(task())> {
+    using ReturnType = decltype(task());
+
+    auto packaged_task = std::make_shared<std::packaged_task<ReturnType()>>(std::forward<F>(task));
+    auto future = packaged_task->get_future();
+
+    {
+        std::lock_guard<std::mutex> lock(queue_mutex_);
+        task_queue_.emplace([packaged_task]() {
+            (*packaged_task)();
+        });
+    }
+
+    processing_cv_.notify_one();
+    return future;
+}
+
+// =============================================================================
+// Enhanced Public Interface Methods
+// =============================================================================
+
+void AdvancedLayerGenerator::print_generation_report(const AdaptiveLayerResult& result) const {
+    auto& logger = utils::Logger::instance();
+
+    logger.info("📊 ADAPTIVE LAYER GENERATION REPORT");
+    logger.info("═══════════════════════════════════════════════════════");
+    logger.info("Total Layers: " + std::to_string(result.layer_count));
+    logger.info("Total Height: " + std::to_string(result.total_height) + " mm");
+    logger.info("Adaptation Score: " + std::to_string(result.adaptation_score));
+    logger.info("Generation Time: " + std::to_string(result.generation_time_ms) + " ms");
+
+    // Count special layer types
+    int surface_layers = 0;
+    int bridge_layers = 0;
+    int detail_layers = 0;
+
+    for (const auto& analysis : result.layer_analyses) {
+        if (analysis.is_surface_layer) surface_layers++;
+        if (analysis.is_bridge_layer) bridge_layers++;
+        if (analysis.requires_fine_detail) detail_layers++;
+    }
+
+    logger.info("Surface Layers: " + std::to_string(surface_layers));
+    logger.info("Bridge Layers: " + std::to_string(bridge_layers));
+    logger.info("Detail Layers: " + std::to_string(detail_layers));
+
+    // Height distribution
+    double min_height = *std::min_element(result.layer_heights.begin(), result.layer_heights.end());
+    double max_height = *std::max_element(result.layer_heights.begin(), result.layer_heights.end());
+    double avg_height = std::accumulate(result.layer_heights.begin(), result.layer_heights.end(), 0.0) / result.layer_heights.size();
+
+    logger.info("Height Range: " + std::to_string(min_height) + " - " + std::to_string(max_height) + " mm");
+    logger.info("Average Height: " + std::to_string(avg_height) + " mm");
+
+    // Parallel processing statistics
+    if (parallel_stats_.parallel_layers_generated > 0) {
+        logger.info("🚀 PARALLEL PROCESSING STATISTICS");
+        logger.info("   - Parallel layers generated: " + std::to_string(parallel_stats_.parallel_layers_generated));
+        logger.info("   - Total parallel time: " + std::to_string(parallel_stats_.total_parallel_time) + " ms");
+        logger.info("   - GPU batches processed: " + std::to_string(parallel_stats_.gpu_batches_processed));
+        logger.info("   - GPU processing time: " + std::to_string(parallel_stats_.gpu_processing_time) + " ms");
+        logger.info("   - Cache hits: " + std::to_string(parallel_stats_.cache_hits));
+        logger.info("   - Cache misses: " + std::to_string(parallel_stats_.cache_misses));
+
+        if (parallel_stats_.total_parallel_time > 0) {
+            double efficiency = (parallel_stats_.gpu_processing_time / parallel_stats_.total_parallel_time) * 100.0;
+            logger.info("   - GPU acceleration efficiency: " + std::to_string(efficiency) + "%");
+        }
+    }
+}
+
+std::string AdvancedLayerGenerator::get_algorithm_stats() const {
+    std::stringstream ss;
+    ss << "AdvancedLayerGenerator Statistics:\n";
+    ss << "  Layers Analyzed: " << stats_.layers_analyzed << "\n";
+    ss << "  Surface Detections: " << stats_.surface_detections << "\n";
+    ss << "  Bridge Detections: " << stats_.bridge_detections << "\n";
+    ss << "  Total Analysis Time: " << stats_.total_analysis_time << " ms\n";
+    ss << "  Optimization Time: " << stats_.optimization_time << " ms\n";
+    ss << "  GPU Available: " << (gpu_initialized_ ? "Yes" : "No") << "\n";
+
+    // Add parallel processing statistics
+    ss << "Parallel Processing Statistics:\n";
+    ss << "  Parallel Layers Generated: " << parallel_stats_.parallel_layers_generated << "\n";
+    ss << "  Total Parallel Time: " << parallel_stats_.total_parallel_time << " ms\n";
+    ss << "  GPU Batches Processed: " << parallel_stats_.gpu_batches_processed << "\n";
+    ss << "  GPU Processing Time: " << parallel_stats_.gpu_processing_time << " ms\n";
+    ss << "  Cache Hits: " << parallel_stats_.cache_hits << "\n";
+    ss << "  Cache Misses: " << parallel_stats_.cache_misses << "\n";
+
+    return ss.str();
+}
+
+// =============================================================================
+// Helper Methods for GPU Integration
+// =============================================================================
+
+geometry::Polygons AdvancedLayerGenerator::intersect_mesh_at_height_simple(
+    const geometry::Mesh& mesh,
+    double z_height
+) {
+    // Simple mesh-plane intersection implementation
+    // This would normally use the sophisticated GPU-accelerated system
+    geometry::Polygons result;
+
+    for (const auto& triangle : mesh.triangles) {
+        double min_z = std::min({triangle.vertices[0].z, triangle.vertices[1].z, triangle.vertices[2].z});
+        double max_z = std::max({triangle.vertices[0].z, triangle.vertices[1].z, triangle.vertices[2].z});
+
+        if (z_height >= min_z && z_height <= max_z) {
+            // Simple intersection logic - in reality this would be more sophisticated
+            geometry::Polygon intersection;
+            // Add intersection points (simplified)
+            for (int i = 0; i < 3; ++i) {
+                const auto& v1 = triangle.vertices[i];
+                const auto& v2 = triangle.vertices[(i + 1) % 3];
+
+                if ((v1.z <= z_height && v2.z >= z_height) || (v1.z >= z_height && v2.z <= z_height)) {
+                    double t = (z_height - v1.z) / (v2.z - v1.z);
+                    geometry::Point3D intersection_point(
+                        v1.x + t * (v2.x - v1.x),
+                        v1.y + t * (v2.y - v1.y),
+                        z_height
+                    );
+                    intersection.points.push_back(intersection_point);
+                }
+            }
+
+            if (intersection.points.size() >= 2) {
+                result.push_back(intersection);
+            }
+        }
+    }
+
+    return result;
+}
+
+geometry::Polygons AdvancedLayerGenerator::generate_layer_perimeters(
+    const geometry::Polygons& contours,
+    const engine::SliceLayer& layer,
+    const config::PrintConfig& config
+) {
+    // Simplified perimeter generation - would normally use sophisticated algorithms
+    geometry::Polygons perimeters;
+
+    for (const auto& contour : contours) {
+        if (!contour.points.empty()) {
+            // Create perimeter by offsetting contour (simplified)
+            geometry::Polygon perimeter = contour;
+            // In reality, this would use Clipper2 for proper offsetting
+            perimeters.push_back(perimeter);
+        }
+    }
+
+    return perimeters;
+}
+
+geometry::Polygons AdvancedLayerGenerator::generate_layer_infill(
+    const geometry::Polygons& boundaries,
+    const engine::SliceLayer& layer,
+    const config::PrintConfig& config
+) {
+    // Simplified infill generation - would normally use sophisticated algorithms
+    geometry::Polygons infill_areas;
+
+    for (const auto& boundary : boundaries) {
+        if (!boundary.points.empty()) {
+            // Create infill area (simplified)
+            geometry::Polygon infill = boundary;
+            // In reality, this would create actual infill patterns
+            infill_areas.push_back(infill);
+        }
+    }
+
+    return infill_areas;
+}
+
+void AdvancedLayerGenerator::calculate_layer_statistics(engine::SliceLayer& layer) const {
+    // Calculate layer statistics
+    layer.contour_area = 0.0;
+    for (const auto& contour : layer.raw_contours) {
+        // Simplified area calculation
+        layer.contour_area += contour.points.size() * 0.1; // Placeholder
+    }
+
+    layer.infill_area = layer.contour_area * 0.7; // Simplified
+    layer.support_area = 0.0; // Simplified
+
+    // Estimate print time and material usage (simplified)
+    layer.estimated_print_time = layer.contour_area * 0.01; // Placeholder
+    layer.estimated_material_usage = layer.contour_area * layer.layer_height * 0.001; // Placeholder
+}
+
+void AdvancedLayerGenerator::validate_layer_integrity(engine::SliceLayer& layer) const {
+    // Validate layer integrity
+    if (layer.raw_contours.empty()) {
+        log_warn("Layer " + std::to_string(layer.layer_index) + " has no contours");
+    }
+
+    if (layer.layer_height <= 0.0) {
+        log_error("Layer " + std::to_string(layer.layer_index) + " has invalid height: " + std::to_string(layer.layer_height));
+    }
+}
+
+void AdvancedLayerGenerator::log_error(const std::string& message) const {
+    auto& logger = utils::Logger::instance();
+    logger.error(message);
+}
+
+void AdvancedLayerGenerator::log_info(const std::string& message) const {
+    auto& logger = utils::Logger::instance();
+    logger.info(message);
+}
+
+void AdvancedLayerGenerator::log_debug(const std::string& message) const {
+    auto& logger = utils::Logger::instance();
+    logger.debug(message);
 }
 
 } // namespace algorithms

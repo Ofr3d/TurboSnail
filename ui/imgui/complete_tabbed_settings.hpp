@@ -162,6 +162,10 @@ public:
     void set_on_validation_changed(std::function<void(const ValidationResult&)> callback) { on_validation_changed_ = callback; }
     void set_on_preset_loaded(std::function<void(const SettingsPreset&)> callback) { on_preset_loaded_ = callback; }
 
+    // Additional callbacks for integration
+    void set_validation_callback(std::function<void(const ValidationResult&)> callback) { on_validation_changed_ = callback; }
+    void set_field_change_callback(std::function<void(const std::string&, const SettingValue&)> callback) { on_field_changed_ = callback; }
+
     // Preset management
     const std::vector<SettingsPreset>& get_presets() const { return presets_; }
     void add_preset(const SettingsPreset& preset);
@@ -203,6 +207,7 @@ private:
     std::function<void()> on_settings_changed_;
     std::function<void(const ValidationResult&)> on_validation_changed_;
     std::function<void(const SettingsPreset&)> on_preset_loaded_;
+    std::function<void(const std::string&, const SettingValue&)> on_field_changed_;
 
     // Rendering methods
     void render_header();
@@ -240,6 +245,7 @@ private:
     void initialize_support_tab();
     void initialize_advanced_tab();
     void initialize_material_tab();
+    void initialize_profile_tab();
 
     // Preset management
     void initialize_presets();

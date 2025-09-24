@@ -1024,13 +1024,86 @@ std::vector<SupportNode> TreeSupportGenerator::grow_organic_tree(
     root.radius = config_.base_radius;
     root.type = BranchType::TRUNK;
     root.is_anchored = true;
+    root.growth_rate = 1.0;
+    root.branching_angle = 0.0;
+    root.curvature = 0.0;
+    root.load_requirement = 0.0;
     tree_nodes.push_back(root);
 
-    // Simplified organic growth algorithm
-    // In a full implementation, this would use sophisticated growth patterns
+    if (contacts.empty()) {
+        return tree_nodes;
+    }
+
+    // Calculate total load requirement for all contacts
+    double total_load = 0.0;
     for (const auto& contact : contacts) {
-        auto branch_nodes = grow_branch_to_contact(tree_nodes[0], contact);
-        tree_nodes.insert(tree_nodes.end(), branch_nodes.begin(), branch_nodes.end());
+        total_load += contact.required_support_force;
+    }
+    root.load_requirement = total_load;
+
+    // Sort contacts by height and distance from base for optimal growth
+    std::vector<ContactPoint> sorted_contacts = contacts;
+    std::sort(sorted_contacts.begin(), sorted_contacts.end(),
+              [base](const ContactPoint& a, const ContactPoint& b) {
+                  double dist_a = (a.position - base).length();
+                  double dist_b = (b.position - base).length();
+                  return dist_a < dist_b;
+              });
+
+    // Grow main trunk to average contact height
+    double avg_height = 0.0;
+    for (const auto& contact : sorted_contacts) {
+        avg_height += contact.position.z;
+    }
+    avg_height /= sorted_contacts.size();
+
+    // Grow trunk upward
+    geometry::Point3D trunk_top = base;
+    trunk_top.z = avg_height * 0.7; // Grow to 70% of average height
+
+    // Generate trunk segments
+    std::vector<SupportNode> trunk_nodes = grow_trunk_segments(root, trunk_top);
+    tree_nodes.insert(tree_nodes.end(), trunk_nodes.begin(), trunk_nodes.end());
+
+    // Find the highest trunk node for branching
+    SupportNode* highest_node = &tree_nodes.back();
+    double highest_z = highest_node->position.z;
+
+    // Group contacts by angular sectors for balanced branching
+    auto contact_groups = group_contacts_by_angle(base, sorted_contacts);
+
+    // Generate primary branches from trunk
+    for (const auto& group : contact_groups) {
+        if (group.empty()) continue;
+
+        // Find the best node on trunk to branch from
+        SupportNode* branch_node = find_best_branching_node(tree_nodes, group);
+        if (!branch_node) continue;
+
+        // Create primary branch for this group
+        for (const auto& contact : group) {
+            if (contact.position.z > highest_z * 0.8) { // Only support higher contacts
+                auto branch_nodes = grow_organic_branch_to_contact(*branch_node, contact, tree_nodes.size());
+                tree_nodes.insert(tree_nodes.end(), branch_nodes.begin(), branch_nodes.end());
+            }
+        }
+    }
+
+    // Generate secondary branches for contacts not yet supported
+    for (const auto& contact : sorted_contacts) {
+        if (!is_contact_supported(contact, tree_nodes)) {
+            // Find closest existing branch to extend
+            SupportNode* closest_node = find_closest_support_node(contact.position, tree_nodes);
+            if (closest_node) {
+                auto branch_nodes = grow_organic_branch_to_contact(*closest_node, contact, tree_nodes.size());
+                tree_nodes.insert(tree_nodes.end(), branch_nodes.begin(), branch_nodes.end());
+            }
+        }
+    }
+
+    // Optimize tree structure
+    if (config_.enable_material_optimization) {
+        tree_nodes = optimize_tree_structure(tree_nodes, contacts);
     }
 
     return tree_nodes;
@@ -1160,6 +1233,294 @@ double TreeSupportGenerator::optimize_contact_area_for_removal(
     const ContactPoint& contact) {
     // Optimize contact area for easier removal
     return std::max(contact.contact_area * 0.8, config_.min_contact_area);
+}
+
+// Advanced organic tree growth helper methods
+std::vector<SupportNode> TreeSupportGenerator::grow_trunk_segments(
+    const SupportNode& root,
+    const geometry::Point3D& target) {
+
+    std::vector<SupportNode> trunk_nodes;
+
+    double total_distance = root.position.distance_to(target);
+    int num_segments = std::max(1, static_cast<int>(total_distance / (config_.layer_height * 2.0)));
+
+    SupportNode current = root;
+
+    for (int i = 1; i <= num_segments; ++i) {
+        double t = static_cast<double>(i) / num_segments;
+        geometry::Point3D next_pos = root.position + (target - root.position) * t;
+
+        SupportNode segment;
+        segment.position = next_pos;
+        segment.direction = (target - root.position).normalized();
+        segment.radius = calculate_tapered_radius(
+            config_.base_radius,
+            config_.base_radius * 0.8, // Trunk tapers slightly
+            t, 1.0
+        );
+        segment.type = BranchType::TRUNK;
+        segment.parent_index = (i == 1) ? 0 : trunk_nodes.size();
+        segment.load_requirement = root.load_requirement * (1.0 - t * 0.5);
+        segment.growth_rate = 1.0;
+        segment.branching_angle = 0.0;
+        segment.curvature = 0.0;
+        segment.is_anchored = (i == 1);
+
+        trunk_nodes.push_back(segment);
+        current = segment;
+    }
+
+    return trunk_nodes;
+}
+
+std::vector<std::vector<ContactPoint>> TreeSupportGenerator::group_contacts_by_angle(
+    const geometry::Point3D& base,
+    const std::vector<ContactPoint>& contacts) {
+
+    const int num_sectors = 8; // 8 angular sectors
+    std::vector<std::vector<ContactPoint>> groups(num_sectors);
+
+    for (const auto& contact : contacts) {
+        // Calculate angle from base to contact
+        double dx = contact.position.x - base.x;
+        double dy = contact.position.y - base.y;
+        double angle = std::atan2(dy, dx);
+
+        // Normalize angle to 0-2π range
+        if (angle < 0) angle += 2 * M_PI;
+
+        // Determine sector
+        int sector = static_cast<int>((angle / (2 * M_PI)) * num_sectors);
+        sector = std::max(0, std::min(num_sectors - 1, sector));
+
+        groups[sector].push_back(contact);
+    }
+
+    return groups;
+}
+
+SupportNode* TreeSupportGenerator::find_best_branching_node(
+    std::vector<SupportNode>& tree_nodes,
+    const std::vector<ContactPoint>& contacts) {
+
+    if (tree_nodes.empty() || contacts.empty()) return nullptr;
+
+    // Calculate centroid of contact group
+    geometry::Point3D contact_centroid;
+    for (const auto& contact : contacts) {
+        contact_centroid = contact_centroid + contact.position;
+    }
+    contact_centroid = contact_centroid / static_cast<double>(contacts.size());
+
+    // Find the best trunk node for branching
+    SupportNode* best_node = nullptr;
+    double best_score = -1.0;
+
+    for (auto& node : tree_nodes) {
+        if (node.type == BranchType::TRUNK) {
+            double distance = node.position.distance_to(contact_centroid);
+            double height_factor = node.position.z / 100.0; // Prefer higher nodes
+            double score = 1.0 / (1.0 + distance * 0.1) + height_factor;
+
+            if (score > best_score) {
+                best_score = score;
+                best_node = &node;
+            }
+        }
+    }
+
+    return best_node;
+}
+
+std::vector<SupportNode> TreeSupportGenerator::grow_organic_branch_to_contact(
+    const SupportNode& parent,
+    const ContactPoint& contact,
+    int parent_index_offset) {
+
+    std::vector<SupportNode> branch_nodes;
+
+    geometry::Point3D start = parent.position;
+    geometry::Point3D target = contact.position;
+    double total_distance = start.distance_to(target);
+
+    if (total_distance < config_.min_branch_length) {
+        return branch_nodes;
+    }
+
+    // Calculate optimal growth path with organic curvature
+    int num_segments = std::max(2, static_cast<int>(total_distance / config_.min_branch_length));
+    num_segments = std::min(num_segments, 50); // Limit segments for performance
+
+    SupportNode current = parent;
+    current.parent_index = parent_index_offset;
+
+    for (int i = 1; i <= num_segments; ++i) {
+        double t = static_cast<double>(i) / num_segments;
+
+        // Calculate organic growth direction with curvature
+        geometry::Point3D ideal_direction = (target - start).normalized();
+
+        // Add organic curvature based on branching angle
+        double curvature_factor = std::sin(t * M_PI) * config_.max_curvature;
+        double random_offset = (distribution_(random_generator_) - 0.5) * 0.1;
+
+        geometry::Point3D growth_direction = ideal_direction;
+        growth_direction.x += curvature_factor * std::cos(t * M_PI * 2) + random_offset;
+        growth_direction.y += curvature_factor * std::sin(t * M_PI * 2) + random_offset;
+        growth_direction = growth_direction.normalized();
+
+        // Calculate segment position
+        double segment_length = total_distance / num_segments;
+        geometry::Point3D next_pos = current.position + growth_direction * segment_length;
+
+        // Create branch segment
+        SupportNode segment;
+        segment.position = next_pos;
+        segment.direction = growth_direction;
+        segment.radius = calculate_tapered_radius(
+            parent.radius * 0.8, // Start smaller than parent
+            config_.tip_radius,
+            t, 1.0
+        );
+        segment.type = (i == num_segments) ? BranchType::CONTACT : BranchType::PRIMARY;
+        segment.parent_index = (i == 1) ? parent_index_offset :
+                              (parent_index_offset + branch_nodes.size());
+        segment.load_requirement = contact.required_support_force * (1.0 - t * 0.5);
+        segment.growth_rate = config_.growth_strategy == GrowthStrategy::ORGANIC ? 1.0 : 0.8;
+        segment.branching_angle = calculate_branching_angle(current, contact);
+        segment.curvature = curvature_factor;
+        segment.is_anchored = false;
+
+        branch_nodes.push_back(segment);
+        current = segment;
+    }
+
+    return branch_nodes;
+}
+
+bool TreeSupportGenerator::is_contact_supported(
+    const ContactPoint& contact,
+    const std::vector<SupportNode>& tree_nodes) {
+
+    const double support_radius = config_.tip_radius * 2.0;
+
+    for (const auto& node : tree_nodes) {
+        if (node.type == BranchType::CONTACT) {
+            double distance = node.position.distance_to(contact.position);
+            if (distance < support_radius) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+SupportNode* TreeSupportGenerator::find_closest_support_node(
+    const geometry::Point3D& position,
+    std::vector<SupportNode>& tree_nodes) {
+
+    SupportNode* closest = nullptr;
+    double min_distance = std::numeric_limits<double>::max();
+
+    for (auto& node : tree_nodes) {
+        if (node.type != BranchType::CONTACT) { // Don't extend from contact points
+            double distance = node.position.distance_to(position);
+            if (distance < min_distance) {
+                min_distance = distance;
+                closest = &node;
+            }
+        }
+    }
+
+    return (min_distance < 50.0) ? closest : nullptr; // Max extension distance
+}
+
+std::vector<SupportNode> TreeSupportGenerator::optimize_tree_structure(
+    std::vector<SupportNode> tree_nodes,
+    const std::vector<ContactPoint>& contacts) {
+
+    // Remove redundant nodes while maintaining support coverage
+    std::vector<SupportNode> optimized;
+    optimized.reserve(tree_nodes.size());
+
+    // Always keep the root and trunk nodes
+    for (const auto& node : tree_nodes) {
+        if (node.type == BranchType::TRUNK || node.is_anchored) {
+            optimized.push_back(node);
+        }
+    }
+
+    // Add contact points and essential intermediate nodes
+    for (const auto& node : tree_nodes) {
+        if (node.type == BranchType::CONTACT) {
+            optimized.push_back(node);
+        } else if (node.type == BranchType::PRIMARY) {
+            // Keep primary nodes that are structurally important
+            bool is_essential = is_node_structurally_essential(node, contacts);
+            if (is_essential) {
+                optimized.push_back(node);
+            }
+        }
+    }
+
+    // Update parent indices
+    for (size_t i = 0; i < optimized.size(); ++i) {
+        // Find new parent index
+        for (size_t j = 0; j < i; ++j) {
+            if (optimized[j].position.distance_to(optimized[i].position) < config_.min_branch_length) {
+                optimized[i].parent_index = static_cast<int>(j);
+                break;
+            }
+        }
+    }
+
+    return optimized;
+}
+
+bool TreeSupportGenerator::is_node_structurally_essential(
+    const SupportNode& node,
+    const std::vector<ContactPoint>& contacts) {
+
+    // A node is essential if:
+    // 1. It supports high-load contacts
+    // 2. It's a critical branching point
+    // 3. Removing it would compromise support coverage
+
+    if (node.load_requirement > 2.0) { // High load threshold
+        return true;
+    }
+
+    // Check if it's close to any contact point
+    for (const auto& contact : contacts) {
+        double distance = node.position.distance_to(contact.position);
+        if (distance < config_.contact_pattern_size * 2.0) {
+            return true;
+        }
+    }
+
+    // Check branching factor
+    int child_count = 0;
+    for (const auto& contact : contacts) {
+        if (node.position.distance_to(contact.position) < 20.0) {
+            child_count++;
+        }
+    }
+
+    return child_count > 2; // Critical branching point
+}
+
+double TreeSupportGenerator::calculate_branching_angle(
+    const SupportNode& parent,
+    const ContactPoint& target_contact) {
+
+    // Calculate optimal branching angle based on parent direction and target
+    geometry::Point3D to_target = (target_contact.position - parent.position).normalized();
+    double angle = std::acos(parent.direction.dot(to_target));
+
+    // Limit to maximum branching angle
+    return std::min(angle * 180.0 / M_PI, config_.max_branching_angle);
 }
 
 std::vector<geometry::Point3D> TreeSupportGenerator::find_bed_anchoring_points(

@@ -6,9 +6,13 @@
 #include "preset_management_interface.hpp"
 #include "../gcode/print_config.hpp"
 #include "../../utils/logging.hpp"
+#include "../../ui/imgui/file_dialog.hpp"
 #include <algorithm>
 #include <sstream>
 #include <filesystem>
+#include <ctime>
+#include <cstdlib>
+#include <fstream>
 
 namespace turbo_snail {
 namespace config {
@@ -507,7 +511,19 @@ void PresetManagementInterface::render_export_dialog() {
 
     ImGui::SameLine();
     if (ImGui::Button("Browse...")) {
-        // TODO: Implement file browser
+        // Configure file dialog for preset export
+        turbo_snail::gui::FileDialogConfig config;
+        config.type = turbo_snail::gui::FileDialogType::SAVE_FILE;
+        config.title = "Export Preset";
+        config.default_filename = get_current_preset_name() + ".json";
+        config.filters.emplace_back("JSON Files", "*.json");
+        config.filters.emplace_back("All Files", "*.*");
+
+        // Show file dialog
+        auto result = turbo_snail::gui::FileDialog::save_file_dialog(config);
+        if (result.success && !result.selected_files.empty()) {
+            dialog_file_path_ = result.get_first_file();
+        }
     }
 
     ImGui::Spacing();
@@ -546,7 +562,18 @@ void PresetManagementInterface::render_import_dialog() {
 
     ImGui::SameLine();
     if (ImGui::Button("Browse...")) {
-        // TODO: Implement file browser
+        // Configure file dialog for preset import
+        turbo_snail::gui::FileDialogConfig config;
+        config.type = turbo_snail::gui::FileDialogType::OPEN_FILE;
+        config.title = "Import Preset";
+        config.filters.emplace_back("JSON Files", "*.json");
+        config.filters.emplace_back("All Files", "*.*");
+
+        // Show file dialog
+        auto result = turbo_snail::gui::FileDialog::open_file_dialog(config);
+        if (result.success && !result.selected_files.empty()) {
+            dialog_file_path_ = result.get_first_file();
+        }
     }
 
     ImGui::Spacing();
@@ -584,7 +611,101 @@ void PresetManagementInterface::render_compatibility_indicator() {
 // Preset operations
 bool PresetManagementInterface::create_preset(PresetCategory category, const std::string& name) {
     utils::Logger::instance().info("Creating preset: " + name + " in category: " + get_category_name(category));
-    // TODO: Implement preset creation logic
+
+    if (!config_manager_) {
+        utils::Logger::instance().error("No config manager available for preset creation");
+        return false;
+    }
+
+    // Generate a unique ID for the new preset
+    std::string preset_id = "custom_" + std::to_string(std::time(nullptr)) + "_" +
+                           std::to_string(std::rand() % 1000);
+
+    try {
+        switch (category) {
+            case PresetCategory::QUALITY: {
+                QualityPreset preset;
+                preset.id = preset_id;
+                preset.name = name;
+                preset.description = "Custom quality preset created from current settings";
+                preset.category = "custom";
+                preset.orcaslicer_equivalent = "";
+
+                // Extract quality-related parameters from current config
+                preset.parameters["layer_height"] = config_manager_->get_layer_height();
+                preset.parameters["first_layer_height"] = config_manager_->get_first_layer_height();
+                preset.parameters["perimeters"] = config_manager_->get_perimeters();
+                preset.parameters["top_solid_layers"] = config_manager_->get_top_solid_layers();
+                preset.parameters["bottom_solid_layers"] = config_manager_->get_bottom_solid_layers();
+                preset.parameters["infill_density"] = config_manager_->get_infill_density();
+                preset.parameters["print_speed"] = config_manager_->get_print_speed();
+                preset.parameters["travel_speed"] = config_manager_->get_travel_speed();
+                preset.parameters["first_layer_speed"] = config_manager_->get_first_layer_speed();
+                preset.parameters["outer_wall_speed"] = config_manager_->get_outer_wall_speed();
+                preset.parameters["inner_wall_speed"] = config_manager_->get_inner_wall_speed();
+
+                return preset_db_->add_quality_preset(preset);
+            }
+
+            case PresetCategory::MATERIAL: {
+                MaterialPreset preset;
+                preset.id = preset_id;
+                preset.name = name;
+                preset.description = "Custom material preset created from current settings";
+                preset.material_type = "Custom";
+                preset.vendor = "User";
+                preset.color = "Custom";
+                preset.requires_heated_bed = config_manager_->get_bed_temperature() > 0;
+                preset.requires_enclosure = false;
+                preset.is_flexible = false;
+                preset.orcaslicer_equivalent = "";
+
+                // Extract material-related parameters from current config
+                preset.parameters["nozzle_temperature"] = config_manager_->get_nozzle_temperature();
+                preset.parameters["bed_temperature"] = config_manager_->get_bed_temperature();
+                preset.parameters["filament_diameter"] = config_manager_->get_filament_diameter();
+                preset.parameters["flow_rate"] = config_manager_->get_flow_rate();
+                preset.parameters["retraction_distance"] = config_manager_->get_retraction_distance();
+                preset.parameters["retraction_speed"] = config_manager_->get_retraction_speed();
+
+                return preset_db_->add_material_preset(preset);
+            }
+
+            case PresetCategory::PRINTER: {
+                PrinterPreset preset;
+                preset.id = preset_id;
+                preset.name = name;
+                preset.description = "Custom printer preset created from current settings";
+                preset.vendor = "Custom";
+                preset.model = "Custom";
+                preset.nozzle_diameter = config_manager_->get_nozzle_diameter();
+                preset.extruder_count = config_manager_->get_extruder_count();
+                preset.has_heated_bed = config_manager_->get_bed_temperature() > 0;
+                preset.supports_high_temp = false;
+                preset.supports_enclosure = false;
+                preset.has_direct_drive = false;
+                preset.supports_multi_material = config_manager_->get_extruder_count() > 1;
+                preset.orcaslicer_equivalent = "";
+
+                // Extract printer-related parameters from current config
+                preset.parameters["bed_size_x"] = config_manager_->get_bed_size_x();
+                preset.parameters["bed_size_y"] = config_manager_->get_bed_size_y();
+                preset.parameters["bed_size_z"] = config_manager_->get_bed_size_z();
+                preset.parameters["nozzle_diameter"] = config_manager_->get_nozzle_diameter();
+                preset.parameters["extruder_count"] = static_cast<double>(config_manager_->get_extruder_count());
+
+                return preset_db_->add_printer_preset(preset);
+            }
+
+            case PresetCategory::USER:
+                utils::Logger::instance().error("User presets cannot be created directly");
+                return false;
+        }
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Error creating preset: " + std::string(e.what()));
+        return false;
+    }
+
     return true;
 }
 
@@ -598,26 +719,293 @@ bool PresetManagementInterface::edit_preset(PresetCategory category, const std::
 
 bool PresetManagementInterface::delete_preset(PresetCategory category, const std::string& name) {
     utils::Logger::instance().info("Deleting preset: " + name + " in category: " + get_category_name(category));
-    // TODO: Implement preset deletion logic
-    return true;
+
+    // Find the preset ID by name
+    std::string preset_id;
+    bool is_builtin = false;
+
+    switch (category) {
+        case PresetCategory::QUALITY: {
+            for (const auto& preset : preset_db_->get_quality_presets()) {
+                if (preset.name == name) {
+                    preset_id = preset.id;
+                    // Check if it's a built-in preset (custom presets start with "custom_")
+                    is_builtin = !preset_id.starts_with("custom_");
+                    break;
+                }
+            }
+            if (preset_id.empty()) {
+                utils::Logger::instance().error("Quality preset '" + name + "' not found");
+                return false;
+            }
+            if (is_builtin) {
+                utils::Logger::instance().error("Cannot delete built-in preset '" + name + "'");
+                return false;
+            }
+            return preset_db_->remove_quality_preset(preset_id);
+        }
+
+        case PresetCategory::MATERIAL: {
+            for (const auto& preset : preset_db_->get_material_presets()) {
+                if (preset.name == name) {
+                    preset_id = preset.id;
+                    is_builtin = !preset_id.starts_with("custom_");
+                    break;
+                }
+            }
+            if (preset_id.empty()) {
+                utils::Logger::instance().error("Material preset '" + name + "' not found");
+                return false;
+            }
+            if (is_builtin) {
+                utils::Logger::instance().error("Cannot delete built-in preset '" + name + "'");
+                return false;
+            }
+            return preset_db_->remove_material_preset(preset_id);
+        }
+
+        case PresetCategory::PRINTER: {
+            for (const auto& preset : preset_db_->get_printer_presets()) {
+                if (preset.name == name) {
+                    preset_id = preset.id;
+                    is_builtin = !preset_id.starts_with("custom_");
+                    break;
+                }
+            }
+            if (preset_id.empty()) {
+                utils::Logger::instance().error("Printer preset '" + name + "' not found");
+                return false;
+            }
+            if (is_builtin) {
+                utils::Logger::instance().error("Cannot delete built-in preset '" + name + "'");
+                return false;
+            }
+            return preset_db_->remove_printer_preset(preset_id);
+        }
+
+        case PresetCategory::USER:
+            utils::Logger::instance().error("User presets cannot be deleted");
+            return false;
+    }
+
+    return false;
 }
 
 bool PresetManagementInterface::duplicate_preset(PresetCategory category, const std::string& name, const std::string& new_name) {
     utils::Logger::instance().info("Duplicating preset: " + name + " as " + new_name);
-    // TODO: Implement preset duplication logic
-    return true;
+
+    // Find the preset ID by name
+    std::string preset_id;
+    std::string new_preset_id = "custom_" + std::to_string(std::time(nullptr)) + "_" +
+                               std::to_string(std::rand() % 1000);
+
+    switch (category) {
+        case PresetCategory::QUALITY: {
+            for (const auto& preset : preset_db_->get_quality_presets()) {
+                if (preset.name == name) {
+                    preset_id = preset.id;
+                    break;
+                }
+            }
+            if (preset_id.empty()) {
+                utils::Logger::instance().error("Quality preset '" + name + "' not found");
+                return false;
+            }
+            auto duplicated = preset_db_->duplicate_quality_preset(preset_id, new_preset_id, new_name);
+            return !duplicated.id.empty();
+        }
+
+        case PresetCategory::MATERIAL: {
+            for (const auto& preset : preset_db_->get_material_presets()) {
+                if (preset.name == name) {
+                    preset_id = preset.id;
+                    break;
+                }
+            }
+            if (preset_id.empty()) {
+                utils::Logger::instance().error("Material preset '" + name + "' not found");
+                return false;
+            }
+            auto duplicated = preset_db_->duplicate_material_preset(preset_id, new_preset_id, new_name);
+            return !duplicated.id.empty();
+        }
+
+        case PresetCategory::PRINTER: {
+            for (const auto& preset : preset_db_->get_printer_presets()) {
+                if (preset.name == name) {
+                    preset_id = preset.id;
+                    break;
+                }
+            }
+            if (preset_id.empty()) {
+                utils::Logger::instance().error("Printer preset '" + name + "' not found");
+                return false;
+            }
+            auto duplicated = preset_db_->duplicate_printer_preset(preset_id, new_preset_id, new_name);
+            return !duplicated.id.empty();
+        }
+
+        case PresetCategory::USER:
+            utils::Logger::instance().error("User presets cannot be duplicated");
+            return false;
+    }
+
+    return false;
 }
 
 bool PresetManagementInterface::export_preset(PresetCategory category, const std::string& name, const std::string& filepath) {
     utils::Logger::instance().info("Exporting preset: " + name + " to " + filepath);
-    // TODO: Implement preset export logic
-    return true;
+
+    try {
+        std::string json_content;
+        bool found = false;
+
+        switch (category) {
+            case PresetCategory::QUALITY: {
+                for (const auto& preset : preset_db_->get_quality_presets()) {
+                    if (preset.name == name) {
+                        json_content = preset_utils::preset_to_json(preset);
+                        found = true;
+                        break;
+                    }
+                }
+                break;
+            }
+
+            case PresetCategory::MATERIAL: {
+                for (const auto& preset : preset_db_->get_material_presets()) {
+                    if (preset.name == name) {
+                        json_content = preset_utils::preset_to_json(preset);
+                        found = true;
+                        break;
+                    }
+                }
+                break;
+            }
+
+            case PresetCategory::PRINTER: {
+                for (const auto& preset : preset_db_->get_printer_presets()) {
+                    if (preset.name == name) {
+                        json_content = preset_utils::preset_to_json(preset);
+                        found = true;
+                        break;
+                    }
+                }
+                break;
+            }
+
+            case PresetCategory::USER:
+                utils::Logger::instance().error("User presets cannot be exported");
+                return false;
+        }
+
+        if (!found) {
+            utils::Logger::instance().error("Preset '" + name + "' not found in category " + get_category_name(category));
+            return false;
+        }
+
+        if (json_content.empty()) {
+            utils::Logger::instance().error("Failed to convert preset to JSON");
+            return false;
+        }
+
+        // Write JSON to file
+        std::ofstream file(filepath);
+        if (!file.is_open()) {
+            utils::Logger::instance().error("Failed to open file for writing: " + filepath);
+            return false;
+        }
+
+        file << json_content;
+        file.close();
+
+        utils::Logger::instance().info("Successfully exported preset '" + name + "' to " + filepath);
+        return true;
+
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Error exporting preset: " + std::string(e.what()));
+        return false;
+    }
 }
 
 bool PresetManagementInterface::import_preset(PresetCategory category, const std::string& filepath) {
     utils::Logger::instance().info("Importing preset from: " + filepath);
-    // TODO: Implement preset import logic
-    return true;
+
+    try {
+        // Read JSON from file
+        std::ifstream file(filepath);
+        if (!file.is_open()) {
+            utils::Logger::instance().error("Failed to open file for reading: " + filepath);
+            return false;
+        }
+
+        std::string json_content((std::istreambuf_iterator<char>(file)),
+                                std::istreambuf_iterator<char>());
+        file.close();
+
+        if (json_content.empty()) {
+            utils::Logger::instance().error("File is empty: " + filepath);
+            return false;
+        }
+
+        // Generate a unique ID for the imported preset
+        std::string preset_id = "imported_" + std::to_string(std::time(nullptr)) + "_" +
+                               std::to_string(std::rand() % 1000);
+
+        switch (category) {
+            case PresetCategory::QUALITY: {
+                QualityPreset preset;
+                if (!preset_utils::json_to_quality_preset(json_content, preset)) {
+                    utils::Logger::instance().error("Failed to parse JSON as quality preset");
+                    return false;
+                }
+
+                // Update ID and mark as imported
+                preset.id = preset_id;
+                preset.orcaslicer_equivalent = ""; // Imported presets don't have OrcaSlicer equivalents
+
+                return preset_db_->add_quality_preset(preset);
+            }
+
+            case PresetCategory::MATERIAL: {
+                MaterialPreset preset;
+                if (!preset_utils::json_to_material_preset(json_content, preset)) {
+                    utils::Logger::instance().error("Failed to parse JSON as material preset");
+                    return false;
+                }
+
+                // Update ID and mark as imported
+                preset.id = preset_id;
+                preset.orcaslicer_equivalent = ""; // Imported presets don't have OrcaSlicer equivalents
+
+                return preset_db_->add_material_preset(preset);
+            }
+
+            case PresetCategory::PRINTER: {
+                PrinterPreset preset;
+                if (!preset_utils::json_to_printer_preset(json_content, preset)) {
+                    utils::Logger::instance().error("Failed to parse JSON as printer preset");
+                    return false;
+                }
+
+                // Update ID and mark as imported
+                preset.id = preset_id;
+                preset.orcaslicer_equivalent = ""; // Imported presets don't have OrcaSlicer equivalents
+
+                return preset_db_->add_printer_preset(preset);
+            }
+
+            case PresetCategory::USER:
+                utils::Logger::instance().error("User presets cannot be imported");
+                return false;
+        }
+
+        return false;
+
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Error importing preset: " + std::string(e.what()));
+        return false;
+    }
 }
 
 bool PresetManagementInterface::apply_preset(const std::string& quality_id, const std::string& material_id, const std::string& printer_id) {
@@ -825,7 +1213,42 @@ ImVec4 PresetManagementInterface::get_preset_color(PresetCategory category) cons
 }
 
 bool PresetManagementInterface::is_preset_modified(PresetCategory category, const std::string& preset_name) const {
-    // TODO: Implement modification tracking
+    // For now, check if it's a custom preset (imported or created by user)
+    // Custom presets are considered "modified" in the sense that they're not built-in
+
+    switch (category) {
+        case PresetCategory::QUALITY: {
+            for (const auto& preset : preset_db_->get_quality_presets()) {
+                if (preset.name == preset_name) {
+                    // Consider modified if it's a custom preset (starts with "custom_" or "imported_")
+                    return preset.id.starts_with("custom_") || preset.id.starts_with("imported_");
+                }
+            }
+            break;
+        }
+
+        case PresetCategory::MATERIAL: {
+            for (const auto& preset : preset_db_->get_material_presets()) {
+                if (preset.name == preset_name) {
+                    return preset.id.starts_with("custom_") || preset.id.starts_with("imported_");
+                }
+            }
+            break;
+        }
+
+        case PresetCategory::PRINTER: {
+            for (const auto& preset : preset_db_->get_printer_presets()) {
+                if (preset.name == preset_name) {
+                    return preset.id.starts_with("custom_") || preset.id.starts_with("imported_");
+                }
+            }
+            break;
+        }
+
+        case PresetCategory::USER:
+            return true; // User presets are always considered modified
+    }
+
     return false;
 }
 

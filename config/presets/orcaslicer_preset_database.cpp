@@ -411,6 +411,193 @@ std::vector<std::string> OrcaSlicerPresetDatabase::get_validation_errors(const P
     return errors;
 }
 
+// Custom preset management
+bool OrcaSlicerPresetDatabase::add_quality_preset(const QualityPreset& preset) {
+    // Check if preset ID already exists
+    if (quality_preset_map_.find(preset.id) != quality_preset_map_.end()) {
+        utils::Logger::instance().error("Quality preset with ID '" + preset.id + "' already exists");
+        return false;
+    }
+
+    quality_presets_.push_back(preset);
+    quality_preset_map_[preset.id] = &quality_presets_.back();
+    utils::Logger::instance().info("Added quality preset: " + preset.name);
+    return true;
+}
+
+bool OrcaSlicerPresetDatabase::add_material_preset(const MaterialPreset& preset) {
+    // Check if preset ID already exists
+    if (material_preset_map_.find(preset.id) != material_preset_map_.end()) {
+        utils::Logger::instance().error("Material preset with ID '" + preset.id + "' already exists");
+        return false;
+    }
+
+    material_presets_.push_back(preset);
+    material_preset_map_[preset.id] = &material_presets_.back();
+    utils::Logger::instance().info("Added material preset: " + preset.name);
+    return true;
+}
+
+bool OrcaSlicerPresetDatabase::add_printer_preset(const PrinterPreset& preset) {
+    // Check if preset ID already exists
+    if (printer_preset_map_.find(preset.id) != printer_preset_map_.end()) {
+        utils::Logger::instance().error("Printer preset with ID '" + preset.id + "' already exists");
+        return false;
+    }
+
+    printer_presets_.push_back(preset);
+    printer_preset_map_[preset.id] = &printer_presets_.back();
+    utils::Logger::instance().info("Added printer preset: " + preset.name);
+    return true;
+}
+
+bool OrcaSlicerPresetDatabase::remove_quality_preset(const std::string& id) {
+    auto it = quality_preset_map_.find(id);
+    if (it == quality_preset_map_.end()) {
+        utils::Logger::instance().error("Quality preset with ID '" + id + "' not found");
+        return false;
+    }
+
+    // Remove from vector
+    quality_presets_.erase(std::remove_if(quality_presets_.begin(), quality_presets_.end(),
+        [&id](const QualityPreset& p) { return p.id == id; }), quality_presets_.end());
+
+    // Remove from map
+    quality_preset_map_.erase(it);
+    utils::Logger::instance().info("Removed quality preset: " + id);
+    return true;
+}
+
+bool OrcaSlicerPresetDatabase::remove_material_preset(const std::string& id) {
+    auto it = material_preset_map_.find(id);
+    if (it == material_preset_map_.end()) {
+        utils::Logger::instance().error("Material preset with ID '" + id + "' not found");
+        return false;
+    }
+
+    // Remove from vector
+    material_presets_.erase(std::remove_if(material_presets_.begin(), material_presets_.end(),
+        [&id](const MaterialPreset& p) { return p.id == id; }), material_presets_.end());
+
+    // Remove from map
+    material_preset_map_.erase(it);
+    utils::Logger::instance().info("Removed material preset: " + id);
+    return true;
+}
+
+bool OrcaSlicerPresetDatabase::remove_printer_preset(const std::string& id) {
+    auto it = printer_preset_map_.find(id);
+    if (it == printer_preset_map_.end()) {
+        utils::Logger::instance().error("Printer preset with ID '" + id + "' not found");
+        return false;
+    }
+
+    // Remove from vector
+    printer_presets_.erase(std::remove_if(printer_presets_.begin(), printer_presets_.end(),
+        [&id](const PrinterPreset& p) { return p.id == id; }), printer_presets_.end());
+
+    // Remove from map
+    printer_preset_map_.erase(it);
+    utils::Logger::instance().info("Removed printer preset: " + id);
+    return true;
+}
+
+bool OrcaSlicerPresetDatabase::update_quality_preset(const std::string& id, const QualityPreset& updated_preset) {
+    auto it = quality_preset_map_.find(id);
+    if (it == quality_preset_map_.end()) {
+        utils::Logger::instance().error("Quality preset with ID '" + id + "' not found");
+        return false;
+    }
+
+    *it->second = updated_preset;
+    utils::Logger::instance().info("Updated quality preset: " + updated_preset.name);
+    return true;
+}
+
+bool OrcaSlicerPresetDatabase::update_material_preset(const std::string& id, const MaterialPreset& updated_preset) {
+    auto it = material_preset_map_.find(id);
+    if (it == material_preset_map_.end()) {
+        utils::Logger::instance().error("Material preset with ID '" + id + "' not found");
+        return false;
+    }
+
+    *it->second = updated_preset;
+    utils::Logger::instance().info("Updated material preset: " + updated_preset.name);
+    return true;
+}
+
+bool OrcaSlicerPresetDatabase::update_printer_preset(const std::string& id, const PrinterPreset& updated_preset) {
+    auto it = printer_preset_map_.find(id);
+    if (it == printer_preset_map_.end()) {
+        utils::Logger::instance().error("Printer preset with ID '" + id + "' not found");
+        return false;
+    }
+
+    *it->second = updated_preset;
+    utils::Logger::instance().info("Updated printer preset: " + updated_preset.name);
+    return true;
+}
+
+QualityPreset OrcaSlicerPresetDatabase::duplicate_quality_preset(const std::string& source_id, const std::string& new_id, const std::string& new_name) {
+    auto it = quality_preset_map_.find(source_id);
+    if (it == quality_preset_map_.end()) {
+        utils::Logger::instance().error("Quality preset with ID '" + source_id + "' not found");
+        return QualityPreset{};
+    }
+
+    QualityPreset new_preset = *it->second;
+    new_preset.id = new_id;
+    new_preset.name = new_name;
+    new_preset.orcaslicer_equivalent = ""; // Custom presets don't have OrcaSlicer equivalents
+
+    if (add_quality_preset(new_preset)) {
+        utils::Logger::instance().info("Duplicated quality preset: " + source_id + " -> " + new_id);
+        return new_preset;
+    }
+
+    return QualityPreset{};
+}
+
+MaterialPreset OrcaSlicerPresetDatabase::duplicate_material_preset(const std::string& source_id, const std::string& new_id, const std::string& new_name) {
+    auto it = material_preset_map_.find(source_id);
+    if (it == material_preset_map_.end()) {
+        utils::Logger::instance().error("Material preset with ID '" + source_id + "' not found");
+        return MaterialPreset{};
+    }
+
+    MaterialPreset new_preset = *it->second;
+    new_preset.id = new_id;
+    new_preset.name = new_name;
+    new_preset.orcaslicer_equivalent = ""; // Custom presets don't have OrcaSlicer equivalents
+
+    if (add_material_preset(new_preset)) {
+        utils::Logger::instance().info("Duplicated material preset: " + source_id + " -> " + new_id);
+        return new_preset;
+    }
+
+    return MaterialPreset{};
+}
+
+PrinterPreset OrcaSlicerPresetDatabase::duplicate_printer_preset(const std::string& source_id, const std::string& new_id, const std::string& new_name) {
+    auto it = printer_preset_map_.find(source_id);
+    if (it == printer_preset_map_.end()) {
+        utils::Logger::instance().error("Printer preset with ID '" + source_id + "' not found");
+        return PrinterPreset{};
+    }
+
+    PrinterPreset new_preset = *it->second;
+    new_preset.id = new_id;
+    new_preset.name = new_name;
+    new_preset.orcaslicer_equivalent = ""; // Custom presets don't have OrcaSlicer equivalents
+
+    if (add_printer_preset(new_preset)) {
+        utils::Logger::instance().info("Duplicated printer preset: " + source_id + " -> " + new_id);
+        return new_preset;
+    }
+
+    return PrinterPreset{};
+}
+
 // Import/Export functionality
 bool OrcaSlicerPresetDatabase::import_orcaslicer_presets(const std::filesystem::path& orcaslicer_dir) {
     // Placeholder for OrcaSlicer import functionality

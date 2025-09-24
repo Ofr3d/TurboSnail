@@ -1,0 +1,249 @@
+# CMake Configuration for Advanced Features Tests
+# This file configures the build system for comprehensive testing of advanced features
+
+cmake_minimum_required(VERSION 3.27)
+
+# Project configuration
+project(TurboSnailAdvancedFeaturesTests
+    VERSION 1.0.0
+    DESCRIPTION "Comprehensive test suite for TurboSnail advanced features"
+    LANGUAGES CXX)
+
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Compiler settings
+if(MSVC)
+    add_compile_options(/W4 /WX)
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /permissive-")
+else()
+    add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+# Find required packages
+find_package(Boost REQUIRED COMPONENTS system filesystem)
+find_package(OpenCL REQUIRED)
+find_package(Threads REQUIRED)
+
+# Add source directories
+include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/tests)
+
+# Advanced Features Test Suite
+add_library(advanced_features_test_framework
+    tests/testing_framework.cpp
+    tests/comprehensive_advanced_features_tests.cpp
+)
+
+# Test Runner Executable
+add_executable(advanced_features_test_runner
+    tests/advanced_features_test_runner.cpp
+    validate_all_advanced_features.cpp
+)
+
+# Validation Executable
+add_executable(validate_advanced_features
+    validate_all_advanced_features.cpp
+)
+
+# Core TurboSnail components (needed for testing)
+add_library(turbo_snail_core
+    # Engine components
+    engine/ai/orientation_optimizer.cpp
+    engine/multimat/multi_material_system.cpp
+    engine/calibration/calibration_integration.cpp
+    engine/infill/specialized_infill_patterns.cpp
+    engine/surface/surface_optimizer.cpp
+    engine/realtime/optimization_feedback_system.cpp
+
+    # UI components
+    ui/professional/advanced_features_gui.cpp
+
+    # Core utilities
+    utils/logging.cpp
+    utils/performance_timer.cpp
+    utils/memory_pool.cpp
+)
+
+# Link libraries
+target_link_libraries(advanced_features_test_framework
+    PRIVATE
+    turbo_snail_core
+    Boost::system
+    Boost::filesystem
+    Threads::Threads
+)
+
+target_link_libraries(advanced_features_test_runner
+    PRIVATE
+    advanced_features_test_framework
+    turbo_snail_core
+    Boost::system
+    Boost::filesystem
+    Threads::Threads
+)
+
+target_link_libraries(validate_advanced_features
+    PRIVATE
+    advanced_features_test_framework
+    turbo_snail_core
+    Boost::system
+    Boost::filesystem
+    Threads::Threads
+)
+
+# Add OpenCL support if available
+if(OpenCL_FOUND)
+    target_link_libraries(advanced_features_test_framework PRIVATE ${OpenCL_LIBRARIES})
+    target_link_libraries(advanced_features_test_runner PRIVATE ${OpenCL_LIBRARIES})
+    target_link_libraries(validate_advanced_features PRIVATE ${OpenCL_LIBRARIES})
+    target_compile_definitions(advanced_features_test_framework PRIVATE HAVE_OPENCL)
+    target_compile_definitions(advanced_features_test_runner PRIVATE HAVE_OPENCL)
+    target_compile_definitions(validate_advanced_features PRIVATE HAVE_OPENCL)
+endif()
+
+# Test-specific configuration
+target_compile_definitions(advanced_features_test_framework PRIVATE
+    TURBOSNAIL_TEST_MODE
+    ENABLE_ADVANCED_FEATURES
+)
+
+target_compile_definitions(advanced_features_test_runner PRIVATE
+    TURBOSNAIL_TEST_MODE
+    ENABLE_ADVANCED_FEATURES
+)
+
+target_compile_definitions(validate_advanced_features PRIVATE
+    TURBOSNAIL_TEST_MODE
+    ENABLE_ADVANCED_FEATURES
+)
+
+# Platform-specific settings
+if(WIN32)
+    target_compile_definitions(advanced_features_test_framework PRIVATE WIN32_LEAN_AND_MEAN)
+    target_compile_definitions(advanced_features_test_runner PRIVATE WIN32_LEAN_AND_MEAN)
+    target_compile_definitions(validate_advanced_features PRIVATE WIN32_LEAN_AND_MEAN)
+
+    # Windows-specific libraries
+    target_link_libraries(advanced_features_test_runner PRIVATE opengl32)
+    target_link_libraries(validate_advanced_features PRIVATE opengl32)
+endif()
+
+# Install targets
+install(TARGETS advanced_features_test_runner validate_advanced_features
+    RUNTIME DESTINATION bin
+    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION lib
+)
+
+# Test configuration (requires CTest)
+enable_testing()
+
+# Add test cases
+add_test(NAME AdvancedFeatures_Init
+    COMMAND advanced_features_test_runner --category unit
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+)
+
+add_test(NAME AdvancedFeatures_Integration
+    COMMAND advanced_features_test_runner --category integration
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+)
+
+add_test(NAME AdvancedFeatures_Performance
+    COMMAND advanced_features_test_runner --performance
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+)
+
+add_test(NAME AdvancedFeatures_Validation
+    COMMAND validate_advanced_features
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+)
+
+# Test properties
+set_tests_properties(AdvancedFeatures_Init PROPERTIES
+    TIMEOUT 60
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+)
+
+set_tests_properties(AdvancedFeatures_Integration PROPERTIES
+    TIMEOUT 120
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+)
+
+set_tests_properties(AdvancedFeatures_Performance PROPERTIES
+    TIMEOUT 300
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+)
+
+set_tests_properties(AdvancedFeatures_Validation PROPERTIES
+    TIMEOUT 180
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+)
+
+# Coverage configuration (if available)
+find_program(LLVM_COV_PATH llvm-cov)
+find_program(LLVM_PROFDATA_PATH llvm-profdata)
+
+if(LLVM_COV_PATH AND LLVM_PROFDATA_PATH)
+    # Enable coverage instrumentation
+    target_compile_options(advanced_features_test_framework PRIVATE --coverage)
+    target_compile_options(advanced_features_test_runner PRIVATE --coverage)
+    target_compile_options(validate_advanced_features PRIVATE --coverage)
+    target_link_libraries(advanced_features_test_framework PRIVATE gcov)
+    target_link_libraries(advanced_features_test_runner PRIVATE gcov)
+    target_link_libraries(validate_advanced_features PRIVATE gcov)
+
+    # Add coverage target
+    add_custom_target(coverage
+        COMMAND ${LLVM_PROFDATA_PATH} merge default.profraw -o default.profdata
+        COMMAND ${LLVM_COV_PATH} show ./advanced_features_test_runner -instr-profile=default.profdata > coverage.txt
+        COMMAND ${LLVM_COV_PATH} report ./advanced_features_test_runner -instr-profile=default.profdata
+        DEPENDS advanced_features_test_runner
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "Generating coverage report"
+    )
+endif()
+
+# Build targets
+add_custom_target(build_tests
+    DEPENDS advanced_features_test_runner validate_advanced_features
+    COMMENT "Build all test executables"
+)
+
+add_custom_target(run_tests
+    COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+    DEPENDS build_tests
+    COMMENT "Run all tests"
+)
+
+add_custom_target(run_validation
+    COMMAND validate_advanced_features
+    DEPENDS validate_advanced_features
+    COMMENT "Run comprehensive validation"
+)
+
+# Documentation generation
+find_package(Doxygen)
+if(Doxygen_FOUND)
+    set(DOXYGEN_IN ${CMAKE_CURRENT_SOURCE_DIR}/docs/Doxyfile_advanced_features)
+    set(DOXYGEN_OUT ${CMAKE_CURRENT_BINARY_DIR}/docs/advanced_features)
+
+    configure_file(${DOXYGEN_IN} ${DOXYGEN_OUT}.doxyfile @ONLY)
+
+    add_custom_target(docs_advanced_features
+        COMMAND ${DOXYGEN_EXECUTABLE} ${DOXYGEN_OUT}.doxyfile
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+        COMMENT "Generating advanced features documentation"
+    )
+endif()
+
+# Package configuration
+set(CPACK_PACKAGE_NAME "TurboSnailAdvancedFeaturesTests")
+set(CPACK_PACKAGE_VERSION "1.0.0")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Comprehensive test suite for TurboSnail advanced features")
+set(CPACK_PACKAGE_VENDOR "TurboSnail Team")
+
+include(CPack)

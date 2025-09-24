@@ -16,8 +16,9 @@
 
 #pragma once
 
-#include "../geometry/geometry_types.hpp"
-#include "../config/print_config.hpp"
+#include "geometry/geometry_types.hpp"
+#include "../config/gcode/print_config.hpp"
+#include <chrono>
 #include <vector>
 #include <memory>
 #include <functional>
@@ -115,6 +116,7 @@ struct LayerGenResult {
     int layer_count = 0;
     double average_height = 0.0;
     double adaptive_layers_ratio = 0.0;  // 0.0-1.0
+    bool success = false;
 
     // Quality metrics
     double height_uniformity = 1.0;        // 0.0-1.0, higher = more uniform

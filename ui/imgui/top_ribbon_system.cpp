@@ -163,6 +163,18 @@ void TopRibbonSystem::add_view_control(const ViewControl& control) {
     view_controls_.push_back(control);
 }
 
+QuickAction* TopRibbonSystem::get_quick_action(const std::string& id) {
+    auto it = std::find_if(quick_actions_.begin(), quick_actions_.end(),
+                          [&id](const QuickAction& action) { return action.id == id; });
+    return it != quick_actions_.end() ? &(*it) : nullptr;
+}
+
+ViewControl* TopRibbonSystem::get_view_control(const std::string& id) {
+    auto it = std::find_if(view_controls_.begin(), view_controls_.end(),
+                          [&id](const ViewControl& control) { return control.id == id; });
+    return it != view_controls_.end() ? &(*it) : nullptr;
+}
+
 void TopRibbonSystem::set_view_control_active(const std::string& id, bool active) {
     for (auto& control : view_controls_) {
         if (control.id == id) {

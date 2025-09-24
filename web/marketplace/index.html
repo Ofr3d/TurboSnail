@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TurboSnail Plugin Marketplace</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #667eea;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .search-bar {
+            display: flex;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            padding: 0.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-bar input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 0.5rem 1rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .search-bar input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .search-bar button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .search-bar button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 2rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Main Content */
+        .main-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Category Tabs */
+        .category-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 1rem;
+        }
+
+        .tab {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        /* Plugin Grid */
+        .plugin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .plugin-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .plugin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .plugin-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .plugin-info {
+            padding: 1.5rem;
+        }
+
+        .plugin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .plugin-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .plugin-author {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .plugin-price {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .plugin-description {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .plugin-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .plugin-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stars {
+            color: #ffc107;
+        }
+
+        .plugin-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        /* Featured Section */
+        .featured-section {
+            margin-bottom: 3rem;
+        }
+
+        .featured-plugins {
+            display: flex;
+            gap: 2rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+        }
+
+        .featured-plugin {
+            min-width: 350px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .featured-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* Developer Portal Section */
+        .developer-portal {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+            border-radius: 20px;
+            margin: 2rem 0;
+        }
+
+        .developer-portal h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .developer-portal p {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .developer-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .feature {
+            text-align: center;
+        }
+
+        .feature i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .feature h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 3rem 0 1rem;
+            margin-top: 4rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: #666;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: #667eea;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #f0f0f0;
+            color: #666;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .plugin-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .featured-plugins {
+                flex-direction: column;
+            }
+
+            .developer-features {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+        }
+
+        .close {
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #333;
+            min-width: 100px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="container">
+            <div class="logo">
+                <i class="fas fa-rocket"></i>
+                TurboSnail Marketplace
+            </div>
+            <ul class="nav-links">
+                <li><a href="#plugins">Plugins</a></li>
+                <li><a href="#developers">Developers</a></li>
+                <li><a href="#documentation">Documentation</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+            <div class="user-actions">
+                <button class="btn btn-secondary">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In
+                </button>
+                <button class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i>
+                    Register
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>TurboSnail Plugin Marketplace</h1>
+            <p>Discover, download, and publish powerful plugins for the next-generation 3D slicer</p>
+            <div class="search-bar">
+                <input type="text" placeholder="Search plugins..." id="searchInput">
+                <button onclick="searchPlugins()">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat-number">250+</span>
+                    <span class="stat-label">Plugins</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">50+</span>
+                    <span class="stat-label">Developers</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">100K+</span>
+                    <span class="stat-label">Downloads</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">4.8</span>
+                    <span class="stat-label">Avg Rating</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Featured Plugins -->
+        <section class="featured-section">
+            <h2>Featured Plugins</h2>
+            <div class="featured-plugins" id="featuredPlugins">
+                <div class="featured-plugin">
+                    <div class="plugin-image">
+                        <i class="fas fa-cube"></i>
+                    </div>
+                    <div class="plugin-info">
+                        <div class="plugin-header">
+                            <div>
+                                <div class="plugin-title">Advanced Mesh Repair</div>
+                                <div class="plugin-author">by MeshMaster Studio</div>
+                            </div>
+                            <div class="plugin-price">$9.99</div>
+                        </div>
+                        <div class="plugin-description">
+                            Professional mesh repair and optimization tools for 3D models with advanced algorithms and automatic fixing.
+                        </div>
+                        <div class="plugin-footer">
+                            <div class="plugin-rating">
+                                <span class="stars">★★★★★</span>
+                                <span>4.5 (45)</span>
+                            </div>
+                            <div class="plugin-actions">
+                                <button class="btn btn-primary btn-small">Download</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter Section -->
+        <section class="filter-section">
+            <div class="filter-group">
+                <label>Category:</label>
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="tools">Tools</option>
+                    <option value="file-format">File Format</option>
+                    <option value="post-processing">Post Processing</option>
+                    <option value="utilities">Utilities</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Price Range:</label>
+                <input type="number" id="minPrice" placeholder="Min" min="0">
+                <span>to</span>
+                <input type="number" id="maxPrice" placeholder="Max" min="0">
+            </div>
+            <div class="filter-group">
+                <label>Rating:</label>
+                <select id="ratingFilter">
+                    <option value="">Any Rating</option>
+                    <option value="4">4+ Stars</option>
+                    <option value="3">3+ Stars</option>
+                    <option value="2">2+ Stars</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-secondary" onclick="resetFilters()">Reset</button>
+                <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+            </div>
+        </section>
+
+        <!-- Category Tabs -->
+        <div class="category-tabs">
+            <button class="tab active" onclick="switchCategory('all')">All Plugins</button>
+            <button class="tab" onclick="switchCategory('tools')">Tools</button>
+            <button class="tab" onclick="switchCategory('file-format')">File Format</button>
+            <button class="tab" onclick="switchCategory('post-processing')">Post Processing</button>
+            <button class="tab" onclick="switchCategory('utilities')">Utilities</button>
+        </div>
+
+        <!-- Plugin Grid -->
+        <div class="main-content">
+            <div class="plugin-grid" id="pluginGrid">
+                <!-- Plugins will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Developer Portal Section -->
+        <section class="developer-portal">
+            <h2>Join Our Developer Community</h2>
+            <p>Create amazing plugins and reach thousands of TurboSnail users worldwide</p>
+            <button class="btn btn-primary">
+                <i class="fas fa-rocket"></i>
+                Become a Developer
+            </button>
+            <div class="developer-features">
+                <div class="feature">
+                    <i class="fas fa-tools"></i>
+                    <h3>Powerful SDK</h3>
+                    <p>Comprehensive development tools and documentation</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Analytics</h3>
+                    <p>Detailed insights into plugin performance and usage</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-dollar-sign"></i>
+                    <h3>Monetization</h3>
+                    <p>Earn revenue from your plugin sales</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-users"></i>
+                    <h3>Community</h3>
+                    <p>Connect with other developers and share knowledge</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Marketplace</h3>
+                    <ul>
+                        <li><a href="#plugins">Browse Plugins</a></li>
+                        <li><a href="#developers">For Developers</a></li>
+                        <li><a href="#documentation">Documentation</a></li>
+                        <li><a href="#support">Support</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#sdk">Plugin SDK</a></li>
+                        <li><a href="#tutorials">Tutorials</a></li>
+                        <li><a href="#examples">Code Examples</a></li>
+                        <li><a href="#api">API Reference</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Community</h3>
+                    <ul>
+                        <li><a href="#forum">Forum</a></li>
+                        <li><a href="#blog">Blog</a></li>
+                        <li><a href="#events">Events</a></li>
+                        <li><a href="#newsletter">Newsletter</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="#terms">Terms of Service</a></li>
+                        <li><a href="#privacy">Privacy Policy</a></li>
+                        <li><a href="#guidelines">Guidelines</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 TurboSnail. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Plugin Details Modal -->
+    <div id="pluginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Plugin Details</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modalBody">
+                <!-- Plugin details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample plugin data
+        const samplePlugins = [
+            {
+                id: 'plugin_001',
+                name: 'Advanced Mesh Repair',
+                author: 'MeshMaster Studio',
+                price: 9.99,
+                description: 'Professional mesh repair and optimization tools for 3D models with advanced algorithms and automatic fixing.',
+                rating: 4.5,
+                downloads: 1250,
+                category: 'tools',
+                tags: ['mesh', 'repair', 'optimization'],
+                image: 'fas fa-cube'
+            },
+            {
+                id: 'plugin_002',
+                name: 'STL Optimizer Pro',
+                author: 'FileFormat Experts',
+                price: 0.00,
+                description: 'Free STL file optimization and compression tool that reduces file size while maintaining quality.',
+                rating: 4.2,
+                downloads: 3200,
+                category: 'file-format',
+                tags: ['stl', 'optimization', 'free'],
+                image: 'fas fa-file-archive'
+            },
+            {
+                id: 'plugin_003',
+                name: 'G-Code Analyzer',
+                author: 'CodeMasters Inc',
+                price: 14.99,
+                description: 'Advanced G-code analysis and optimization tool for improving print quality and reducing print time.',
+                rating: 4.7,
+                downloads: 890,
+                category: 'post-processing',
+                tags: ['gcode', 'analysis', 'optimization'],
+                image: 'fas fa-code'
+            },
+            {
+                id: 'plugin_004',
+                name: 'Material Calculator',
+                author: 'Precision Tools',
+                price: 4.99,
+                description: 'Accurate material usage calculator with cost estimation and inventory management.',
+                rating: 4.1,
+                downloads: 2100,
+                category: 'utilities',
+                tags: ['material', 'calculator', 'cost'],
+                image: 'fas fa-calculator'
+            },
+            {
+                id: 'plugin_005',
+                name: 'Batch Processor',
+                author: 'Automation Studio',
+                price: 19.99,
+                description: 'Automated batch processing for multiple files with customizable workflows and scheduling.',
+                rating: 4.6,
+                downloads: 650,
+                category: 'tools',
+                tags: ['batch', 'automation', 'workflow'],
+                image: 'fas fa-tasks'
+            },
+            {
+                id: 'plugin_006',
+                name: 'OBJ Importer Plus',
+                author: '3D Formats Ltd',
+                price: 7.99,
+                description: 'Enhanced OBJ file importer with advanced material handling and texture support.',
+                rating: 4.3,
+                downloads: 1500,
+                category: 'file-format',
+                tags: ['obj', 'import', 'materials'],
+                image: 'fas fa-file-import'
+            }
+        ];
+
+        let currentCategory = 'all';
+        let filteredPlugins = [...samplePlugins];
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPlugins();
+            loadFeaturedPlugins();
+        });
+
+        // Load plugins into the grid
+        function loadPlugins() {
+            const pluginGrid = document.getElementById('pluginGrid');
+            pluginGrid.innerHTML = '';
+
+            filteredPlugins.forEach(plugin => {
+                const pluginCard = createPluginCard(plugin);
+                pluginGrid.appendChild(pluginCard);
+            });
+        }
+
+        // Create a plugin card element
+        function createPluginCard(plugin) {
+            const card = document.createElement('div');
+            card.className = 'plugin-card';
+            card.onclick = () => showPluginDetails(plugin);
+
+            const priceText = plugin.price === 0 ? 'Free' : `$${plugin.price}`;
+            const stars = '★'.repeat(Math.floor(plugin.rating)) + '☆'.repeat(5 - Math.floor(plugin.rating));
+
+            card.innerHTML = `
+                <div class="plugin-image">
+                    <i class="${plugin.image}"></i>
+                </div>
+                <div class="plugin-info">
+                    <div class="plugin-header">
+                        <div>
+                            <div class="plugin-title">${plugin.name}</div>
+                            <div class="plugin-author">by ${plugin.author}</div>
+                        </div>
+                        <div class="plugin-price">${priceText}</div>
+                    </div>
+                    <div class="plugin-description">${plugin.description}</div>
+                    <div class="plugin-footer">
+                        <div class="plugin-rating">
+                            <span class="stars">${stars}</span>
+                            <span>${plugin.rating} (${plugin.downloads})</span>
+                        </div>
+                        <div class="plugin-actions">
+                            <button class="btn btn-primary btn-small">Download</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Load featured plugins
+        function loadFeaturedPlugins() {
+            const featuredContainer = document.getElementById('featuredPlugins');
+            const featuredPlugins = samplePlugins.filter(p => p.rating >= 4.5).slice(0, 3);
+
+            featuredContainer.innerHTML = '';
+            featuredPlugins.forEach(plugin => {
+                const pluginCard = createPluginCard(plugin);
+                featuredContainer.appendChild(pluginCard);
+            });
+        }
+
+        // Switch category
+        function switchCategory(category) {
+            currentCategory = category;
+
+            // Update active tab
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Filter plugins
+            if (category === 'all') {
+                filteredPlugins = [...samplePlugins];
+            } else {
+                filteredPlugins = samplePlugins.filter(plugin => plugin.category === category);
+            }
+
+            loadPlugins();
+        }
+
+        // Search plugins
+        function searchPlugins() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            if (searchTerm === '') {
+                filteredPlugins = [...samplePlugins];
+            } else {
+                filteredPlugins = samplePlugins.filter(plugin =>
+                    plugin.name.toLowerCase().includes(searchTerm) ||
+                    plugin.description.toLowerCase().includes(searchTerm) ||
+                    plugin.author.toLowerCase().includes(searchTerm) ||
+                    plugin.tags.some(tag => tag.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            loadPlugins();
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const category = document.getElementById('categoryFilter').value;
+            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+            const minRating = parseFloat(document.getElementById('ratingFilter').value) || 0;
+
+            filteredPlugins = samplePlugins.filter(plugin => {
+                if (category && plugin.category !== category) return false;
+                if (plugin.price < minPrice || plugin.price > maxPrice) return false;
+                if (plugin.rating < minRating) return false;
+                return true;
+            });
+
+            loadPlugins();
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('minPrice').value = '';
+            document.getElementById('maxPrice').value = '';
+            document.getElementById('ratingFilter').value = '';
+
+            filteredPlugins = [...samplePlugins];
+            loadPlugins();
+        }
+
+        // Show plugin details modal
+        function showPluginDetails(plugin) {
+            const modal = document.getElementById('pluginModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+
+            modalTitle.textContent = plugin.name;
+
+            const priceText = plugin.price === 0 ? 'Free' : `$${plugin.price}`;
+            const stars = '★'.repeat(Math.floor(plugin.rating)) + '☆'.repeat(5 - Math.floor(plugin.rating));
+
+            modalBody.innerHTML = `
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <i class="${plugin.image}" style="font-size: 4rem; color: #667eea;"></i>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                    <div>
+                        <strong>Author:</strong> ${plugin.author}
+                    </div>
+                    <div>
+                        <strong>Price:</strong> ${priceText}
+                    </div>
+                    <div>
+                        <strong>Rating:</strong> ${stars} (${plugin.rating})
+                    </div>
+                    <div>
+                        <strong>Downloads:</strong> ${plugin.downloads.toLocaleString()}
+                    </div>
+                    <div>
+                        <strong>Category:</strong> ${plugin.category}
+                    </div>
+                    <div>
+                        <strong>Version:</strong> 1.0.0
+                    </div>
+                </div>
+                <div style="margin-bottom: 2rem;">
+                    <h3>Description</h3>
+                    <p>${plugin.description}</p>
+                </div>
+                <div style="margin-bottom: 2rem;">
+                    <h3>Tags</h3>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        ${plugin.tags.map(tag => `<span style="background: #f0f0f0; padding: 0.25rem 0.75rem; border-radius: 15px; font-size: 0.9rem;">${tag}</span>`).join('')}
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <button class="btn btn-primary" style="margin-right: 1rem;">
+                        <i class="fas fa-download"></i>
+                        Download Plugin
+                    </button>
+                    <button class="btn btn-secondary">
+                        <i class="fas fa-heart"></i>
+                        Add to Wishlist
+                    </button>
+                </div>
+            `;
+
+            modal.style.display = 'block';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('pluginModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('pluginModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Search on Enter key
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchPlugins();
+            }
+        });
+    </script>
+</body>
+</html>

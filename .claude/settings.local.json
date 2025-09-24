@@ -398,7 +398,18 @@
       "Bash(\"./build/bin/Debug/simple_memory_test.exe\")",
       "Read(//d/**)",
       "Bash(./build/Release/turbo_snail_clean_gui.exe:*)",
-      "Bash(awk:*)"
+      "Bash(awk:*)",
+      "Bash(./test_geometry.exe:*)",
+      "Bash(./turbosnail_simple:*)",
+      "Bash(\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe\" /EHsc /std:c++17 /O2 tests/standalone_performance_test.cpp /Fe:tests/standalone_performance_test.exe)",
+      "Bash(fi:*)",
+      "Bash(./bootstrap-vcpkg.sh:*)",
+      "Bash(./bootstrap-vcpkg.bat:*)",
+      "Bash(clang++:*)",
+      "Bash(cl.exe:*)",
+      "Bash(notepad.exe)",
+      "Bash(buildturbo_snail_performance_validation.exe:*)",
+      "Bash(git rm:*)"
     ],
     "deny": [],
     "ask": []

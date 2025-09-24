@@ -2580,7 +2580,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     }
     
     // Enable crash reporting
-    turbo_snail::utils::ErrorHandler::instance().enable_crash_reporting(true, "turbo_snail_gui_crashes.log");
+    turbo_snail::utils::ErrorHandler::instance().enable_crash_reporting(true, "turbo_snail_crashes.log");
 
     // Main loop
     bool done = false;

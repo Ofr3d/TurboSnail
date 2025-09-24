@@ -164,6 +164,10 @@ public:
     const std::vector<ViewControl>& get_view_controls() const { return view_controls_; }
     const std::vector<SystemNotification>& get_notifications() const { return notifications_; }
 
+    // Quick action access
+    QuickAction* get_quick_action(const std::string& id);
+    ViewControl* get_view_control(const std::string& id);
+
 private:
     // Core data
     SystemInfo system_info_;

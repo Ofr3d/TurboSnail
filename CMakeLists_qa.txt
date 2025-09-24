@@ -1,0 +1,368 @@
+# CMake configuration for TurboSnail Quality Assurance Framework
+# This should be integrated into the main CMakeLists.txt file
+
+# Quality Assurance Framework Configuration
+set(TURBOSNAIL_QA_FRAMEWORK ON CACHE BOOL "Enable comprehensive quality assurance framework")
+
+if(TURBOSNAIL_QA_FRAMEWORK)
+    message(STATUS "Configuring TurboSnail Quality Assurance Framework")
+
+    # QA Framework source files
+    set(QA_FRAMEWORK_SOURCES
+        tests/comprehensive_qa_framework.cpp
+        tests/testing_framework.cpp
+        tests/comprehensive_testing_framework.cpp
+        tests/quality_assurance_framework.cpp
+        tests/automated_testing_pipeline.cpp
+        tests/enterprise_test_suites.cpp
+        tests/test_main.cpp
+        tests/qa_test_runner.cpp
+    )
+
+    # QA Framework header files
+    set(QA_FRAMEWORK_HEADERS
+        tests/comprehensive_qa_framework.hpp
+        tests/testing_framework.hpp
+        tests/comprehensive_testing_framework.hpp
+        tests/quality_assurance_framework.hpp
+        tests/automated_testing_pipeline.hpp
+        tests/enterprise_test_suites.hpp
+        tests/core_slicing_tests.hpp
+        tests/comprehensive_performance_benchmarks.hpp
+    )
+
+    # Unit test files
+    file(GLOB_RECURSE UNIT_TEST_SOURCES
+        "tests/unit_tests/*.cpp"
+        "tests/unit_tests/*.hpp"
+    )
+
+    # Integration test files
+    file(GLOB_RECURSE INTEGRATION_TEST_SOURCES
+        "tests/integration_tests/*.cpp"
+        "tests/integration_tests/*.hpp"
+    )
+
+    # Performance test files
+    file(GLOB_RECURSE PERFORMANCE_TEST_SOURCES
+        "tests/performance_tests/*.cpp"
+        "tests/performance_tests/*.hpp"
+    )
+
+    # Test helper files
+    file(GLOB_RECURSE TEST_HELPER_SOURCES
+        "tests/test_helpers/*.cpp"
+        "tests/test_helpers/*.hpp"
+    )
+
+    # Create QA Framework library
+    add_library(turbo_snail_qa_framework STATIC
+        ${QA_FRAMEWORK_SOURCES}
+        ${QA_FRAMEWORK_HEADERS}
+    )
+
+    # Set include directories for QA framework
+    target_include_directories(turbo_snail_qa_framework
+        PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${VCPKG_INCLUDE_DIRS}
+        PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests
+    )
+
+    # Link QA framework with core libraries
+    target_link_libraries(turbo_snail_qa_framework
+        PRIVATE
+        ${TURBOSNAIL_CORE_LIBRARIES}
+        ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+    )
+
+    # Create test runner executable
+    add_executable(qa_test_runner
+        tests/qa_test_runner.cpp
+    )
+
+    # Link test runner with QA framework
+    target_link_libraries(qa_test_runner
+        PRIVATE
+        turbo_snail_qa_framework
+        ${TURBOSNAIL_CORE_LIBRARIES}
+        ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+    )
+
+    # Create Google Test integration
+    if(EXISTS "${VCPKG_INSTALLED}/include/gtest/gtest.h")
+        # Google Test executable for unit tests
+        add_executable(turbo_snail_unit_tests
+            ${UNIT_TEST_SOURCES}
+            ${TEST_HELPER_SOURCES}
+            tests/test_main.cpp
+        )
+
+        target_link_libraries(turbo_snail_unit_tests
+            PRIVATE
+            turbo_snail_qa_framework
+            gtest
+            gtest_main
+            benchmark
+            ${TURBOSNAIL_CORE_LIBRARIES}
+        )
+
+        # Set output directory for test results
+        set_target_properties(turbo_snail_unit_tests PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/tests
+        )
+
+        # Add custom test targets
+        add_custom_target(run_unit_tests
+            COMMAND turbo_snail_unit_tests --gtest_output=xml:${CMAKE_BINARY_DIR}/test_results/unit_tests.xml
+            DEPENDS turbo_snail_unit_tests
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin/tests
+            COMMENT "Running TurboSnail unit tests"
+        )
+
+        add_custom_target(run_unit_tests_verbose
+            COMMAND turbo_snail_unit_tests --verbose --gtest_output=xml:${CMAKE_BINARY_DIR}/test_results/unit_tests_verbose.xml
+            DEPENDS turbo_snail_unit_tests
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin/tests
+            COMMENT "Running TurboSnail unit tests with verbose output"
+        )
+    endif()
+
+    # Performance benchmark executable
+    if(EXISTS "${VCPKG_INSTALLED}/include/benchmark/benchmark.h")
+        add_executable(turbo_snail_benchmarks
+            ${PERFORMANCE_TEST_SOURCES}
+            tests/performance_test_runner.cpp
+        )
+
+        target_link_libraries(turbo_snail_benchmarks
+            PRIVATE
+            turbo_snail_qa_framework
+            benchmark
+            ${TURBOSNAIL_CORE_LIBRARIES}
+        )
+
+        set_target_properties(turbo_snail_benchmarks PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/tests
+        )
+
+        add_custom_target(run_benchmarks
+            COMMAND turbo_snail_benchmarks --benchmark_out=${CMAKE_BINARY_DIR}/test_results/benchmarks.json
+            DEPENDS turbo_snail_benchmarks
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin/tests
+            COMMENT "Running TurboSnail performance benchmarks"
+        )
+    endif()
+
+    # Integration test executable
+    add_executable(turbo_snail_integration_tests
+        ${INTEGRATION_TEST_SOURCES}
+        ${TEST_HELPER_SOURCES}
+        tests/slicing_pipeline_test.cpp
+    )
+
+    target_link_libraries(turbo_snail_integration_tests
+        PRIVATE
+        turbo_snail_qa_framework
+        ${TURBOSNAIL_CORE_LIBRARIES}
+    )
+
+    set_target_properties(turbo_snail_integration_tests PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/tests
+    )
+
+    add_custom_target(run_integration_tests
+        COMMAND turbo_snail_integration_tests
+        DEPENDS turbo_snail_integration_tests
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin/tests
+        COMMENT "Running TurboSnail integration tests"
+    )
+
+    # Memory leak detection test
+    if(WIN32 AND CMAKE_BUILD_TYPE STREQUAL "Debug")
+        add_executable(turbo_snail_memory_tests
+            tests/comprehensive_memory_leak_test.cpp
+            tests/simple_memory_test.cpp
+        )
+
+        target_link_libraries(turbo_snail_memory_tests
+            PRIVATE
+            turbo_snail_qa_framework
+            ${TURBOSNAIL_CORE_LIBRARIES}
+        )
+
+        set_target_properties(turbo_snail_memory_tests PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/tests
+        )
+
+        add_custom_target(run_memory_tests
+            COMMAND turbo_snail_memory_tests
+            DEPENDS turbo_snail_memory_tests
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin/tests
+            COMMENT "Running TurboSnail memory leak detection tests"
+        )
+    endif()
+
+    # Thread safety tests
+    add_executable(turbo_snail_thread_tests
+        tests/comprehensive_thread_safety_tests.cpp
+        tests/threading_tests.cpp
+    )
+
+    target_link_libraries(turbo_snail_thread_tests
+        PRIVATE
+        turbo_snail_qa_framework
+        ${TURBOSNAIL_CORE_LIBRARIES}
+    )
+
+    set_target_properties(turbo_snail_thread_tests PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/tests
+    )
+
+    add_custom_target(run_thread_tests
+        COMMAND turbo_snail_thread_tests
+        DEPENDS turbo_snail_thread_tests
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin/tests
+        COMMENT "Running TurboSnail thread safety tests"
+    )
+
+    # GPU tests
+    if(OpenCL_FOUND)
+        add_executable(turbo_snail_gpu_tests
+            tests/comprehensive_gpu_tests.cpp
+            tests/gpu_tests.cpp
+        )
+
+        target_link_libraries(turbo_snail_gpu_tests
+            PRIVATE
+            turbo_snail_qa_framework
+            ${OpenCL_LIBRARIES}
+            ${TURBOSNAIL_CORE_LIBRARIES}
+        )
+
+        set_target_properties(turbo_snail_gpu_tests PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/tests
+        )
+
+        add_custom_target(run_gpu_tests
+            COMMAND turbo_snail_gpu_tests
+            DEPENDS turbo_snail_gpu_tests
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin/tests
+            COMMENT "Running TurboSnail GPU acceleration tests"
+        )
+    endif()
+
+    # Comprehensive QA test targets
+    add_custom_target(run_qa_comprehensive
+        COMMAND qa_test_runner --comprehensive --output qa_comprehensive_report.html --format html
+        DEPENDS qa_test_runner
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+        COMMENT "Running comprehensive quality assurance assessment"
+    )
+
+    add_custom_target(run_qa_quick
+        COMMAND qa_test_runner --quick --verbose --output qa_quick_report.json --format json
+        DEPENDS qa_test_runner
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+        COMMENT "Running quick quality validation"
+    )
+
+    add_custom_target(run_qa_release
+        COMMAND qa_test_runner --release --output qa_release_report.html --format html
+        DEPENDS qa_test_runner
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+        COMMENT "Running release validation"
+    )
+
+    add_custom_target(run_qa_security
+        COMMAND qa_test_runner --security --verbose --output qa_security_report.json --format json
+        DEPENDS qa_test_runner
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+        COMMENT "Running security validation tests"
+    )
+
+    # Continuous monitoring target
+    add_custom_target(start_qa_monitoring
+        COMMAND qa_test_runner --monitor
+        DEPENDS qa_test_runner
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+        COMMENT "Starting continuous quality monitoring"
+    )
+
+    # Master test target
+    add_custom_target(run_all_tests
+        COMMAND ${CMAKE_COMMAND} -E echo "Running complete test suite..."
+        COMMAND ${CMAKE_MAKE_PROGRAM} run_unit_tests
+        COMMAND ${CMAKE_MAKE_PROGRAM} run_integration_tests
+        COMMAND ${CMAKE_MAKE_PROGRAM} run_benchmarks
+        COMMAND ${CMAKE_MAKE_PROGRAM} run_qa_comprehensive
+        COMMENT "Running complete TurboSnail test suite"
+    )
+
+    # CI/CD pipeline target
+    add_custom_target(ci_pipeline
+        COMMAND ${CMAKE_COMMAND} -E echo "Running CI/CD pipeline..."
+        COMMAND ${CMAKE_MAKE_PROGRAM} run_qa_quick
+        COMMAND ${CMAKE_MAKE_PROGRAM} run_qa_security
+        COMMAND ${CMAKE_MAKE_PROGRAM} run_unit_tests
+        COMMENT "Running CI/CD quality checks"
+    )
+
+    # Test coverage target (if coverage tools are available)
+    if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+        find_program(GCOV_PATH gcov)
+        find_program(LCOV_PATH lcov)
+        find_program(GENHTML_PATH genhtml)
+
+        if(GCOV_PATH AND LCOV_PATH AND GENHTML_PATH)
+            # Enable coverage flags
+            target_compile_options(turbo_snail_qa_framework PRIVATE -fprofile-arcs -ftest-coverage)
+            target_link_libraries(turbo_snail_qa_framework PRIVATE gcov)
+
+            add_custom_target(coverage
+                COMMAND ${LCOV_PATH} --directory . --capture --output-file coverage.info
+                COMMAND ${LCOV_PATH} --remove coverage.info '/usr/*' --output-file coverage.info
+                COMMAND ${GENHTML_PATH} coverage.info --output-directory coverage_report
+                COMMAND ${CMAKE_COMMAND} -E echo "Coverage report generated in coverage_report directory"
+                DEPENDS run_all_tests
+                WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+                COMMENT "Generating test coverage report"
+            )
+        endif()
+    endif()
+
+    # Install QA framework
+    install(TARGETS qa_test_runner
+        RUNTIME DESTINATION bin
+    )
+
+    install(TARGETS turbo_snail_qa_framework
+        ARCHIVE DESTINATION lib
+        LIBRARY DESTINATION lib
+    )
+
+    install(DIRECTORY tests/
+        DESTINATION include/turbo_snail/tests
+        FILES_MATCHING PATTERN "*.hpp"
+    )
+
+    # Create test results directory
+    file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/test_results)
+
+    message(STATUS "QA Framework configured successfully")
+    message(STATUS "Available test targets:")
+    message(STATUS "  - run_qa_comprehensive  : Comprehensive QA assessment")
+    message(STATUS "  - run_qa_quick          : Quick validation")
+    message(STATUS "  - run_qa_release        : Release validation")
+    message(STATUS "  - run_qa_security       : Security tests")
+    message(STATUS "  - run_unit_tests        : Unit tests only")
+    message(STATUS "  - run_integration_tests : Integration tests only")
+    message(STATUS "  - run_benchmarks        : Performance benchmarks")
+    message(STATUS "  - run_all_tests         : Complete test suite")
+    message(STATUS "  - ci_pipeline           : CI/CD pipeline")
+    message(STATUS "  - start_qa_monitoring   : Continuous monitoring")
+
+else()
+    message(STATUS "QA Framework disabled")
+endif()

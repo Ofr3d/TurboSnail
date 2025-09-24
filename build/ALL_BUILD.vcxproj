@@ -177,17 +177,37 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
       <Project>{28BAA91C-70F5-3770-9E68-C0F808EB90DB}</Project>
       <Name>turbo_snail</Name>
     </ProjectReference>
+    <ProjectReference Include="D:\TurboSnail\build\turbo_snail_api_server.vcxproj">
+      <Project>{C60CD3EE-A227-3132-99F0-E1AF5ECD7281}</Project>
+      <Name>turbo_snail_api_server</Name>
+    </ProjectReference>
     <ProjectReference Include="D:\TurboSnail\build\turbo_snail_core.vcxproj">
       <Project>{B4570921-3B4A-3336-8690-95D18245C3C7}</Project>
       <Name>turbo_snail_core</Name>
+    </ProjectReference>
+    <ProjectReference Include="D:\TurboSnail\build\turbo_snail_final_benchmark.vcxproj">
+      <Project>{00BFE88F-E595-3857-99EF-4FE81CFD01E0}</Project>
+      <Name>turbo_snail_final_benchmark</Name>
+    </ProjectReference>
+    <ProjectReference Include="D:\TurboSnail\build\turbo_snail_integration_test.vcxproj">
+      <Project>{1BEE2A91-6D10-3F0A-9C53-1D082D95D2EE}</Project>
+      <Name>turbo_snail_integration_test</Name>
     </ProjectReference>
     <ProjectReference Include="D:\TurboSnail\build\turbo_snail_memory_test.vcxproj">
       <Project>{7B134C20-81AC-308E-B8A4-298B3D2566D2}</Project>
       <Name>turbo_snail_memory_test</Name>
     </ProjectReference>
+    <ProjectReference Include="D:\TurboSnail\build\turbo_snail_mobile_api_test.vcxproj">
+      <Project>{FBAD77A1-3BBB-3C02-8A48-13A0B719235E}</Project>
+      <Name>turbo_snail_mobile_api_test</Name>
+    </ProjectReference>
     <ProjectReference Include="D:\TurboSnail\build\turbo_snail_perf_test.vcxproj">
       <Project>{26A42ECF-4410-3DEB-AC88-161BA3D510D8}</Project>
       <Name>turbo_snail_perf_test</Name>
+    </ProjectReference>
+    <ProjectReference Include="D:\TurboSnail\build\turbo_snail_performance_validation.vcxproj">
+      <Project>{2B0C1541-B8F4-3523-B06C-43C03E34FC1F}</Project>
+      <Name>turbo_snail_performance_validation</Name>
     </ProjectReference>
     <ProjectReference Include="D:\TurboSnail\build\turbo_snail_simple_memory_test.vcxproj">
       <Project>{2583D2B7-B3C6-30E8-B2FD-B8C7A38B352E}</Project>

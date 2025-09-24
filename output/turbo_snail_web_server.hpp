@@ -6,13 +6,13 @@
 
 #pragma once
 
-#include "../interop/websocket_server.hpp"
-#include "../engine/config/print_config.hpp"
-#include "../engine/config/quality_preset.hpp"
-#include "../io/multi_format_loader.hpp"
-#include "../engine/slicing/mesh_plane_intersection.hpp"
-#include "../output/gcode_generator.hpp"
-#include "../printer/bambu_printer.hpp"
+#include "interop/websocket_server.hpp"
+#include "engine/config/print_config.hpp"
+#include "engine/config/quality_preset.hpp"
+#include "input/multi_format_loader.hpp"
+#include "engine/slicing/mesh_plane_intersection.hpp"
+#include "output/gcode_generator.hpp"
+#include "printer/bambu_printer.hpp"
 #include <memory>
 #include <string>
 #include <functional>

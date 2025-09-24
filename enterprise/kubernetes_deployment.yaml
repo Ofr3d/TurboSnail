@@ -1,0 +1,713 @@
+# TurboSnail Enterprise Kubernetes Deployment
+# Production-ready multi-tenant deployment with auto-scaling and monitoring
+
+---
+# Namespace for TurboSnail Enterprise
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: turbosnail-enterprise
+  labels:
+    name: turbosnail-enterprise
+    app: turbosnail
+    tier: enterprise
+
+---
+# ConfigMap for application configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: turbosnail-config
+  namespace: turbosnail-enterprise
+data:
+  # Application settings
+  APP_ENV: "production"
+  LOG_LEVEL: "INFO"
+  DEBUG_MODE: "false"
+
+  # Database settings
+  DB_HOST: "turbosnail-postgres"
+  DB_PORT: "5432"
+  DB_NAME: "turbosnail"
+  DB_SSL_MODE: "require"
+
+  # Redis settings
+  REDIS_HOST: "turbosnail-redis"
+  REDIS_PORT: "6379"
+
+  # Enterprise features
+  ENABLE_ENTERPRISE: "true"
+  ENABLE_MULTI_TENANT: "true"
+  ENABLE_FLEET_MANAGEMENT: "true"
+  ENABLE_REMOTE_MONITORING: "true"
+  ENABLE_API_GATEWAY: "true"
+
+  # Security settings
+  ENABLE_SSL: "true"
+  SSL_CERT_PATH: "/etc/ssl/certs/turbosnail.crt"
+  SSL_KEY_PATH: "/etc/ssl/private/turbosnail.key"
+
+  # Performance settings
+  WORKER_THREADS: "8"
+  MAX_CONNECTIONS: "1000"
+  CACHE_SIZE: "10000"
+  ENABLE_COMPRESSION: "true"
+
+---
+# Secret for sensitive data
+apiVersion: v1
+kind: Secret
+metadata:
+  name: turbosnail-secrets
+  namespace: turbosnail-enterprise
+type: Opaque
+data:
+  # Base64 encoded values (replace with actual encoded values)
+  DB_PASSWORD: dHVyYm9zbmFpbDEyMw==  # turbosnail123
+  REDIS_PASSWORD: cmVkaXNwYXNzd29yZA==  # redispassword
+  JWT_SECRET: eW91ci1qd3Qtc2VjcmV0LWhlcmU=  # your-jwt-secret-here
+  API_KEY: eW91ci1hcGkta2V5LWhlcmU=  # your-api-key-here
+
+---
+# Service Account for TurboSnail
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: turbosnail-service-account
+  namespace: turbosnail-enterprise
+automountServiceAccountToken: true
+
+---
+# Role for TurboSnail service account
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: turbosnail-role
+  namespace: turbosnail-enterprise
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "configmaps", "secrets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["autoscaling"]
+  resources: ["horizontalpodautoscalers"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["networking.k8s.io"]
+  resources: ["networkpolicies"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+---
+# RoleBinding for TurboSnail service account
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: turbosnail-rolebinding
+  namespace: turbosnail-enterprise
+subjects:
+- kind: ServiceAccount
+  name: turbosnail-service-account
+  namespace: turbosnail-enterprise
+roleRef:
+  kind: Role
+  name: turbosnail-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Network Policy for tenant isolation
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: turbosnail-network-policy
+  namespace: turbosnail-enterprise
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: turbosnail-enterprise
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: turbosnail-enterprise
+  - to: []
+    ports:
+    - protocol: TCP
+      port: 53
+    - protocol: UDP
+      port: 53
+
+---
+# Resource Quota for tenant isolation
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: turbosnail-quota
+  namespace: turbosnail-enterprise
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    limits.cpu: "8"
+    limits.memory: 16Gi
+    persistentvolumeclaims: "10"
+    requests.storage: 100Gi
+
+---
+# Limit Range for pod resource limits
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: turbosnail-limits
+  namespace: turbosnail-enterprise
+spec:
+  limits:
+  - default:
+      cpu: "1"
+      memory: "2Gi"
+    defaultRequest:
+      cpu: "500m"
+      memory: "1Gi"
+    type: Container
+
+---
+# TurboSnail Enterprise Application Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: turbosnail-enterprise
+  namespace: turbosnail-enterprise
+  labels:
+    app: turbosnail-enterprise
+    tier: application
+    version: enterprise
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: turbosnail-enterprise
+  template:
+    metadata:
+      labels:
+        app: turbosnail-enterprise
+        tier: application
+        version: enterprise
+    spec:
+      serviceAccountName: turbosnail-service-account
+      containers:
+      - name: turbosnail-enterprise
+        image: turbosnail/enterprise:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 3000
+          name: api
+        - containerPort: 9000
+          name: websocket
+        envFrom:
+        - configMapRef:
+            name: turbosnail-config
+        - secretRef:
+            name: turbosnail-secrets
+        env:
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "1Gi"
+          limits:
+            cpu: "2"
+            memory: "4Gi"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        volumeMounts:
+        - name: ssl-certs
+          mountPath: /etc/ssl/certs
+          readOnly: true
+        - name: ssl-private
+          mountPath: /etc/ssl/private
+          readOnly: true
+        - name: data
+          mountPath: /opt/turbosnail/data
+        - name: logs
+          mountPath: /opt/turbosnail/logs
+      volumes:
+      - name: ssl-certs
+        secret:
+          secretName: turbosnail-ssl-certs
+      - name: ssl-private
+        secret:
+          secretName: turbosnail-ssl-private
+      - name: data
+        persistentVolumeClaim:
+          claimName: turbosnail-data-pvc
+      - name: logs
+        persistentVolumeClaim:
+          claimName: turbosnail-logs-pvc
+      restartPolicy: Always
+      nodeSelector:
+        node-role.kubernetes.io/worker: "true"
+      tolerations:
+      - key: "node-role.kubernetes.io/master"
+        operator: "Exists"
+        effect: "NoSchedule"
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - turbosnail-enterprise
+              topologyKey: "kubernetes.io/hostname"
+
+---
+# Horizontal Pod Autoscaler for TurboSnail
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: turbosnail-enterprise-hpa
+  namespace: turbosnail-enterprise
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: turbosnail-enterprise
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 300
+      policies:
+      - type: Percent
+        value: 50
+        periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+      - type: Percent
+        value: 10
+        periodSeconds: 60
+
+---
+# Pod Disruption Budget for high availability
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: turbosnail-enterprise-pdb
+  namespace: turbosnail-enterprise
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: turbosnail-enterprise
+
+---
+# Service for TurboSnail application
+apiVersion: v1
+kind: Service
+metadata:
+  name: turbosnail-enterprise-service
+  namespace: turbosnail-enterprise
+  labels:
+    app: turbosnail-enterprise
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+    protocol: TCP
+  - name: api
+    port: 3000
+    targetPort: 3000
+    protocol: TCP
+  - name: websocket
+    port: 9000
+    targetPort: 9000
+    protocol: TCP
+  selector:
+    app: turbosnail-enterprise
+
+---
+# Load Balancer service for external access
+apiVersion: v1
+kind: Service
+metadata:
+  name: turbosnail-enterprise-loadbalancer
+  namespace: turbosnail-enterprise
+  labels:
+    app: turbosnail-enterprise
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: nlb
+    service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+    service.beta.kubernetes.io/aws-load-balancer-ssl-cert: "arn:aws:acm:region:account-id:certificate/certificate-id"
+    service.beta.kubernetes.io/aws-load-balancer-ssl-ports: "443"
+spec:
+  type: LoadBalancer
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+    protocol: TCP
+  - name: https
+    port: 443
+    targetPort: 8080
+    protocol: TCP
+  - name: api
+    port: 3000
+    targetPort: 3000
+    protocol: TCP
+  - name: websocket
+    port: 9000
+    targetPort: 9000
+    protocol: TCP
+  selector:
+    app: turbosnail-enterprise
+
+---
+# Ingress for routing and SSL termination
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: turbosnail-enterprise-ingress
+  namespace: turbosnail-enterprise
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    cert-manager.io/cluster-issuer: "turbosnail-issuer"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
+spec:
+  tls:
+  - hosts:
+    - enterprise.turbosnail.com
+    secretName: turbosnail-tls-secret
+  rules:
+  - host: enterprise.turbosnail.com
+    http:
+      paths:
+      - path: /(.*)
+        pathType: Prefix
+        backend:
+          service:
+            name: turbosnail-enterprise-service
+            port:
+              number: 80
+
+---
+# Persistent Volume Claim for data storage
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: turbosnail-data-pvc
+  namespace: turbosnail-enterprise
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Gi
+  storageClassName: standard
+  volumeMode: Filesystem
+
+---
+# Persistent Volume Claim for logs
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: turbosnail-logs-pvc
+  namespace: turbosnail-enterprise
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 50Gi
+  storageClassName: standard
+  volumeMode: Filesystem
+
+---
+# PostgreSQL StatefulSet for database
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: turbosnail-postgres
+  namespace: turbosnail-enterprise
+spec:
+  serviceName: turbosnail-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: turbosnail-postgres
+  template:
+    metadata:
+      labels:
+        app: turbosnail-postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:15
+        imagePullPolicy: Always
+        env:
+        - name: POSTGRES_DB
+          valueFrom:
+            configMapKeyRef:
+              name: turbosnail-config
+              key: DB_NAME
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: turbosnail-secrets
+              key: DB_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: turbosnail-secrets
+              key: DB_PASSWORD
+        ports:
+        - containerPort: 5432
+          name: postgres
+        volumeMounts:
+        - name: postgres-data
+          mountPath: /var/lib/postgresql/data
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "1Gi"
+          limits:
+            cpu: "2"
+            memory: "4Gi"
+        livenessProbe:
+          exec:
+            command:
+            - pg_isready
+            - -U
+            - $(POSTGRES_USER)
+            - -d
+            - $(POSTGRES_DB)
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          exec:
+            command:
+            - pg_isready
+            - -U
+            - $(POSTGRES_USER)
+            - -d
+            - $(POSTGRES_DB)
+          initialDelaySeconds: 5
+          periodSeconds: 5
+  volumeClaimTemplates:
+  - metadata:
+      name: postgres-data
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 100Gi
+      storageClassName: standard
+
+---
+# Redis StatefulSet for caching
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: turbosnail-redis
+  namespace: turbosnail-enterprise
+spec:
+  serviceName: turbosnail-redis
+  replicas: 1
+  selector:
+    matchLabels:
+      app: turbosnail-redis
+  template:
+    metadata:
+      labels:
+        app: turbosnail-redis
+    spec:
+      containers:
+      - name: redis
+        image: redis:7-alpine
+        imagePullPolicy: Always
+        command:
+        - redis-server
+        - --requirepass
+        - $(REDIS_PASSWORD)
+        - --appendonly
+        - "yes"
+        env:
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: turbosnail-secrets
+              key: REDIS_PASSWORD
+        ports:
+        - containerPort: 6379
+          name: redis
+        volumeMounts:
+        - name: redis-data
+          mountPath: /data
+        resources:
+          requests:
+            cpu: "250m"
+            memory: "512Mi"
+          limits:
+            cpu: "1"
+            memory: "2Gi"
+        livenessProbe:
+          exec:
+            command:
+            - redis-cli
+            - -a
+            - $(REDIS_PASSWORD)
+            - ping
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          exec:
+            command:
+            - redis-cli
+            - -a
+            - $(REDIS_PASSWORD)
+            - ping
+          initialDelaySeconds: 5
+          periodSeconds: 5
+  volumeClaimTemplates:
+  - metadata:
+      name: redis-data
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 20Gi
+      storageClassName: standard
+
+---
+# Service for PostgreSQL
+apiVersion: v1
+kind: Service
+metadata:
+  name: turbosnail-postgres
+  namespace: turbosnail-enterprise
+  labels:
+    app: turbosnail-postgres
+spec:
+  ports:
+  - name: postgres
+    port: 5432
+    targetPort: 5432
+    protocol: TCP
+  selector:
+    app: turbosnail-postgres
+  clusterIP: None
+
+---
+# Service for Redis
+apiVersion: v1
+kind: Service
+metadata:
+  name: turbosnail-redis
+  namespace: turbosnail-enterprise
+  labels:
+    app: turbosnail-redis
+spec:
+  ports:
+  - name: redis
+    port: 6379
+    targetPort: 6379
+    protocol: TCP
+  selector:
+    app: turbosnail-redis
+  clusterIP: None
+
+---
+# Monitoring Service Account
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: turbosnail-monitoring
+  namespace: turbosnail-enterprise
+
+---
+# Monitoring Role
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: turbosnail-monitoring-role
+  namespace: turbosnail-enterprise
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "endpoints"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["extensions"]
+  resources: ["deployments"]
+  verbs: ["get", "list", "watch"]
+
+---
+# Monitoring Role Binding
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: turbosnail-monitoring-rolebinding
+  namespace: turbosnail-enterprise
+subjects:
+- kind: ServiceAccount
+  name: turbosnail-monitoring
+  namespace: turbosnail-enterprise
+roleRef:
+  kind: Role
+  name: turbosnail-monitoring-role
+  apiGroup: rbac.authorization.k8s.io

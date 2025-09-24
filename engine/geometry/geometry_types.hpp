@@ -383,14 +383,83 @@ struct PathSegment {
 
 using ToolPath = std::vector<PathSegment>;
 
+// ToolPath types for slicing
+enum class ToolPathType {
+    PERIMETER,
+    INFILL,
+    SUPPORT,
+    TRAVEL,
+    CUSTOM,
+    SPIRAL
+};
+
+// Enhanced ToolPath structure
+struct ToolPath {
+    std::vector<Point2D> points;
+    ToolPathType type = ToolPathType::PERIMETER;
+    double speed = 50.0;
+    double width = 0.4;
+    double layer_height = 0.2;
+    int layer_index = 0;
+
+    ToolPath() = default;
+    ToolPath(ToolPathType t, double s = 50.0, double w = 0.4) : type(t), speed(s), width(w) {}
+};
+
 // Triangle mesh representation (compatible with existing codebase)
 struct TriangleMesh {
     std::vector<Point3D> vertices;
     std::vector<Triangle> triangles;
-    
+
     bool is_empty() const { return triangles.empty(); }
     size_t triangle_count() const { return triangles.size(); }
     size_t vertex_count() const { return vertices.size(); }
+};
+
+// Slice intersection result structure
+struct SliceIntersectionResult {
+    std::vector<Polygon> extracted_contours;
+    double z_height = 0.0;
+    bool success = false;
+
+    SliceIntersectionResult() = default;
+    SliceIntersectionResult(const std::vector<Polygon>& contours, double z)
+        : extracted_contours(contours), z_height(z), success(true) {}
+};
+
+// Intersection parameters structure
+struct IntersectionParameters {
+    double z_height = 0.0;
+    bool use_spatial_acceleration = false;
+    bool parallel_processing = false;
+    int max_threads = 1;
+    double tolerance = 1e-6;
+};
+
+// Layer toolpath structure
+struct LayerToolpath {
+    std::vector<ToolPathSegment> segments;
+    double z_height = 0.0;
+    double layer_height = 0.2;
+    int layer_index = 0;
+
+    LayerToolpath() = default;
+    LayerToolpath(double z, double height, int index)
+        : z_height(z), layer_height(height), layer_index(index) {}
+};
+
+// Toolpath segment structure
+struct ToolPathSegment {
+    Point2D start, end;
+    ToolPathType type = ToolPathType::PERIMETER;
+    double width = 0.4;
+    double height = 0.2;
+    double speed = 50.0;
+    int layer_index = 0;
+
+    ToolPathSegment() = default;
+    ToolPathSegment(const Point2D& s, const Point2D& e, ToolPathType t, double w, double h, double sp)
+        : start(s), end(e), type(t), width(w), height(h), speed(sp) {}
 };
 
 } // namespace geometry

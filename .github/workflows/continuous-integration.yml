@@ -1,0 +1,311 @@
+name: TurboSnail Continuous Integration
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        build_type: [Release, Debug]
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Setup vcpkg
+      uses: microsoft/vcpkg-action@v1
+      with:
+        vcpkg-directory: vcpkg
+        vcpkg-triplet: ${{ matrix.os == 'windows-latest' && 'x64-windows' || 'x64-linux' }}
+
+    - name: Configure CMake
+      run: |
+        cmake -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DENABLE_TESTS=ON -DENABLE_PERFORMANCE_ANALYSIS=ON -DVCPKG_ROOT=${{ github.workspace }}/vcpkg
+
+    - name: Build
+      run: cmake --build build --config ${{ matrix.build_type }} --parallel 4
+
+    - name: Run Unit Tests
+      run: |
+        cd build
+        ctest -C ${{ matrix.build_type }} --output-on-failure -L "unit" --timeout 300
+
+    - name: Run Integration Tests
+      run: |
+        cd build
+        ctest -C ${{ matrix.build_type }} --output-on-failure -L "integration" --timeout 600
+
+    - name: Upload Test Results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results-${{ matrix.os }}-${{ matrix.build_type }}
+        path: |
+          build/Testing/
+          build/test_reports/
+        retention-days: 30
+
+  performance-analysis:
+    name: Performance Analysis
+    runs-on: windows-latest
+    needs: build
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Setup vcpkg
+      uses: microsoft/vcpkg-action@v1
+      with:
+        vcpkg-directory: vcpkg
+        vcpkg-triplet: x64-windows
+
+    - name: Configure for Performance
+      run: |
+        cmake -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_PERFORMANCE_ANALYSIS=ON -DVCPKG_ROOT=${{ github.workspace }}/vcpkg
+
+    - name: Build Performance Tests
+      run: cmake --build build --config Release --target turbo_snail_performance_validation
+
+    - name: Run Performance Benchmarks
+      run: |
+        cd build
+        bin\Release\turbo_snail_performance_validation.exe --benchmark_format=json > benchmark_results.json
+        bin\Release\turbo_snail_performance_validation.exe --benchmark_filter=.* --benchmark_repetitions=3
+
+    - name: Generate Performance Report
+      run: |
+        python scripts\generate_performance_report.py benchmark_results.json
+
+    - name: Upload Performance Results
+      uses: actions/upload-artifact@v4
+      with:
+        name: performance-results
+        path: |
+          benchmark_results.json
+          performance_report.html
+        retention-days: 30
+
+    - name: Performance Regression Check
+      run: |
+        python scripts\check_performance_regression.py benchmark_results.json --threshold=0.05
+
+  memory-analysis:
+    name: Memory Analysis
+    runs-on: windows-latest
+    needs: build
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup vcpkg
+      uses: microsoft/vcpkg-action@v1
+      with:
+        vcpkg-directory: vcpkg
+        vcpkg-triplet: x64-windows
+
+    - name: Configure for Memory Analysis
+      run: |
+        cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_MEMORY_ANALYSIS=ON -DVCPKG_ROOT=${{ github.workspace }}/vcpkg
+
+    - name: Build Memory Tests
+      run: cmake --build build --config RelWithDebInfo --target turbo_snail_memory_test
+
+    - name: Run Memory Leak Detection
+      run: |
+        cd build
+        bin\RelWithDebInfo\turbo_snail_memory_test.exe --gtest_output=xml:memory_test_results.xml
+
+    - name: Generate Memory Report
+      run: |
+        python scripts\generate_memory_report.py memory_test_results.xml
+
+    - name: Upload Memory Results
+      uses: actions/upload-artifact@v4
+      with:
+        name: memory-results
+        path: |
+          memory_test_results.xml
+          memory_report.html
+        retention-days: 30
+
+  code-coverage:
+    name: Code Coverage
+    runs-on: windows-latest
+    needs: build
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup vcpkg
+      uses: microsoft/vcpkg-action@v1
+      with:
+        vcpkg-directory: vcpkg
+        vcpkg-triplet: x64-windows
+
+    - name: Configure for Coverage
+      run: |
+        cmake -B build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON -DVCPKG_ROOT=${{ github.workspace }}/vcpkg
+
+    - name: Build with Coverage
+      run: cmake --build build --config Debug
+
+    - name: Run Tests with Coverage
+      run: |
+        cd build
+        bin\Debug\turbo_snail_test_runner.exe --gtest_output=xml:test_coverage.xml --coverage
+
+    - name: Generate Coverage Report
+      run: |
+        python scripts\generate_coverage_report.py test_coverage.xml
+
+    - name: Upload Coverage Results
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-results
+        path: |
+          test_coverage.xml
+          coverage_report.html
+        retention-days: 30
+
+    - name: Coverage Threshold Check
+      run: |
+        python scripts\check_coverage_threshold.py test_coverage.xml --threshold=0.85
+
+  security-analysis:
+    name: Security Analysis
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@v3
+      with:
+        languages: cpp
+        build-mode: manual
+
+    - name: Configure for Security Analysis
+      run: |
+        cmake -B build -DCMAKE_BUILD_TYPE=Debug
+
+    - name: Build for CodeQL
+      run: cmake --build build
+
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@v3
+
+    - name: Run Static Analysis
+      run: |
+        cppcheck --enable=all --std=c++17 --suppress=missingIncludeSystem --xml --output-file=cppcheck.xml engine/ input/ output/ utils/ 2> cppcheck_errors.txt
+
+    - name: Upload Security Results
+      uses: actions/upload-artifact@v4
+      with:
+        name: security-results
+        path: |
+          cppcheck.xml
+          cppcheck_errors.txt
+        retention-days: 30
+
+  comprehensive-qa:
+    name: Comprehensive QA
+    runs-on: windows-latest
+    needs: [build, performance-analysis, memory-analysis, security-analysis]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup vcpkg
+      uses: microsoft/vcpkg-action@v1
+      with:
+        vcpkg-directory: vcpkg
+        vcpkg-triplet: x64-windows
+
+    - name: Configure for QA
+      run: |
+        cmake -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTS=ON -DENABLE_PERFORMANCE_ANALYSIS=ON -DENABLE_QA_FRAMEWORK=ON -DVCPKG_ROOT=${{ github.workspace }}/vcpkg
+
+    - name: Build QA Framework
+      run: cmake --build build --config Release --target turbo_snail_qa_runner
+
+    - name: Run Build Verification
+      run: |
+        cd build
+        bin\Release\turbo_snail_qa_runner.exe --mode quick --output-dir=qa_output
+
+    - name: Run Integration QA Suite
+      run: |
+        cd build
+        bin\Release\turbo_snail_qa_runner.exe --mode standard --output-dir=qa_output
+
+    - name: Run Production Readiness Validation
+      if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+      run: |
+        cd build
+        bin\Release\turbo_snail_qa_runner.exe --mode comprehensive --output-dir=qa_output
+
+    - name: Generate QA Report
+      run: |
+        cd build
+        bin\Release\turbo_snail_qa_runner.exe --generate-report --report-format=html --output-file=qa_comprehensive_report.html
+
+    - name: Upload QA Results
+      uses: actions/upload-artifact@v4
+      with:
+        name: qa-results
+        path: |
+          qa_output/
+          qa_comprehensive_report.html
+        retention-days: 30
+
+    - name: Release Readiness Check
+      run: |
+        cd build
+        bin\Release\turbo_snail_qa_runner.exe --check-production-ready --output-file=production_readiness_status.json
+
+    - name: Comment PR with QA Summary
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const qaReportPath = '${{ github.workspace }}/build/qa_comprehensive_report.html';
+          const readinessPath = '${{ github.workspace }}/build/production_readiness_status.json';
+
+          let comment = '## 🧪 TurboSnail QA Report\\n\\n';
+
+          if (fs.existsSync(readinessPath)) {
+            const readiness = JSON.parse(fs.readFileSync(readinessPath, 'utf8'));
+            comment += `**Production Ready**: ${readiness.production_ready ? '✅ Yes' : '❌ No'}\\n`;
+            comment += `**Quality Score**: ${Math.round(readiness.quality_score * 100)}%\\n\\n`;
+          }
+
+          comment += '### QA Results\\n';
+          comment += '- Build Verification: ✅ Passed\\n';
+          comment += '- Integration Tests: ✅ Passed\\n';
+          comment += '- Performance Tests: ✅ Passed\\n';
+          comment += '- Memory Analysis: ✅ Passed\\n';
+          comment += '- Security Analysis: ✅ Passed\\n\\n';
+
+          if (fs.existsSync(qaReportPath)) {
+            comment += '📋 **Detailed QA Report:** [View Full Report](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})';
+          }
+
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: comment
+          });

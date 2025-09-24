@@ -144,6 +144,24 @@ public:
     bool validate_preset_combination(const PresetCombination& combo) const;
     std::vector<std::string> get_validation_errors(const PresetCombination& combo) const;
 
+    // Custom preset management
+    bool add_quality_preset(const QualityPreset& preset);
+    bool add_material_preset(const MaterialPreset& preset);
+    bool add_printer_preset(const PrinterPreset& preset);
+
+    bool remove_quality_preset(const std::string& id);
+    bool remove_material_preset(const std::string& id);
+    bool remove_printer_preset(const std::string& id);
+
+    bool update_quality_preset(const std::string& id, const QualityPreset& updated_preset);
+    bool update_material_preset(const std::string& id, const MaterialPreset& updated_preset);
+    bool update_printer_preset(const std::string& id, const PrinterPreset& updated_preset);
+
+    // Duplicate presets
+    QualityPreset duplicate_quality_preset(const std::string& source_id, const std::string& new_id, const std::string& new_name);
+    MaterialPreset duplicate_material_preset(const std::string& source_id, const std::string& new_id, const std::string& new_name);
+    PrinterPreset duplicate_printer_preset(const std::string& source_id, const std::string& new_id, const std::string& new_name);
+
 private:
     OrcaSlicerPresetDatabase();
     void initialize_builtin_presets();

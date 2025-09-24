@@ -16,13 +16,15 @@
 
 #pragma once
 
-#include "../geometry/geometry_types.hpp"
-#include "../config/print_config.hpp"
-#include "../slicing/mesh_plane_intersection.hpp"
-#include "../algorithms/professional_perimeter_generator.hpp"
-#include "../algorithms/advanced_infill_generator.hpp"
+#include "geometry/geometry_types.hpp"
+#include "../config/gcode/print_config.hpp"
+#include "slicing/mesh_plane_intersection.hpp"
+#include "algorithms/professional_perimeter_generator.hpp"
+#include "algorithms/advanced_infill_generator.hpp"
 #include "../toolpath/support_generator.hpp"
-#include "../algorithms/adaptive_layer_generator.hpp"
+#include "algorithms/adaptive_layer_generator.hpp"
+#include "algorithms/vase_mode_generator.hpp"
+#include "algorithms/ironing_generator.hpp"
 #include <vector>
 #include <memory>
 #include <functional>
@@ -188,6 +190,13 @@ public:
     std::vector<double> analyze_optimal_layer_heights(const geometry::Mesh& mesh,
                                                      const config::PrintConfig& config) const;
 
+    // Vase Mode special slicing
+    SliceResult slice_mesh_vase_mode(const geometry::Mesh& mesh,
+                                    const config::PrintConfig& print_config);
+
+    bool validate_vase_mode_compatibility(const geometry::Mesh& mesh,
+                                          const config::PrintConfig& config) const;
+
     // Support structure analysis
     bool analyze_support_requirements(const geometry::Mesh& mesh,
                                    const config::PrintConfig& config,
@@ -198,10 +207,18 @@ public:
     size_t get_memory_usage() const;
     void optimize_memory_usage();
 
+    // Ironing surface finishing
+    std::vector<SliceLayer> apply_ironing_to_slice_layers(
+        const std::vector<SliceLayer>& layers,
+        const config::PrintConfig& print_config);
+
 private:
     // Core slicing pipeline
     std::vector<double> generate_layer_heights(const geometry::Mesh& mesh,
                                               const config::PrintConfig& config);
+
+    // Uniform layer height generation (simplified)
+    std::vector<double> generate_uniform_layer_heights(const geometry::Mesh& mesh, const config::PrintConfig& config);
 
     std::vector<SliceLayer> generate_raw_layers(const geometry::Mesh& mesh,
                                                const std::vector<double>& layer_heights,
@@ -227,10 +244,21 @@ private:
     std::vector<double> generate_adaptive_layer_heights(const geometry::Mesh& mesh,
                                                        const config::PrintConfig& config);
 
+    // Vase Mode implementation
+    SliceResult generate_vase_mode_result(const geometry::Mesh& mesh,
+                                         const config::PrintConfig& config);
+
+    std::vector<std::shared_ptr<Toolpath>> generate_vase_toolpaths(const geometry::Mesh& mesh,
+                                                                    const VaseModeGenerator::VaseModeConfig& vase_config);
+
     // Mesh-plane integration
     geometry::Polygons intersect_mesh_at_height(const geometry::Mesh& mesh,
                                               double z_height,
                                               const config::PrintConfig& config);
+
+    // Simple mesh-plane intersection (fallback implementation)
+    geometry::Polygons intersect_mesh_at_height_simple(const geometry::Mesh& mesh, double z_height);
+    geometry::Polygon intersect_triangle_with_plane(const geometry::Triangle& triangle, double z_height);
 
     // Perimeter generation
     geometry::Polygons generate_layer_perimeters(const geometry::Polygons& contours,
@@ -270,8 +298,10 @@ private:
     std::unique_ptr<geometry::MeshPlaneIntersector> mesh_intersector_;
     std::unique_ptr<algorithms::ProfessionalPerimeterGenerator> perimeter_generator_;
     std::unique_ptr<algorithms::AdvancedInfillGenerator> infill_generator_;
-    std::unique_ptr<toolpath::SupportGenerator> support_generator_;
+    std::unique_ptr<algorithms::SupportGenerator> support_generator_;
     std::unique_ptr<algorithms::AdaptiveLayerGenerator> adaptive_layer_generator_;
+    std::unique_ptr<algorithms::VaseModeGenerator> vase_mode_generator_;
+    std::unique_ptr<algorithms::IroningGenerator> ironing_generator_;
 
     // Performance tracking
     mutable struct {

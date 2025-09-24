@@ -1,0 +1,532 @@
+# TurboSnail Enterprise Docker Compose Configuration
+# Production-ready multi-service deployment with monitoring and scaling
+
+version: '3.8'
+
+services:
+  # Main TurboSnail Enterprise Application
+  turbosnail-enterprise:
+    build:
+      context: ../..
+      dockerfile: deployment/containers/Dockerfile.enterprise
+    container_name: turbosnail-enterprise
+    image: turbosnail/enterprise:latest
+    restart: unless-stopped
+    depends_on:
+      - turbosnail-postgres
+      - turbosnail-redis
+      - turbosnail-rabbitmq
+    environment:
+      # Application configuration
+      TURBOSNAIL_MODE: enterprise
+      TURBOSNAIL_ENV: production
+      TURBOSNAIL_LOG_LEVEL: INFO
+      TURBOSNAIL_DEBUG: false
+
+      # Database configuration
+      DB_HOST: turbosnail-postgres
+      DB_PORT: 5432
+      DB_NAME: turbosnail
+      DB_USER: turbosnail
+      DB_PASSWORD: ${DB_PASSWORD:-turbosnail123}
+      DB_SSL: true
+
+      # Redis configuration
+      REDIS_HOST: turbosnail-redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redispassword}
+
+      # Message queue configuration
+      RABBITMQ_HOST: turbosnail-rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: turbosnail
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-rabbitpassword}
+
+      # Enterprise features
+      ENABLE_ENTERPRISE: true
+      ENABLE_MULTI_TENANT: true
+      ENABLE_FLEET_MANAGEMENT: true
+      ENABLE_REMOTE_MONITORING: true
+      ENABLE_API_GATEWAY: true
+      ENABLE_WEBHOOKS: true
+
+      # Security configuration
+      JWT_SECRET: ${JWT_SECRET:-your-jwt-secret-here}
+      API_KEY: ${API_KEY:-your-api-key-here}
+      ENABLE_SSL: true
+      SSL_CERT_PATH: /etc/ssl/certs/turbosnail.crt
+      SSL_KEY_PATH: /etc/ssl/private/turbosnail.key
+
+      # Performance configuration
+      WORKER_THREADS: 8
+      MAX_CONNECTIONS: 1000
+      CACHE_SIZE: 10000
+      ENABLE_COMPRESSION: true
+      ENABLE_CACHING: true
+
+      # WebSocket configuration
+      WEBSOCKET_PORT: 9000
+      WEBSOCKET_MAX_CONNECTIONS: 1000
+
+      # Monitoring configuration
+      ENABLE_METRICS: true
+      METRICS_PORT: 9090
+
+      # File storage
+      DATA_DIR: /opt/turbosnail/data
+      CONFIG_DIR: /opt/turbosnail/config
+      LOG_DIR: /opt/turbosnail/logs
+      CACHE_DIR: /opt/turbosnail/cache
+      TEMP_DIR: /opt/turbosnail/temp
+
+    ports:
+      - "8080:8080"     # Main application
+      - "3000:3000"     # API service
+      - "9000:9000"     # WebSocket service
+      - "9090:9090"     # Metrics endpoint
+
+    volumes:
+      - turbosnail_data:/opt/turbosnail/data
+      - turbosnail_config:/opt/turbosnail/config
+      - turbosnail_logs:/opt/turbosnail/logs
+      - turbosnail_cache:/opt/turbosnail/cache
+      - turbosnail_temp:/opt/turbosnail/temp
+      - ./ssl:/etc/ssl:ro
+      - ./enterprise:/opt/turbosnail/enterprise:ro
+
+    networks:
+      - turbosnail-network
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+      rollback_config:
+        parallelism: 1
+        delay: 10s
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+        reservations:
+          cpus: '1.0'
+          memory: 2G
+
+  # API Gateway Service
+  turbosnail-api-gateway:
+    build:
+      context: ../..
+      dockerfile: deployment/containers/Dockerfile.api
+    container_name: turbosnail-api-gateway
+    image: turbosnail/api-gateway:latest
+    restart: unless-stopped
+    depends_on:
+      - turbosnail-enterprise
+    environment:
+      GATEWAY_HOST: 0.0.0.0
+      GATEWAY_PORT: 8081
+      BACKEND_URL: http://turbosnail-enterprise:3000
+      RATE_LIMIT_REQUESTS: 1000
+      RATE_LIMIT_WINDOW: 3600
+      ENABLE_SSL: true
+      SSL_CERT_PATH: /etc/ssl/certs/turbosnail.crt
+      SSL_KEY_PATH: /etc/ssl/private/turbosnail.key
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./ssl:/etc/ssl:ro
+    networks:
+      - turbosnail-network
+
+  # PostgreSQL Database
+  turbosnail-postgres:
+    image: postgres:15
+    container_name: turbosnail-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: turbosnail
+      POSTGRES_USER: turbosnail
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-turbosnail123}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    ports:
+      - "5432:5432"
+    volumes:
+      - turbosnail_db_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    networks:
+      - turbosnail-network
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U turbosnail -d turbosnail"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+        reservations:
+          cpus: '1.0'
+          memory: 2G
+
+  # Redis Cache
+  turbosnail-redis:
+    image: redis:7-alpine
+    container_name: turbosnail-redis
+    restart: unless-stopped
+    command: redis-server --requirepass ${REDIS_PASSWORD:-redispassword} --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - turbosnail_redis_data:/data
+    networks:
+      - turbosnail-network
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redispassword}", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 1G
+
+  # RabbitMQ Message Queue
+  turbosnail-rabbitmq:
+    image: rabbitmq:3-management
+    container_name: turbosnail-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: turbosnail
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-rabbitpassword}
+      RABBITMQ_DEFAULT_VHOST: turbosnail
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Management UI
+    volumes:
+      - turbosnail_rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - turbosnail-network
+
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 1G
+
+  # Nginx Load Balancer
+  turbosnail-nginx:
+    image: nginx:alpine
+    container_name: turbosnail-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+      - turbosnail_nginx_logs:/var/log/nginx
+    depends_on:
+      - turbosnail-enterprise
+      - turbosnail-api-gateway
+    networks:
+      - turbosnail-network
+
+  # Prometheus Monitoring
+  turbosnail-prometheus:
+    image: prom/prometheus:latest
+    container_name: turbosnail-prometheus
+    restart: unless-stopped
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    ports:
+      - "9091:9090"
+    volumes:
+      - turbosnail_prometheus_data:/prometheus
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - turbosnail-network
+
+  # Grafana Dashboard
+  turbosnail-grafana:
+    image: grafana/grafana:latest
+    container_name: turbosnail-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: false
+      GF_INSTALL_PLUGINS: grafana-clock-panel,grafana-simple-json-datasource
+    ports:
+      - "3001:3000"
+    volumes:
+      - turbosnail_grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    networks:
+      - turbosnail-network
+
+  # Elasticsearch for logging
+  turbosnail-elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.8.0
+    container_name: turbosnail-elasticsearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - turbosnail_elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - turbosnail-network
+
+  # Logstash for log processing
+  turbosnail-logstash:
+    image: docker.elastic.co/logstash/logstash:8.8.0
+    container_name: turbosnail-logstash
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
+    depends_on:
+      - turbosnail-elasticsearch
+    networks:
+      - turbosnail-network
+
+  # Kibana for log visualization
+  turbosnail-kibana:
+    image: docker.elastic.co/kibana/kibana:8.8.0
+    container_name: turbosnail-kibana
+    restart: unless-stopped
+    ports:
+      - "5601:5601"
+    environment:
+      ELASTICSEARCH_HOSTS: http://turbosnail-elasticsearch:9200
+    depends_on:
+      - turbosnail-elasticsearch
+    networks:
+      - turbosnail-network
+
+  # Jaeger for distributed tracing
+  turbosnail-jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: turbosnail-jaeger
+    restart: unless-stopped
+    ports:
+      - "16686:16686"  # UI
+      - "14268:14268"  # HTTP collector
+    environment:
+      COLLECTOR_ZIPKIN_HOST_PORT: :9411
+    networks:
+      - turbosnail-network
+
+  # Vault for secrets management
+  turbosnail-vault:
+    image: vault:latest
+    container_name: turbosnail-vault
+    restart: unless-stopped
+    environment:
+      VAULT_ADDR: http://0.0.0.0:8200
+      VAULT_DEV_ROOT_TOKEN_ID: dev-token
+    ports:
+      - "8200:8200"
+    volumes:
+      - turbosnail_vault_data:/vault/file
+    networks:
+      - turbosnail-network
+
+  # Consul for service discovery
+  turbosnail-consul:
+    image: consul:latest
+    container_name: turbosnail-consul
+    restart: unless-stopped
+    ports:
+      - "8500:8500"
+    environment:
+      CONSUL_BIND_INTERFACE: eth0
+    volumes:
+      - turbosnail_consul_data:/consul/data
+    networks:
+      - turbosnail-network
+
+  # Certbot for SSL certificate management
+  turbosnail-certbot:
+    image: certbot/certbot
+    container_name: turbosnail-certbot
+    volumes:
+      - ./ssl:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+    networks:
+      - turbosnail-network
+
+  # Backup service
+  turbosnail-backup:
+    build:
+      context: ../..
+      dockerfile: deployment/containers/Dockerfile.backup
+    container_name: turbosnail-backup
+    restart: unless-stopped
+    environment:
+      BACKUP_SCHEDULE: "0 2 * * *"  # Daily at 2 AM
+      BACKUP_RETENTION_DAYS: 30
+      S3_BUCKET: ${S3_BUCKET:-turbosnail-backups}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+    volumes:
+      - turbosnail_data:/backup/source/data
+      - turbosnail_db_data:/backup/source/db
+      - turbosnail_logs:/backup/source/logs
+      - turbosnail_backups:/backup/destination
+    networks:
+      - turbosnail-network
+
+volumes:
+  turbosnail_data:
+    driver: local
+    name: turbosnail_enterprise_data
+
+  turbosnail_config:
+    driver: local
+    name: turbosnail_enterprise_config
+
+  turbosnail_logs:
+    driver: local
+    name: turbosnail_enterprise_logs
+
+  turbosnail_cache:
+    driver: local
+    name: turbosnail_enterprise_cache
+
+  turbosnail_temp:
+    driver: local
+    name: turbosnail_enterprise_temp
+
+  turbosnail_db_data:
+    driver: local
+    name: turbosnail_enterprise_db
+
+  turbosnail_redis_data:
+    driver: local
+    name: turbosnail_enterprise_redis
+
+  turbosnail_rabbitmq_data:
+    driver: local
+    name: turbosnail_enterprise_rabbitmq
+
+  turbosnail_nginx_logs:
+    driver: local
+    name: turbosnail_enterprise_nginx_logs
+
+  turbosnail_prometheus_data:
+    driver: local
+    name: turbosnail_enterprise_prometheus
+
+  turbosnail_grafana_data:
+    driver: local
+    name: turbosnail_enterprise_grafana
+
+  turbosnail_elasticsearch_data:
+    driver: local
+    name: turbosnail_enterprise_elasticsearch
+
+  turbosnail_vault_data:
+    driver: local
+    name: turbosnail_enterprise_vault
+
+  turbosnail_consul_data:
+    driver: local
+    name: turbosnail_enterprise_consul
+
+  turbosnail_backups:
+    driver: local
+    name: turbosnail_enterprise_backups
+
+networks:
+  turbosnail-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.25.0.0/16
+
+  # Enable IPv6 support
+  enable_ipv6: true
+  ipam:
+    config:
+      - subnet: 2001:db8:1::/64
+
+# Docker Compose configuration for swarm mode
+deploy:
+  replicas: 1
+  update_config:
+    parallelism: 1
+    delay: 10s
+    failure_action: rollback
+  rollback_config:
+    parallelism: 1
+    delay: 10s
+
+# Health check configuration for the entire stack
+healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 40s
+
+# Resource limits for the entire stack
+resources:
+  limits:
+    cpus: '8.0'
+    memory: 16G
+  reservations:
+    cpus: '4.0'
+    memory: 8G
+
+# Logging configuration
+logging:
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+    compress: "true"
+
+# Environment file for secrets
+env_file:
+  - .env.enterprise
+
+# Override file for local development
+override_file:
+  - docker-compose.override.yml

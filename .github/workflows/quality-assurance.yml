@@ -1,0 +1,120 @@
+name: TurboSnail Quality Assurance
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 2 * * *'  # Daily at 2 AM UTC
+
+jobs:
+  performance-testing:
+    name: Performance Testing
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Setup performance testing
+      run: |
+        cmake -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTS=ON -DENABLE_PERFORMANCE_ANALYSIS=ON
+
+    - name: Build performance tests
+      run: cmake --build build --config Release
+
+    - name: Run performance benchmarks
+      run: |
+        cd build
+        bin\turbo_snail_performance_tests.exe --benchmark_format=json > benchmark_results.json
+
+    - name: Upload performance results
+      uses: actions/upload-artifact@v3
+      with:
+        name: performance-results
+        path: benchmark_results.json
+
+  memory-analysis:
+    name: Memory Analysis
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build for memory analysis
+      run: |
+        cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DENABLE_TESTS=ON
+
+    - name: Run memory leak detection
+      run: |
+        cd build
+        bin\turbo_snail_memory_tests.exe
+
+    - name: Upload memory analysis results
+      uses: actions/upload-artifact@v3
+      with:
+        name: memory-results
+        path: memory_reports/
+
+  gcode-validation:
+    name: G-code Validation
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build G-code validator
+      run: |
+        cmake -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTS=ON
+
+    - name: Run G-code validation tests
+      run: |
+        cd build
+        bin\turbo_snail_gcode_validator_tests.exe
+
+    - name: Upload validation results
+      uses: actions/upload-artifact@v3
+      with:
+        name: gcode-results
+        path: validation_reports/
+
+  code-coverage:
+    name: Code Coverage
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build with coverage
+      run: |
+        cmake -B build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
+
+    - name: Run tests with coverage
+      run: |
+        cd build
+        bin\turbo_snail_tests.exe --gtest_output=xml:test_results.xml
+
+    - name: Upload coverage results
+      uses: actions/upload-artifact@v3
+      with:
+        name: coverage-results
+        path: |
+          test_results.xml
+          coverage_reports/
+
+  security-analysis:
+    name: Security Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@v2
+      with:
+        languages: cpp
+
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@v2

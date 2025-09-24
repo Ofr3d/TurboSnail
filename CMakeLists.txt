@@ -108,6 +108,21 @@ if(WIN32)
     find_package(CURL)
 endif()
 
+# Enterprise and AI sources (only existing files)
+set(TURBOSNAIL_ENTERPRISE_SOURCES
+    ai/realtime_monitoring.cpp
+)
+
+# Enterprise and AI headers (only existing files)
+set(TURBOSNAIL_ENTERPRISE_HEADERS
+    enterprise/multi_tenant.hpp
+    enterprise/audit_logging.hpp
+    ai/realtime_monitoring.hpp
+    ai/predictive_analytics.hpp
+    digital_twin/virtual_printer.hpp
+    ui/panels/enterprise/enterprise_dashboard.hpp
+)
+
 # Core library sources (static library for reusable components)
 set(TURBOSNAIL_CORE_SOURCES
     # Core engine
@@ -155,6 +170,13 @@ set(TURBOSNAIL_CORE_SOURCES
     # Slicing
     engine/slicing/mesh_plane_intersection.cpp
     engine/slicing/mesh_plane_intersection_bvh.cpp
+    engine/slicing/spatial_layer_index.cpp
+    engine/performance/memory_pool_optimization.cpp
+    engine/gpu/gpu_data_transfer_optimizer.cpp
+    engine/layer_generator.cpp
+    engine/toolpath_planner.cpp
+    engine/gcode_generator.cpp
+    engine/slicing_pipeline.cpp
 
     # Multi-material
     engine/multimat/advanced_ams_system.cpp
@@ -200,6 +222,14 @@ set(TURBOSNAIL_CORE_HEADERS
     engine/gpu_slice_engine_integration.hpp
     engine/slicing/mesh_plane_intersection.hpp
     engine/slicing/mesh_plane_intersection_bvh.hpp
+    engine/slicing/spatial_layer_index.hpp
+    engine/performance/memory_pool_optimization.hpp
+    engine/gpu/gpu_data_transfer_optimizer.hpp
+    input/parallel_file_loader.hpp
+    engine/layer_generator.hpp
+    engine/toolpath_planner.hpp
+    engine/gcode_generator.hpp
+    engine/slicing_pipeline.hpp
     engine/multimat/advanced_ams_system.hpp
     engine/multimat/enhanced_mmu_system.hpp
     engine/multimat/multi_material_mesh.hpp
@@ -213,6 +243,7 @@ set(TURBOSNAIL_IO_SOURCES
     input/multi_format_loader.cpp
     input/mesh_loader.cpp
     input/batch_loader.cpp
+    input/parallel_file_loader.cpp
     output/gcode_generator.cpp
     output/multi_material_gcode_generator.cpp
     output/printer_connectivity.cpp
@@ -232,6 +263,7 @@ set(TURBOSNAIL_IO_HEADERS
     input/multi_format_loader.hpp
     input/mesh_loader.hpp
     input/batch_loader.hpp
+    input/parallel_file_loader.hpp
     output/gcode_generator.hpp
     output/multi_material_gcode_generator.hpp
     output/printer_connectivity.hpp
@@ -305,21 +337,20 @@ set(TURBOSNAIL_UTILS_HEADERS
 
 # Application sources
 set(TURBOSNAIL_APP_SOURCES
-    application/slicer_app.cpp
-    application/thread_safe_slicer_app.cpp
-    application/cli_application.cpp
-    application/gui_application.cpp
-    application/viewer_application.cpp
+    ui/application/slicer_app.cpp
+    ui/application/thread_safe_slicer_app.cpp
+    ui/application/cli_application.cpp
+    ui/application/viewer_application.cpp
 )
 
 # Application headers
 set(TURBOSNAIL_APP_HEADERS
-    application/slicer_app.hpp
-    application/thread_safe_slicer_app.hpp
-    application/turbo_snail_app.hpp
-    application/cli_application.hpp
-    application/gui_application.hpp
-    application/viewer_application.hpp
+    ui/application/slicer_app.hpp
+    ui/application/thread_safe_slicer_app.hpp
+    ui/application/turbo_snail_app.hpp
+    ui/application/cli_application.hpp
+    ui/application/gui_application.hpp
+    ui/application/viewer_application.hpp
 )
 
 # UI sources
@@ -338,6 +369,26 @@ set(TURBOSNAIL_UI_SOURCES
     ui/imgui/filament_colors.cpp
     ui/imgui/gui_state.cpp
     ui/backend_integration.cpp
+    # Professional UI components
+    ui/professional_toolbar.cpp
+    ui/professional_metrics_panel.cpp
+    ui/application/gui_application.cpp
+)
+
+# API sources (mobile ecosystem)
+set(TURBOSNAIL_API_SOURCES
+    api/rest_api_framework.cpp
+    api/realtime_sync.cpp
+    api/mobile_endpoints.cpp
+    api/push_notifications.cpp
+)
+
+# API headers
+set(TURBOSNAIL_API_HEADERS
+    api/rest_api_framework.hpp
+    api/realtime_sync.hpp
+    api/mobile_endpoints.hpp
+    api/push_notifications.hpp
 )
 
 # UI headers
@@ -356,6 +407,25 @@ set(TURBOSNAIL_UI_HEADERS
     ui/imgui/filament_colors.hpp
     ui/imgui/gui_state.hpp
     ui/backend_integration.hpp
+    # Professional UI components
+    ui/professional_toolbar.hpp
+    ui/professional_metrics_panel.hpp
+    ui/advanced_viewport.hpp
+    ui/comprehensive_settings.hpp
+    ui/application/gui_application.hpp
+)
+
+# Integration test sources (only existing files)
+set(TURBOSNAIL_INTEGRATION_TEST_SOURCES
+    tests/integration/end_to_end_test.cpp
+    tests/production_readiness_test.cpp
+    tests/integration_test_runner.cpp
+)
+
+# Integration test headers (only existing files)
+set(TURBOSNAIL_INTEGRATION_TEST_HEADERS
+    tests/integration/end_to_end_test.hpp
+    tests/production_readiness_test.hpp
 )
 
 # Create core static library
@@ -370,6 +440,10 @@ add_library(turbo_snail_core STATIC
     ${TURBOSNAIL_UTILS_HEADERS}
     ${TURBOSNAIL_APP_SOURCES}
     ${TURBOSNAIL_APP_HEADERS}
+    ${TURBOSNAIL_API_SOURCES}
+    ${TURBOSNAIL_API_HEADERS}
+    ${TURBOSNAIL_ENTERPRISE_SOURCES}
+    ${TURBOSNAIL_ENTERPRISE_HEADERS}
 )
 
 # Core library includes and definitions
@@ -437,6 +511,26 @@ target_link_libraries(turbo_snail
     PRIVATE turbo_snail_ui
 )
 
+# API Server executable
+add_executable(turbo_snail_api_server
+    api/api_server_main.cpp
+)
+
+target_link_libraries(turbo_snail_api_server
+    PRIVATE turbo_snail_core
+    PRIVATE ${TURBOSNAIL_NETWORK_LIBRARIES}
+)
+
+# API connectivity test
+add_executable(turbo_snail_mobile_api_test
+    api/test_api_connectivity.cpp
+)
+
+target_link_libraries(turbo_snail_mobile_api_test
+    PRIVATE turbo_snail_core
+    PRIVATE ${TURBOSNAIL_NETWORK_LIBRARIES}
+)
+
 # Test applications
 # Memory leak test
 add_executable(turbo_snail_memory_test
@@ -459,9 +553,9 @@ target_link_libraries(turbo_snail_simple_memory_test
 
 # Test runner
 add_executable(turbo_snail_test_runner
-    test_runner.cpp
-    tests/test_main.cpp
-    tests/testing_framework.cpp
+    tests/test_runner.cpp
+    tests/core_slicing_tests.cpp
+    tests/performance_tests.cpp
 )
 
 target_link_libraries(turbo_snail_test_runner
@@ -479,6 +573,174 @@ target_link_libraries(turbo_snail_perf_test
     PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
 )
 
+# Comprehensive performance validation executable
+add_executable(turbo_snail_performance_validation
+    tests/performance_validation_runner.cpp
+    tests/comprehensive_performance_benchmarks.cpp
+    tests/performance_benchmarks.cpp
+    tests/performance_optimization_benchmarks.cpp
+    tests/run_performance_optimization_tests.cpp
+    tests/testing_framework.cpp
+    tests/test_helpers/performance_timer.cpp
+    tests/test_helpers/test_helpers.cpp
+    engine/slicing/spatial_layer_index.cpp
+    engine/performance/memory_pool_optimization.cpp
+    engine/gpu/gpu_data_transfer_optimizer.cpp
+    input/parallel_file_loader.cpp
+)
+
+target_link_libraries(turbo_snail_performance_validation
+    PRIVATE turbo_snail_core
+    PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+)
+
+# End-to-end integration test executable
+add_executable(turbo_snail_integration_test
+    tests/integration/end_to_end_test.cpp
+    tests/production_readiness_test.cpp
+    tests/integration_test_runner.cpp
+)
+
+target_link_libraries(turbo_snail_integration_test
+    PRIVATE turbo_snail_core
+    PRIVATE turbo_snail_ui
+    PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+)
+
+# Multi-material test suite executable
+add_executable(turbo_snail_multi_material_test
+    tests/run_multi_material_tests.cpp
+    tests/multi_material_tests.cpp
+    tests/testing_framework.cpp
+    tests/test_helpers/performance_timer.cpp
+    tests/test_helpers/test_helpers.cpp
+)
+
+target_link_libraries(turbo_snail_multi_material_test
+    PRIVATE turbo_snail_core
+    PRIVATE turbo_snail_ui
+    PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+)
+
+# Comprehensive unit test suite executable
+add_executable(turbo_snail_comprehensive_unit_tests
+    tests/comprehensive_unit_tests.cpp
+    tests/testing_framework.cpp
+    tests/test_helpers/performance_timer.cpp
+    tests/test_helpers/test_helpers.cpp
+    engine/slicing/mesh_plane_intersection.cpp
+    engine/performance/memory_pool_optimization.cpp
+    engine/gpu/gpu_data_transfer_optimizer.cpp
+    input/parallel_file_loader.cpp
+    utils/memory_pool.cpp
+    utils/performance_timer.cpp
+)
+
+target_link_libraries(turbo_snail_comprehensive_unit_tests
+    PRIVATE turbo_snail_core
+    PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+)
+
+# Comprehensive integration test suite executable
+add_executable(turbo_snail_comprehensive_integration_tests
+    tests/comprehensive_integration_tests.cpp
+    tests/testing_framework.cpp
+    tests/test_helpers/performance_timer.cpp
+    tests/test_helpers/test_helpers.cpp
+    engine/slicing/mesh_plane_intersection.cpp
+    engine/performance/memory_pool_optimization.cpp
+    engine/gpu/gpu_data_transfer_optimizer.cpp
+    input/parallel_file_loader.cpp
+    utils/memory_pool.cpp
+    utils/performance_timer.cpp
+)
+
+target_link_libraries(turbo_snail_comprehensive_integration_tests
+    PRIVATE turbo_snail_core
+    PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+)
+
+# Automated performance benchmarking executable
+add_executable(turbo_snail_performance_benchmarks
+    tests/automated_performance_benchmarks.cpp
+    tests/testing_framework.cpp
+    tests/comprehensive_performance_benchmarks.cpp
+    tests/test_helpers/performance_timer.cpp
+    tests/test_helpers/test_helpers.cpp
+    engine/slicing/mesh_plane_intersection.cpp
+    engine/performance/memory_pool_optimization.cpp
+    engine/gpu/gpu_data_transfer_optimizer.cpp
+    input/parallel_file_loader.cpp
+    utils/memory_pool.cpp
+    utils/performance_timer.cpp
+)
+
+# Baseline benchmark suite for performance validation
+add_executable(turbo_snail_baseline_benchmarks
+    run_baseline_benchmarks.cpp
+    tests/baseline_benchmark_suite.cpp
+    tests/testing_framework.cpp
+    tests/performance_benchmarks.cpp
+    tests/test_helpers/performance_timer.cpp
+    tests/test_helpers/test_helpers.cpp
+    engine/slice_engine.cpp
+    engine/layer_system.cpp
+    engine/gpu_slicer.cpp
+    engine/slicing/mesh_plane_intersection.cpp
+    engine/algorithms/advanced_layer_generator.cpp
+    engine/algorithms/tree_support_generator.cpp
+    input/multi_format_loader.cpp
+    utils/logging.cpp
+    utils/performance_timer.cpp
+)
+
+target_link_libraries(turbo_snail_performance_benchmarks
+    PRIVATE turbo_snail_core
+    PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+)
+
+target_link_libraries(turbo_snail_baseline_benchmarks
+    PRIVATE turbo_snail_core
+    PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+)
+
+# Final benchmark executable
+add_executable(turbo_snail_final_benchmark
+    tests/performance/final_benchmark.cpp
+    tests/integration/end_to_end_test.cpp
+    tests/performance_benchmarks.cpp
+    tests/test_helpers/performance_timer.cpp
+)
+
+target_link_libraries(turbo_snail_final_benchmark
+    PRIVATE turbo_snail_core
+    PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+)
+
+# Comprehensive test reporting system executable
+add_executable(turbo_snail_test_reporting
+    tests/comprehensive_test_reporting.cpp
+    tests/testing_framework.cpp
+    tests/automated_performance_benchmarks.cpp
+    tests/regression_detection_framework.cpp
+    tests/test_data_generation_system.cpp
+    tests/continuous_testing_pipeline.cpp
+    tests/comprehensive_performance_benchmarks.cpp
+    tests/test_helpers/performance_timer.cpp
+    tests/test_helpers/test_helpers.cpp
+    engine/slicing/mesh_plane_intersection.cpp
+    engine/performance/memory_pool_optimization.cpp
+    engine/gpu/gpu_data_transfer_optimizer.cpp
+    input/parallel_file_loader.cpp
+    utils/memory_pool.cpp
+    utils/performance_timer.cpp
+)
+
+target_link_libraries(turbo_snail_test_reporting
+    PRIVATE turbo_snail_core
+    PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+)
+
 # Apply common properties to all targets
 foreach(target
     turbo_snail_core
@@ -488,9 +750,22 @@ foreach(target
     turbo_snail_simple_memory_test
     turbo_snail_test_runner
     turbo_snail_perf_test
+    turbo_snail_performance_validation
+    turbo_snail_integration_test
+    turbo_snail_multi_material_test
+    turbo_snail_comprehensive_unit_tests
+    turbo_snail_comprehensive_integration_tests
+    turbo_snail_performance_benchmarks
+    turbo_snail_final_benchmark
+    turbo_snail_test_reporting
+    turbo_snail_api_server
+    turbo_snail_mobile_api_test
+    turbo_snail_qa_framework
+    turbo_snail_qa_tests
+    turbo_snail_continuous_testing
 )
 
-    set_target_properties(${target} PROPERTIES
+  set_target_properties(${target} PROPERTIES
         CXX_STANDARD 17
         CXX_STANDARD_REQUIRED ON
         CXX_EXTENSIONS OFF
@@ -567,14 +842,98 @@ include(FeatureSummary)
 feature_summary(WHAT ALL)
 
 # Calibration System
-add_subdirectory(calibration)
+# add_subdirectory(calibration) - Disabled until directory exists
 
 # Calibration Examples
 if(TURBOSNAIL_BUILD_EXAMPLES)
     add_subdirectory(examples)
 endif()
 
+# QA Framework - Comprehensive testing infrastructure
+set(TURBOSNAIL_QA_SOURCES
+    qa/comprehensive_qa_framework.cpp
+    qa/quality_metrics.cpp
+    qa/test_data_manager.cpp
+    qa/performance_profiler.cpp
+    qa/memory_leak_detector.cpp
+    qa/security_scanner.cpp
+)
+
+set(TURBOSNAIL_QA_HEADERS
+    qa/comprehensive_qa_framework.hpp
+    qa/quality_metrics.hpp
+    qa/test_data_manager.hpp
+    qa/performance_profiler.hpp
+    qa/memory_leak_detector.hpp
+    qa/security_scanner.hpp
+)
+
+# QA Framework executable
+add_executable(turbo_snail_qa_framework
+    qa/qa_main.cpp
+    ${TURBOSNAIL_QA_SOURCES}
+    ${TURBOSNAIL_QA_HEADERS}
+)
+
+target_link_libraries(turbo_snail_qa_framework
+    PRIVATE turbo_snail_core
+    PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+)
+
+# Quality assurance test runner
+add_executable(turbo_snail_qa_tests
+    qa/qa_test_runner.cpp
+    ${TURBOSNAIL_QA_SOURCES}
+    ${TURBOSNAIL_QA_HEADERS}
+)
+
+# Integration and QA runner (comprehensive framework)
+add_executable(turbo_snail_qa_runner
+    qa/turbo_snail_qa_main.cpp
+    qa/integration_qa_runner.cpp
+    qa/automated_build_verification.cpp
+    qa/performance_regression_detection.cpp
+    qa/comprehensive_memory_leak_detection.cpp
+    qa/thread_safety_validation.cpp
+    qa/production_readiness_validation.cpp
+    ${TURBOSNAIL_QA_SOURCES}
+    ${TURBOSNAIL_QA_HEADERS}
+)
+
+target_link_libraries(turbo_snail_qa_tests
+    PRIVATE turbo_snail_core
+    PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+)
+
+target_link_libraries(turbo_snail_qa_runner
+    PRIVATE turbo_snail_core
+    PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+)
+
+# Continuous Integration Pipeline executable
+add_executable(turbo_snail_continuous_testing
+    tests/continuous_testing_pipeline.cpp
+    tests/testing_framework.cpp
+    tests/comprehensive_performance_benchmarks.cpp
+    tests/regression_detection_framework.cpp
+    tests/comprehensive_memory_leak_tests.cpp
+    tests/comprehensive_qa_framework.cpp
+    tests/test_helpers/performance_timer.cpp
+    tests/test_helpers/test_helpers.cpp
+    engine/slicing/mesh_plane_intersection.cpp
+    engine/performance/memory_pool_optimization.cpp
+    engine/gpu/gpu_data_transfer_optimizer.cpp
+    input/parallel_file_loader.cpp
+    utils/memory_pool.cpp
+    utils/performance_timer.cpp
+)
+
+target_link_libraries(turbo_snail_continuous_testing
+    PRIVATE turbo_snail_core
+    PRIVATE ${TURBOSNAIL_OPTIONAL_LIBRARIES}
+)
+
 # Calibration Tests
 if(TURBOSNAIL_BUILD_TESTS)
-    add_subdirectory(tests/calibration)
+    # add_subdirectory(tests/calibration) - Disabled until directory exists
 endif()

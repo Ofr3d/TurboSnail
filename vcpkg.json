@@ -31,7 +31,22 @@
       "dependencies": [
         "openssl",
         "curl",
-        "cpp-httplib"
+        "cpp-httplib",
+        "websocketpp",
+        "zlib"
+      ]
+    },
+    "mobile": {
+      "description": "Mobile ecosystem features",
+      "dependencies": [
+        "openssl",
+        "curl",
+        "cpp-httplib",
+        "websocketpp",
+        "zlib",
+        "jwt-cpp",
+        "sqlite3",
+        "libuv"
       ]
     },
     "cloud": {
@@ -62,6 +77,7 @@
   "default-features": [
     "gui",
     "networking",
+    "mobile",
     "test"
   ]
 }

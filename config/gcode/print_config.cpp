@@ -7,25 +7,124 @@
 #include <iomanip>
 #include <nlohmann/json.hpp>
 #include <ctime>
+#include <unordered_map>
 
 namespace turbo_snail {
 namespace config {
 
 bool PrintConfig::validate() const {
-    return get_validation_errors().empty();
+    // Check basic validation errors
+    if (!get_validation_errors().empty()) {
+        return false;
+    }
+
+    // Check physics-based validation
+    if (!validate_motion_constraints()) {
+        return false;
+    }
+    if (!validate_thermal_constraints()) {
+        return false;
+    }
+    if (!validate_flow_constraints()) {
+        return false;
+    }
+    if (!validate_material_constraints()) {
+        return false;
+    }
+    if (!validate_quality_constraints()) {
+        return false;
+    }
+
+    return true;
 }
 
 std::vector<std::string> PrintConfig::get_validation_errors() const {
     std::vector<std::string> errors;
-    
+
+    // Basic validation
     if (layer_height <= 0) errors.push_back("Layer height must be positive");
     if (line_width <= 0) errors.push_back("Line width must be positive");
     if (nozzle_diameter <= 0) errors.push_back("Nozzle diameter must be positive");
     if (print_speed <= 0) errors.push_back("Print speed must be positive");
     if (nozzle_temperature < 0) errors.push_back("Nozzle temperature cannot be negative");
     if (infill_density < 0 || infill_density > 1) errors.push_back("Infill density must be between 0 and 1");
-    
+
+    // Motion control validation
+    if (max_acceleration <= 0) errors.push_back("Maximum acceleration must be positive");
+    if (max_jerk <= 0) errors.push_back("Maximum jerk must be positive");
+    if (travel_acceleration <= 0) errors.push_back("Travel acceleration must be positive");
+    if (outer_wall_acceleration <= 0) errors.push_back("Outer wall acceleration must be positive");
+    if (pressure_advance_factor < 0) errors.push_back("Pressure advance factor cannot be negative");
+
+    // Material science validation
+    if (filament_diameter <= 0) errors.push_back("Filament diameter must be positive");
+    if (filament_density <= 0) errors.push_back("Filament density must be positive");
+    if (thermal_conductivity <= 0) errors.push_back("Thermal conductivity must be positive");
+    if (tensile_strength <= 0) errors.push_back("Tensile strength must be positive");
+
+    // Quality optimization validation
+    if (surface_roughness_target <= 0) errors.push_back("Surface roughness target must be positive");
+    if (xy_dimensional_tolerance <= 0) errors.push_back("XY dimensional tolerance must be positive");
+    if (feature_recognition_threshold <= 0) errors.push_back("Feature recognition threshold must be positive");
+
     return errors;
+}
+
+std::vector<std::string> PrintConfig::get_physics_warnings() const {
+    std::vector<std::string> warnings;
+
+    // Motion constraint warnings
+    if (outer_wall_acceleration > max_acceleration) {
+        warnings.push_back("Outer wall acceleration exceeds maximum printer acceleration");
+    }
+    if (bridge_speed > bridge_velocity_limit) {
+        warnings.push_back("Bridge speed exceeds velocity limit - may cause poor quality");
+    }
+    if (pressure_advance_factor > 0.1 && enable_pressure_advance) {
+        warnings.push_back("High pressure advance factor may cause over-extrusion");
+    }
+
+    // Thermal constraint warnings
+    if (nozzle_temperature > thermal_degradation_temperature - 50) {
+        warnings.push_back("Nozzle temperature close to material degradation point");
+    }
+    if (bed_temperature > glass_transition_temp + 20) {
+        warnings.push_back("Bed temperature may cause material softening");
+    }
+
+    // Flow constraint warnings
+    double required_flow = line_width * layer_height * print_speed;
+    if (required_flow > volumetric_flow_limit) {
+        warnings.push_back("Required volumetric flow exceeds hotend capability");
+    }
+
+    return warnings;
+}
+
+std::vector<std::string> PrintConfig::get_optimization_suggestions() const {
+    std::vector<std::string> suggestions;
+
+    // Speed optimization
+    if (outer_wall_speed < 30.0 && print_speed > 60.0) {
+        suggestions.push_back("Consider increasing outer wall speed for better print time");
+    }
+
+    // Quality optimization
+    if (layer_height > 0.25 && surface_roughness_target < 0.2) {
+        suggestions.push_back("Consider reducing layer height for better surface quality");
+    }
+
+    // Efficiency optimization
+    if (infill_density > 0.3 && infill_speed < 60.0) {
+        suggestions.push_back("Consider increasing infill speed for better efficiency");
+    }
+
+    // Material optimization
+    if (nozzle_temperature < melting_temperature - 50) {
+        suggestions.push_back("Consider increasing nozzle temperature for better layer adhesion");
+    }
+
+    return suggestions;
 }
 
 PrintConfig PrintConfig::get_quality_preset(PrintQuality quality, double nozzle_diameter) {
@@ -110,7 +209,114 @@ bool PrintConfig::save_to_file(const std::string& filepath) const {
     file << "max_acceleration=" << max_acceleration << "\n";
     file << "max_jerk=" << max_jerk << "\n";
     file << "volumetric_flow_limit=" << volumetric_flow_limit << "\n\n";
-    
+
+    // WEEK 1: Advanced motion control parameters
+    file << "# Advanced Motion Control Parameters\n";
+    file << "travel_acceleration=" << travel_acceleration << "\n";
+    file << "retraction_acceleration=" << retraction_acceleration << "\n";
+    file << "extruder_acceleration=" << extruder_acceleration << "\n";
+    file << "outer_wall_acceleration=" << outer_wall_acceleration << "\n";
+    file << "inner_wall_acceleration=" << inner_wall_acceleration << "\n";
+    file << "infill_acceleration=" << infill_acceleration << "\n";
+    file << "top_surface_acceleration=" << top_surface_acceleration << "\n";
+    file << "bridge_acceleration=" << bridge_acceleration << "\n";
+    file << "first_layer_acceleration=" << first_layer_acceleration << "\n";
+    file << "support_acceleration=" << support_acceleration << "\n\n";
+
+    file << "# Advanced Jerk Control\n";
+    file << "travel_jerk=" << travel_jerk << "\n";
+    file << "retraction_jerk=" << retraction_jerk << "\n";
+    file << "extruder_jerk=" << extruder_jerk << "\n";
+    file << "pressure_advance_jerk=" << pressure_advance_jerk << "\n";
+    file << "outer_wall_jerk=" << outer_wall_jerk << "\n";
+    file << "inner_wall_jerk=" << inner_wall_jerk << "\n\n";
+
+    file << "# Pressure Advance Parameters\n";
+    file << "pressure_advance_factor=" << pressure_advance_factor << "\n";
+    file << "enable_pressure_advance=" << (enable_pressure_advance ? "true" : "false") << "\n";
+    file << "pressure_advance_smooth_time=" << pressure_advance_smooth_time << "\n";
+    file << "pressure_advance_extruder_factor=" << pressure_advance_extruder_factor << "\n";
+    file << "pressure_advance_speed_threshold=" << pressure_advance_speed_threshold << "\n";
+    file << "pressure_advance_cross_section=" << pressure_advance_cross_section << "\n\n";
+
+    file << "# Velocity Limits\n";
+    file << "outer_wall_velocity_limit=" << outer_wall_velocity_limit << "\n";
+    file << "inner_wall_velocity_limit=" << inner_wall_velocity_limit << "\n";
+    file << "bridge_velocity_limit=" << bridge_velocity_limit << "\n";
+    file << "small_feature_velocity_limit=" << small_feature_velocity_limit << "\n";
+    file << "acceleration_to_deceleration_ratio=" << acceleration_to_deceleration_ratio << "\n\n";
+
+    file << "# Vibration Control\n";
+    file << "resonance_frequency=" << resonance_frequency << "\n";
+    file << "enable_input_shaping=" << (enable_input_shaping ? "true" : "false") << "\n";
+    file << "vibration_damping=" << vibration_damping << "\n";
+    file << "enable_dynamic_acceleration_adjustment=" << (enable_dynamic_acceleration_adjustment ? "true" : "false") << "\n\n";
+
+    // WEEK 2: Material science parameters
+    file << "# Material Science Parameters\n";
+    file << "filament_diameter=" << filament_diameter << "\n";
+    file << "filament_density=" << filament_density << "\n";
+    file << "flow_rate=" << flow_rate << "\n";
+    file << "flow_ratio=" << flow_ratio << "\n";
+    file << "extrusion_multiplier=" << extrusion_multiplier << "\n";
+    file << "filament_pressure=" << filament_pressure << "\n";
+    file << "viscosity_factor=" << viscosity_factor << "\n";
+    file << "flow_temperature_coefficient=" << flow_temperature_coefficient << "\n\n";
+
+    file << "# Thermal Properties\n";
+    file << "thermal_conductivity=" << thermal_conductivity << "\n";
+    file << "heat_capacity=" << heat_capacity << "\n";
+    file << "glass_transition_temp=" << glass_transition_temp << "\n";
+    file << "melting_temperature=" << melting_temperature << "\n";
+    file << "thermal_expansion_coefficient=" << thermal_expansion_coefficient << "\n";
+    file << "cooling_rate=" << cooling_rate << "\n";
+    file << "thermal_diffusivity=" << thermal_diffusivity << "\n\n";
+
+    file << "# Mechanical Properties\n";
+    file << "tensile_strength=" << tensile_strength << "\n";
+    file << "elastic_modulus=" << elastic_modulus << "\n";
+    file << "shear_modulus=" << shear_modulus << "\n";
+    file << "poisson_ratio=" << poisson_ratio << "\n";
+    file << "yield_strength=" << yield_strength << "\n";
+    file << "flexural_strength=" << flexural_strength << "\n";
+    file << "impact_strength=" << impact_strength << "\n\n";
+
+    file << "# Moisture and Degradation\n";
+    file << "moisture_absorption_rate=" << moisture_absorption_rate << "\n";
+    file << "hydrolysis_rate=" << hydrolysis_rate << "\n";
+    file << "thermal_degradation_temperature=" << thermal_degradation_temperature << "\n";
+    file << "oxidation_rate=" << oxidation_rate << "\n";
+    file << "material_age_factor=" << material_age_factor << "\n\n";
+
+    // WEEK 3: Quality optimization parameters
+    file << "# Quality Optimization Parameters\n";
+    file << "surface_roughness_target=" << surface_roughness_target << "\n";
+    file << "layer_smoothness_factor=" << layer_smoothness_factor << "\n";
+    file << "overhang_surface_quality=" << overhang_surface_quality << "\n";
+    file << "top_surface_smoothness=" << top_surface_smoothness << "\n";
+    file << "wall_smoothness=" << wall_smoothness << "\n\n";
+
+    file << "# Dimensional Accuracy\n";
+    file << "xy_dimensional_tolerance=" << xy_dimensional_tolerance << "\n";
+    file << "z_dimensional_tolerance=" << z_dimensional_tolerance << "\n";
+    file << "hole_size_tolerance=" << hole_size_tolerance << "\n";
+    file << "feature_size_tolerance=" << feature_size_tolerance << "\n";
+    file << "dimensional_stability_factor=" << dimensional_stability_factor << "\n\n";
+
+    file << "# Strength Optimization\n";
+    file << "layer_adhesion_factor=" << layer_adhesion_factor << "\n";
+    file << "infill_shell_bonding=" << infill_shell_bonding << "\n";
+    file << "tensile_strength_target=" << tensile_strength_target << "\n";
+    file << "impact_resistance_target=" << impact_resistance_target << "\n";
+    file << "fatigue_resistance=" << fatigue_resistance << "\n\n";
+
+    file << "# Precision Control\n";
+    file << "feature_recognition_threshold=" << feature_recognition_threshold << "\n";
+    file << "gap_filling_precision=" << gap_filling_precision << "\n";
+    file << "thin_wall_handling=" << thin_wall_handling << "\n";
+    file << "corner_sharpness=" << corner_sharpness << "\n";
+    file << "detail_resolution=" << detail_resolution << "\n\n";
+
     // Temperature settings
     file << "# Temperature Settings (°C)\n";
     file << "nozzle_temperature=" << nozzle_temperature << "\n";
@@ -451,7 +657,189 @@ bool ConfigManager::parse_config_line(const std::string& line) {
             print_config_.volumetric_flow_limit = std::stod(value);
         } else if (key == "max_volumetric_speed") {
             print_config_.max_volumetric_speed = std::stod(value);
-        
+
+        // WEEK 1: Advanced motion control parameters
+        } else if (key == "travel_acceleration") {
+            print_config_.travel_acceleration = std::stod(value);
+        } else if (key == "retraction_acceleration") {
+            print_config_.retraction_acceleration = std::stod(value);
+        } else if (key == "extruder_acceleration") {
+            print_config_.extruder_acceleration = std::stod(value);
+        } else if (key == "outer_wall_acceleration") {
+            print_config_.outer_wall_acceleration = std::stod(value);
+        } else if (key == "inner_wall_acceleration") {
+            print_config_.inner_wall_acceleration = std::stod(value);
+        } else if (key == "infill_acceleration") {
+            print_config_.infill_acceleration = std::stod(value);
+        } else if (key == "top_surface_acceleration") {
+            print_config_.top_surface_acceleration = std::stod(value);
+        } else if (key == "bridge_acceleration") {
+            print_config_.bridge_acceleration = std::stod(value);
+        } else if (key == "first_layer_acceleration") {
+            print_config_.first_layer_acceleration = std::stod(value);
+        } else if (key == "support_acceleration") {
+            print_config_.support_acceleration = std::stod(value);
+
+        // Advanced jerk control
+        } else if (key == "travel_jerk") {
+            print_config_.travel_jerk = std::stod(value);
+        } else if (key == "retraction_jerk") {
+            print_config_.retraction_jerk = std::stod(value);
+        } else if (key == "extruder_jerk") {
+            print_config_.extruder_jerk = std::stod(value);
+        } else if (key == "pressure_advance_jerk") {
+            print_config_.pressure_advance_jerk = std::stod(value);
+        } else if (key == "outer_wall_jerk") {
+            print_config_.outer_wall_jerk = std::stod(value);
+        } else if (key == "inner_wall_jerk") {
+            print_config_.inner_wall_jerk = std::stod(value);
+
+        // Pressure advance parameters
+        } else if (key == "pressure_advance_factor") {
+            print_config_.pressure_advance_factor = std::stod(value);
+        } else if (key == "enable_pressure_advance") {
+            print_config_.enable_pressure_advance = (value == "true");
+        } else if (key == "pressure_advance_smooth_time") {
+            print_config_.pressure_advance_smooth_time = std::stod(value);
+        } else if (key == "pressure_advance_extruder_factor") {
+            print_config_.pressure_advance_extruder_factor = std::stod(value);
+        } else if (key == "pressure_advance_speed_threshold") {
+            print_config_.pressure_advance_speed_threshold = std::stod(value);
+        } else if (key == "pressure_advance_cross_section") {
+            print_config_.pressure_advance_cross_section = std::stod(value);
+
+        // Velocity limits
+        } else if (key == "outer_wall_velocity_limit") {
+            print_config_.outer_wall_velocity_limit = std::stod(value);
+        } else if (key == "inner_wall_velocity_limit") {
+            print_config_.inner_wall_velocity_limit = std::stod(value);
+        } else if (key == "bridge_velocity_limit") {
+            print_config_.bridge_velocity_limit = std::stod(value);
+        } else if (key == "small_feature_velocity_limit") {
+            print_config_.small_feature_velocity_limit = std::stod(value);
+        } else if (key == "acceleration_to_deceleration_ratio") {
+            print_config_.acceleration_to_deceleration_ratio = std::stod(value);
+
+        // Vibration control
+        } else if (key == "resonance_frequency") {
+            print_config_.resonance_frequency = std::stod(value);
+        } else if (key == "enable_input_shaping") {
+            print_config_.enable_input_shaping = (value == "true");
+        } else if (key == "vibration_damping") {
+            print_config_.vibration_damping = std::stod(value);
+        } else if (key == "enable_dynamic_acceleration_adjustment") {
+            print_config_.enable_dynamic_acceleration_adjustment = (value == "true");
+
+        // WEEK 2: Material science parameters
+        } else if (key == "filament_diameter") {
+            print_config_.filament_diameter = std::stod(value);
+        } else if (key == "filament_density") {
+            print_config_.filament_density = std::stod(value);
+        } else if (key == "flow_rate") {
+            print_config_.flow_rate = std::stod(value);
+        } else if (key == "flow_ratio") {
+            print_config_.flow_ratio = std::stod(value);
+        } else if (key == "extrusion_multiplier") {
+            print_config_.extrusion_multiplier = std::stod(value);
+        } else if (key == "filament_pressure") {
+            print_config_.filament_pressure = std::stod(value);
+        } else if (key == "viscosity_factor") {
+            print_config_.viscosity_factor = std::stod(value);
+        } else if (key == "flow_temperature_coefficient") {
+            print_config_.flow_temperature_coefficient = std::stod(value);
+
+        // Thermal properties
+        } else if (key == "thermal_conductivity") {
+            print_config_.thermal_conductivity = std::stod(value);
+        } else if (key == "heat_capacity") {
+            print_config_.heat_capacity = std::stod(value);
+        } else if (key == "glass_transition_temp") {
+            print_config_.glass_transition_temp = std::stod(value);
+        } else if (key == "melting_temperature") {
+            print_config_.melting_temperature = std::stod(value);
+        } else if (key == "thermal_expansion_coefficient") {
+            print_config_.thermal_expansion_coefficient = std::stod(value);
+        } else if (key == "cooling_rate") {
+            print_config_.cooling_rate = std::stod(value);
+        } else if (key == "thermal_diffusivity") {
+            print_config_.thermal_diffusivity = std::stod(value);
+
+        // Mechanical properties
+        } else if (key == "tensile_strength") {
+            print_config_.tensile_strength = std::stod(value);
+        } else if (key == "elastic_modulus") {
+            print_config_.elastic_modulus = std::stod(value);
+        } else if (key == "shear_modulus") {
+            print_config_.shear_modulus = std::stod(value);
+        } else if (key == "poisson_ratio") {
+            print_config_.poisson_ratio = std::stod(value);
+        } else if (key == "yield_strength") {
+            print_config_.yield_strength = std::stod(value);
+        } else if (key == "flexural_strength") {
+            print_config_.flexural_strength = std::stod(value);
+        } else if (key == "impact_strength") {
+            print_config_.impact_strength = std::stod(value);
+
+        // Moisture and degradation
+        } else if (key == "moisture_absorption_rate") {
+            print_config_.moisture_absorption_rate = std::stod(value);
+        } else if (key == "hydrolysis_rate") {
+            print_config_.hydrolysis_rate = std::stod(value);
+        } else if (key == "thermal_degradation_temperature") {
+            print_config_.thermal_degradation_temperature = std::stod(value);
+        } else if (key == "oxidation_rate") {
+            print_config_.oxidation_rate = std::stod(value);
+        } else if (key == "material_age_factor") {
+            print_config_.material_age_factor = std::stod(value);
+
+        // WEEK 3: Quality optimization parameters
+        } else if (key == "surface_roughness_target") {
+            print_config_.surface_roughness_target = std::stod(value);
+        } else if (key == "layer_smoothness_factor") {
+            print_config_.layer_smoothness_factor = std::stod(value);
+        } else if (key == "overhang_surface_quality") {
+            print_config_.overhang_surface_quality = std::stod(value);
+        } else if (key == "top_surface_smoothness") {
+            print_config_.top_surface_smoothness = std::stod(value);
+        } else if (key == "wall_smoothness") {
+            print_config_.wall_smoothness = std::stod(value);
+
+        // Dimensional accuracy
+        } else if (key == "xy_dimensional_tolerance") {
+            print_config_.xy_dimensional_tolerance = std::stod(value);
+        } else if (key == "z_dimensional_tolerance") {
+            print_config_.z_dimensional_tolerance = std::stod(value);
+        } else if (key == "hole_size_tolerance") {
+            print_config_.hole_size_tolerance = std::stod(value);
+        } else if (key == "feature_size_tolerance") {
+            print_config_.feature_size_tolerance = std::stod(value);
+        } else if (key == "dimensional_stability_factor") {
+            print_config_.dimensional_stability_factor = std::stod(value);
+
+        // Strength optimization
+        } else if (key == "layer_adhesion_factor") {
+            print_config_.layer_adhesion_factor = std::stod(value);
+        } else if (key == "infill_shell_bonding") {
+            print_config_.infill_shell_bonding = std::stod(value);
+        } else if (key == "tensile_strength_target") {
+            print_config_.tensile_strength_target = std::stod(value);
+        } else if (key == "impact_resistance_target") {
+            print_config_.impact_resistance_target = std::stod(value);
+        } else if (key == "fatigue_resistance") {
+            print_config_.fatigue_resistance = std::stod(value);
+
+        // Precision control
+        } else if (key == "feature_recognition_threshold") {
+            print_config_.feature_recognition_threshold = std::stod(value);
+        } else if (key == "gap_filling_precision") {
+            print_config_.gap_filling_precision = std::stod(value);
+        } else if (key == "thin_wall_handling") {
+            print_config_.thin_wall_handling = std::stod(value);
+        } else if (key == "corner_sharpness") {
+            print_config_.corner_sharpness = std::stod(value);
+        } else if (key == "detail_resolution") {
+            print_config_.detail_resolution = std::stod(value);
+
         // Temperature settings
         } else if (key == "nozzle_temperature") {
             print_config_.nozzle_temperature = std::stod(value);
@@ -833,13 +1221,190 @@ std::vector<std::string> ConfigManager::get_history_description() const {
 
 // Import/Export methods
 bool ConfigManager::import_orcaslicer_config(const std::string& config_file) {
-    utils::Logger::instance().info("OrcaSlicer config import not yet implemented: " + config_file);
-    return false; // TODO: Implement OrcaSlicer compatibility
+    utils::Logger::instance().info("Importing OrcaSlicer config from: " + config_file);
+
+    try {
+        // Read JSON configuration file
+        std::ifstream file(config_file);
+        if (!file.is_open()) {
+            utils::Logger::instance().error("Could not open OrcaSlicer config file: " + config_file);
+            return false;
+        }
+
+        nlohmann::json config_json;
+        file >> config_json;
+        file.close();
+
+        // Map OrcaSlicer parameters to TurboSnail parameters
+        std::unordered_map<std::string, std::string> parameter_map = {
+            // Quality parameters
+            {"layer_height", "layer_height"},
+            {"first_layer_height", "first_layer_height"},
+            {"perimeters", "perimeters"},
+            {"top_shell_layers", "top_solid_layers"},
+            {"bottom_shell_layers", "bottom_solid_layers"},
+            {"infill_density", "infill_density"},
+
+            // Speed parameters
+            {"outer_wall_speed", "outer_wall_speed"},
+            {"inner_wall_speed", "inner_wall_speed"},
+            {"sparse_infill_speed", "infill_speed"},
+            {"internal_solid_infill_speed", "solid_infill_speed"},
+            {"top_surface_speed", "top_solid_infill_speed"},
+            {"support_speed", "support_speed"},
+
+            // Temperature parameters
+            {"nozzle_temperature", "nozzle_temperature"},
+            {"nozzle_temperature_initial_layer", "first_layer_temperature"},
+            {"bed_temperature", "bed_temperature"},
+            {"bed_temperature_initial_layer", "first_layer_bed_temperature"},
+
+            // Material parameters
+            {"filament_diameter", "filament_diameter"},
+            {"filament_flow", "flow_rate"},
+            {"filament_max_volumetric_speed", "max_volumetric_speed"},
+
+            // Retraction parameters
+            {"retraction_minimum_travel", "retraction_minimum_travel"},
+            {"retraction_speed", "retraction_speed"},
+            {"retraction_distance", "retraction_distance"},
+            {"deretraction_speed", "deretraction_speed"},
+
+            // Printer parameters
+            {"machine_max_acceleration_extruding", "extruder_acceleration"},
+            {"machine_max_acceleration_retracting", "retraction_acceleration"},
+            {"machine_max_acceleration_travel", "travel_acceleration"},
+            {"machine_max_jerk_xy", "jerk_xy"},
+            {"machine_max_jerk_z", "jerk_z"},
+            {"machine_max_jerk_e", "jerk_e"}
+        };
+
+        size_t imported_params = 0;
+        for (const auto& [orcaslicer_key, turbosnail_key] : parameter_map) {
+            if (config_json.contains(orcaslicer_key)) {
+                try {
+                    auto value = config_json[orcaslicer_key];
+                    if (value.is_number()) {
+                        double double_val = value.get<double>();
+                        // Apply the parameter to the config
+                        if (turbosnail_key == "layer_height") set_layer_height(double_val);
+                        else if (turbosnail_key == "first_layer_height") set_first_layer_height(double_val);
+                        else if (turbosnail_key == "perimeters") set_perimeters(static_cast<int>(double_val));
+                        else if (turbosnail_key == "top_solid_layers") set_top_solid_layers(static_cast<int>(double_val));
+                        else if (turbosnail_key == "bottom_solid_layers") set_bottom_solid_layers(static_cast<int>(double_val));
+                        else if (turbosnail_key == "infill_density") set_infill_density(double_val / 100.0); // OrcaSlicer uses percentage
+                        else if (turbosnail_key == "outer_wall_speed") set_outer_wall_speed(double_val);
+                        else if (turbosnail_key == "inner_wall_speed") set_inner_wall_speed(double_val);
+                        else if (turbosnail_key == "infill_speed") set_infill_speed(double_val);
+                        else if (turbosnail_key == "solid_infill_speed") set_solid_infill_speed(double_val);
+                        else if (turbosnail_key == "top_solid_infill_speed") set_top_solid_infill_speed(double_val);
+                        else if (turbosnail_key == "support_speed") set_support_speed(double_val);
+                        else if (turbosnail_key == "nozzle_temperature") set_nozzle_temperature(double_val);
+                        else if (turbosnail_key == "first_layer_temperature") set_first_layer_temperature(double_val);
+                        else if (turbosnail_key == "bed_temperature") set_bed_temperature(double_val);
+                        else if (turbosnail_key == "first_layer_bed_temperature") set_first_layer_bed_temperature(double_val);
+                        else if (turbosnail_key == "filament_diameter") set_filament_diameter(double_val);
+                        else if (turbosnail_key == "flow_rate") set_flow_rate(double_val);
+                        else if (turbosnail_key == "max_volumetric_speed") set_max_volumetric_speed(double_val);
+                        else if (turbosnail_key == "retraction_minimum_travel") set_retraction_minimum_travel(double_val);
+                        else if (turbosnail_key == "retraction_speed") set_retraction_speed(double_val);
+                        else if (turbosnail_key == "retraction_distance") set_retraction_distance(double_val);
+                        else if (turbosnail_key == "deretraction_speed") set_deretraction_speed(double_val);
+                        else if (turbosnail_key == "extruder_acceleration") set_extruder_acceleration(double_val);
+                        else if (turbosnail_key == "retraction_acceleration") set_retraction_acceleration(double_val);
+                        else if (turbosnail_key == "travel_acceleration") set_travel_acceleration(double_val);
+                        else if (turbosnail_key == "jerk_xy") set_jerk_xy(double_val);
+                        else if (turbosnail_key == "jerk_z") set_jerk_z(double_val);
+                        else if (turbosnail_key == "jerk_e") set_jerk_e(double_val);
+
+                        imported_params++;
+                    }
+                } catch (const std::exception& e) {
+                    utils::Logger::instance().warning("Failed to import parameter " + orcaslicer_key + ": " + e.what());
+                }
+            }
+        }
+
+        utils::Logger::instance().info("Successfully imported " + std::to_string(imported_params) + " parameters from OrcaSlicer config");
+        return imported_params > 0;
+
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Error importing OrcaSlicer config: " + std::string(e.what()));
+        return false;
+    }
 }
 
 bool ConfigManager::export_orcaslicer_config(const std::string& config_file) const {
-    utils::Logger::instance().info("OrcaSlicer config export not yet implemented: " + config_file);
-    return false; // TODO: Implement OrcaSlicer compatibility
+    utils::Logger::instance().info("Exporting OrcaSlicer config to: " + config_file);
+
+    try {
+        nlohmann::json config_json;
+
+        // Map TurboSnail parameters to OrcaSlicer parameters
+        config_json["layer_height"] = get_layer_height();
+        config_json["first_layer_height"] = get_first_layer_height();
+        config_json["perimeters"] = get_perimeters();
+        config_json["top_shell_layers"] = get_top_solid_layers();
+        config_json["bottom_shell_layers"] = get_bottom_solid_layers();
+        config_json["infill_density"] = get_infill_density() * 100.0; // Convert to percentage
+
+        // Speed parameters
+        config_json["outer_wall_speed"] = get_outer_wall_speed();
+        config_json["inner_wall_speed"] = get_inner_wall_speed();
+        config_json["sparse_infill_speed"] = get_infill_speed();
+        config_json["internal_solid_infill_speed"] = get_solid_infill_speed();
+        config_json["top_surface_speed"] = get_top_solid_infill_speed();
+        config_json["support_speed"] = get_support_speed();
+
+        // Temperature parameters
+        config_json["nozzle_temperature"] = get_nozzle_temperature();
+        config_json["nozzle_temperature_initial_layer"] = get_first_layer_temperature();
+        config_json["bed_temperature"] = get_bed_temperature();
+        config_json["bed_temperature_initial_layer"] = get_first_layer_bed_temperature();
+
+        // Material parameters
+        config_json["filament_diameter"] = get_filament_diameter();
+        config_json["filament_flow"] = get_flow_rate();
+        config_json["filament_max_volumetric_speed"] = get_max_volumetric_speed();
+
+        // Retraction parameters
+        config_json["retraction_minimum_travel"] = get_retraction_minimum_travel();
+        config_json["retraction_speed"] = get_retraction_speed();
+        config_json["retraction_distance"] = get_retraction_distance();
+        config_json["deretraction_speed"] = get_deretraction_speed();
+
+        // Printer parameters
+        config_json["machine_max_acceleration_extruding"] = get_extruder_acceleration();
+        config_json["machine_max_acceleration_retracting"] = get_retraction_acceleration();
+        config_json["machine_max_acceleration_travel"] = get_travel_acceleration();
+        config_json["machine_max_jerk_xy"] = get_jerk_xy();
+        config_json["machine_max_jerk_z"] = get_jerk_z();
+        config_json["machine_max_jerk_e"] = get_jerk_e();
+
+        // Add metadata
+        config_json["metadata"] = {
+            {"exporter", "TurboSnail"},
+            {"version", "1.0.0"},
+            {"export_timestamp", std::time(nullptr)}
+        };
+
+        // Write JSON to file
+        std::ofstream file(config_file);
+        if (!file.is_open()) {
+            utils::Logger::instance().error("Could not open OrcaSlicer config file for writing: " + config_file);
+            return false;
+        }
+
+        file << config_json.dump(4); // Pretty print with 4-space indentation
+        file.close();
+
+        utils::Logger::instance().info("Successfully exported OrcaSlicer config with " + std::to_string(config_json.size()) + " parameters");
+        return true;
+
+    } catch (const std::exception& e) {
+        utils::Logger::instance().error("Error exporting OrcaSlicer config: " + std::string(e.what()));
+        return false;
+    }
 }
 
 bool ConfigManager::export_settings_summary(const std::string& summary_file) const {
@@ -1066,6 +1631,218 @@ bool ConfigManager::json_to_config(const std::string& json_str) {
         utils::Logger::instance().error("JSON parsing failed: " + std::string(e.what()));
         return false;
     }
+}
+
+// Enhanced Physics Validation Methods for PrintConfig
+bool PrintConfig::validate_motion_constraints() const {
+    // Check acceleration constraints
+    if (outer_wall_acceleration > max_acceleration) return false;
+    if (travel_acceleration > max_acceleration * 1.5) return false; // Travel can be higher
+    if (retraction_acceleration > max_acceleration * 2.0) return false; // Retraction can be much higher
+
+    // Check velocity constraints
+    if (outer_wall_speed > outer_wall_velocity_limit) return false;
+    if (bridge_speed > bridge_velocity_limit) return false;
+
+    // Check jerk constraints
+    if (outer_wall_jerk > max_jerk) return false;
+    if (travel_jerk > max_jerk * 1.2) return false;
+
+    return true;
+}
+
+bool PrintConfig::validate_thermal_constraints() const {
+    // Check temperature constraints
+    if (nozzle_temperature >= thermal_degradation_temperature) return false;
+    if (nozzle_temperature < melting_temperature - 100) return false; // Too cold for proper melting
+    if (bed_temperature > glass_transition_temp + 30) return false; // Too hot for bed
+
+    // Check thermal gradients
+    double thermal_gradient = nozzle_temperature - bed_temperature;
+    if (thermal_gradient > 250) return false; // Too much thermal stress
+
+    return true;
+}
+
+bool PrintConfig::validate_flow_constraints() const {
+    // Calculate required volumetric flow
+    double cross_section_area = line_width * layer_height;
+    double required_flow = cross_section_area * print_speed;
+
+    // Check against hotend limits
+    if (required_flow > volumetric_flow_limit) return false;
+    if (required_flow > max_volumetric_speed) return false;
+
+    // Check pressure advance constraints
+    if (enable_pressure_advance) {
+        double max_pressure_advance_flow = 10.0; // mm³/s conservative limit
+        if (required_flow > max_pressure_advance_flow && pressure_advance_factor > 0.05) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+bool PrintConfig::validate_material_constraints() const {
+    // Check material property constraints
+    if (filament_density < 0.8 || filament_density > 2.0) return false; // Reasonable density range
+    if (thermal_conductivity < 0.1 || thermal_conductivity > 1.0) return false; // Reasonable thermal conductivity
+    if (tensile_strength < 10.0 || tensile_strength > 100.0) return false; // Reasonable strength range
+
+    // Check moisture constraints
+    if (moisture_absorption_rate > 0.1) return false; // Too hygroscopic for printing
+
+    return true;
+}
+
+bool PrintConfig::validate_quality_constraints() const {
+    // Check quality target feasibility
+    if (surface_roughness_target < 0.05 && layer_height > 0.2) return false; // Can't achieve smooth surface with thick layers
+    if (xy_dimensional_tolerance < 0.05 && line_width > 0.6) return false; // Can't achieve high precision with wide lines
+
+    // Check feature size constraints
+    if (feature_recognition_threshold < line_width * 2) return false; // Feature too small for nozzle
+
+    return true;
+}
+
+// Quality Scoring Methods
+double PrintConfig::get_print_quality_score() const {
+    double score = 100.0;
+
+    // Layer height impact on quality
+    if (layer_height <= 0.1) score += 20;
+    else if (layer_height <= 0.15) score += 10;
+    else if (layer_height <= 0.2) score += 5;
+    else if (layer_height > 0.3) score -= 20;
+
+    // Speed impact on quality
+    if (outer_wall_speed <= 30) score += 15;
+    else if (outer_wall_speed <= 50) score += 5;
+    else if (outer_wall_speed > 80) score -= 15;
+
+    // Temperature impact on quality
+    double optimal_temp = melting_temperature - 20;
+    double temp_diff = std::abs(nozzle_temperature - optimal_temp);
+    if (temp_diff <= 10) score += 10;
+    else if (temp_diff > 30) score -= 10;
+
+    return std::max(0.0, std::min(100.0, score));
+}
+
+double PrintConfig::get_print_speed_score() const {
+    double score = 100.0;
+
+    // Speed optimization score
+    if (print_speed >= 80) score += 20;
+    else if (print_speed >= 60) score += 10;
+    else if (print_speed < 30) score -= 20;
+
+    // Acceleration impact on speed
+    if (max_acceleration >= 5000) score += 10;
+    else if (max_acceleration < 2000) score -= 10;
+
+    // Infill speed optimization
+    if (infill_speed >= 100) score += 10;
+    else if (infill_speed < 60) score -= 10;
+
+    return std::max(0.0, std::min(100.0, score));
+}
+
+double PrintConfig::get_material_efficiency_score() const {
+    double score = 100.0;
+
+    // Infill efficiency
+    if (infill_density <= 0.1) score += 20;
+    else if (infill_density <= 0.2) score += 10;
+    else if (infill_density > 0.4) score -= 20;
+
+    // Wall efficiency
+    if (perimeter_count <= 2) score += 10;
+    else if (perimeter_count > 4) score -= 10;
+
+    // Support efficiency
+    if (!enable_support) score += 15;
+    else if (support_density <= 0.1) score += 5;
+    else if (support_density > 0.3) score -= 10;
+
+    return std::max(0.0, std::min(100.0, score));
+}
+
+double PrintConfig::get_overall_score() const {
+    double quality_weight = 0.4;
+    double speed_weight = 0.3;
+    double efficiency_weight = 0.3;
+
+    double quality_score = get_print_quality_score();
+    double speed_score = get_print_speed_score();
+    double efficiency_score = get_material_efficiency_score();
+
+    return (quality_score * quality_weight) +
+           (speed_score * speed_weight) +
+           (efficiency_score * efficiency_weight);
+}
+
+// Physics Constraint Checking Methods
+bool PrintConfig::check_acceleration_feasibility() const {
+    // Check if acceleration settings are within printer capabilities
+    double max_reasonable_accel = 10000.0; // mm/s²
+    if (max_acceleration > max_reasonable_accel) return false;
+
+    // Check acceleration-to-deceleration transitions
+    double transition_distance = (print_speed * print_speed) / (2 * max_acceleration);
+    if (transition_distance > 50.0) return false; // Too much distance needed for acceleration
+
+    return true;
+}
+
+bool PrintConfig::check_velocity_feasibility() const {
+    // Check if velocities are realistic
+    double max_reasonable_velocity = 300.0; // mm/s
+    if (travel_speed > max_reasonable_velocity) return false;
+
+    // Check cornering feasibility
+    double cornering_speed = std::min(max_jerk * 0.5, print_speed * 0.7);
+    if (cornering_speed < 5.0) return false; // Too slow for practical printing
+
+    return true;
+}
+
+bool PrintConfig::check_thermal_feasibility() const {
+    // Check thermal time constants
+    double thermal_time_constant = heat_capacity * filament_density / thermal_conductivity;
+    if (thermal_time_constant > 10.0) return false; // Too slow thermal response
+
+    // Check cooling requirements
+    double cooling_power_required = (nozzle_temperature - bed_temperature) * thermal_conductivity;
+    if (cooling_power_required > 100.0 && !enable_cooling) return false; // Insufficient cooling
+
+    return true;
+}
+
+bool PrintConfig::check_flow_feasibility() const {
+    // Check pressure drop feasibility
+    double pressure_drop = filament_pressure * viscosity_factor;
+    if (pressure_drop > 5.0) return false; // Too much pressure drop
+
+    // Check extrusion consistency
+    double extrusion_consistency = flow_rate * extrusion_multiplier;
+    if (extrusion_consistency < 0.8 || extrusion_consistency > 1.2) return false; // Inconsistent extrusion
+
+    return true;
+}
+
+bool PrintConfig::check_dimensional_feasibility() const {
+    // Check dimensional accuracy feasibility
+    double dimensional_error = xy_dimensional_tolerance + z_dimensional_tolerance;
+    if (dimensional_error > 0.5) return false; // Too much dimensional error
+
+    // Check feature size feasibility
+    double min_feature_size = line_width * 0.5;
+    if (feature_recognition_threshold < min_feature_size) return false; // Features too small
+
+    return true;
 }
 
 bool ConfigManager::ensure_directory_exists(const std::string& path) const {

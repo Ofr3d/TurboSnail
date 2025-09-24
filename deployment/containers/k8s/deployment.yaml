@@ -1,0 +1,221 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: turbosnail-deployment
+  namespace: turbosnail
+  labels:
+    app: turbosnail
+    version: v1.0.0
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: turbosnail
+  template:
+    metadata:
+      labels:
+        app: turbosnail
+        version: v1.0.0
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: turbosnail
+        image: turbosnail/slicer:1.0.0
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        - containerPort: 3000
+          name: api
+          protocol: TCP
+        env:
+        - name: TURBOSNAIL_MODE
+          value: "production"
+        - name: TURBOSNAIL_PORT
+          value: "8080"
+        - name: TURBOSNAIL_API_PORT
+          value: "3000"
+        - name: TURBOSNAIL_LOG_LEVEL
+          value: "INFO"
+        - name: TURBOSNAIL_DB_HOST
+          value: "turbosnail-postgres"
+        - name: TURBOSNAIL_DB_PORT
+          value: "5432"
+        - name: TURBOSNAIL_DB_NAME
+          valueFrom:
+            secretKeyRef:
+              name: turbosnail-secrets
+              key: db-name
+        - name: TURBOSNAIL_DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: turbosnail-secrets
+              key: db-user
+        - name: TURBOSNAIL_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: turbosnail-secrets
+              key: db-password
+        - name: TURBOSNAIL_REDIS_HOST
+          value: "turbosnail-redis"
+        - name: TURBOSNAIL_REDIS_PORT
+          value: "6379"
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "4Gi"
+            cpu: "2000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 1
+        volumeMounts:
+        - name: config-volume
+          mountPath: /opt/turbosnail/config
+          readOnly: true
+        - name: data-volume
+          mountPath: /opt/turbosnail/data
+        - name: cache-volume
+          mountPath: /opt/turbosnail/cache
+        - name: logs-volume
+          mountPath: /opt/turbosnail/logs
+      volumes:
+      - name: config-volume
+        configMap:
+          name: turbosnail-config
+      - name: data-volume
+        persistentVolumeClaim:
+          claimName: turbosnail-data-pvc
+      - name: cache-volume
+        persistentVolumeClaim:
+          claimName: turbosnail-cache-pvc
+      - name: logs-volume
+        persistentVolumeClaim:
+          claimName: turbosnail-logs-pvc
+      nodeSelector:
+        node-role.kubernetes.io/worker: "true"
+      tolerations:
+      - key: "dedicated"
+        operator: "Equal"
+        value: "turbosnail"
+        effect: "NoSchedule"
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - turbosnail
+              topologyKey: "kubernetes.io/hostname"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: turbosnail-service
+  namespace: turbosnail
+  labels:
+    app: turbosnail
+spec:
+  selector:
+    app: turbosnail
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+    protocol: TCP
+  - name: api
+    port: 3000
+    targetPort: 3000
+    protocol: TCP
+  type: LoadBalancer
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: turbosnail-hpa
+  namespace: turbosnail
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: turbosnail-deployment
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+      - type: Percent
+        value: 50
+        periodSeconds: 60
+      - type: Pods
+        value: 2
+        periodSeconds: 60
+      selectPolicy: Max
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+      - type: Percent
+        value: 10
+        periodSeconds: 60
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: turbosnail-ingress
+  namespace: turbosnail
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  tls:
+  - hosts:
+    - turbosnail.example.com
+    secretName: turbosnail-tls
+  rules:
+  - host: turbosnail.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: turbosnail-service
+            port:
+              number: 80

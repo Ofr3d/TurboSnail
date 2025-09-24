@@ -15,7 +15,8 @@
 
 #pragma once
 
-#include "core/geometry/geometry_types.hpp"
+#include "../geometry/geometry_types.hpp"
+#include "spatial_layer_index.hpp"
 #include <vector>
 #include <memory>
 #include <unordered_map>
@@ -193,15 +194,20 @@ private:
     bool segments_are_collinear(const LineSegment2D& seg1, const LineSegment2D& seg2, double tolerance);
     LineSegment2D merge_segments(const LineSegment2D& seg1, const LineSegment2D& seg2);
     
-    // Spatial acceleration (moved to public)
+    // Enhanced spatial acceleration with layer indexing
     std::vector<int> get_triangles_near_plane(double z_height, double tolerance);
     void clear_spatial_index();
-    
+
+    // NEW: Spatial layer indexing for O(1) queries
+    std::unique_ptr<SpatialLayerIndex> layer_index_;
+    std::unique_ptr<EarlyRejectionFilter> early_rejection_filter_;
+
+    // Legacy spatial grid (kept for compatibility)
     struct SpatialCell {
         std::vector<int> triangle_indices;
         double min_z, max_z;
     };
-    
+
     std::vector<std::vector<std::vector<SpatialCell>>> spatial_grid_;
     int grid_width_ = 0, grid_height_ = 0, grid_depth_ = 0;
     double cell_size_ = 1.0;

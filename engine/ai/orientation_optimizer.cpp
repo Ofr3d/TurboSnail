@@ -176,42 +176,69 @@ OrientationCandidate OrientationOptimizer::evaluate_candidate(
 ) {
     // Use cached features to avoid expensive recalculation
     const auto& features = cached_features;
-    
+
     // Calculate Z-height score (speed)
     candidate.z_height = features.bounding_box.size().z;
-    double max_possible_height = std::max({features.bounding_box.size().x, 
-                                          features.bounding_box.size().y, 
+    double max_possible_height = std::max({features.bounding_box.size().x,
+                                          features.bounding_box.size().y,
                                           features.bounding_box.size().z});
     candidate.speed_score = 1.0 - (candidate.z_height / max_possible_height);
-    
+
     // Calculate overhang area (quality)
     candidate.overhang_area = calculate_overhang_area(mesh, params);
     candidate.quality_score = std::max(0.0, 1.0 - (candidate.overhang_area / features.surface_area));
-    
+
     // Calculate support volume (material)
     candidate.support_volume = calculate_support_volume(mesh, params);
-    candidate.material_score = std::max(0.0, 1.0 - (candidate.support_volume / features.volume));
-    
-    // Physics-based printability
-    candidate.printability_score = 0.8; // Simplified
-    
+    candidate.material_score = std::max(0.0, 1.0 - (candidate.support_volume / (features.volume + 1e-10)));
+
+    // Calculate additional metrics
+    candidate.base_contact_area = calculate_base_contact_area(mesh);
+    candidate.unsupported_bridge_length = calculate_bridge_length(mesh, params);
+    candidate.warping_risk = calculate_warping_risk(features, candidate, params);
+
+    // Physics-based printability score
+    candidate.printability_score = 1.0;
+
+    // Reduce score for various risk factors
+    if (candidate.warping_risk > 0.7) {
+        candidate.printability_score *= 0.8;
+    }
+
+    if (candidate.unsupported_bridge_length > params.bridge_length_threshold) {
+        candidate.printability_score *= 0.9;
+    }
+
+    if (candidate.base_contact_area < 100.0) { // Less than 1cm² base contact
+        candidate.printability_score *= 0.7;
+    }
+
     // Build volume check
     candidate.fits_build_volume = (features.bounding_box.size().x <= params.build_volume_x &&
                                   features.bounding_box.size().y <= params.build_volume_y &&
                                   features.bounding_box.size().z <= params.build_volume_z);
-    
+
     if (!candidate.fits_build_volume) {
         candidate.printability_score *= 0.1;
     }
-    
+
+    // Stability score based on base contact and warping risk
+    candidate.stability_score = std::min(1.0, candidate.base_contact_area / 1000.0) * (1.0 - candidate.warping_risk);
+
+    // Support difficulty based on volume and complexity
+    candidate.support_difficulty = std::min(1.0, candidate.support_volume / (features.volume * 0.3));
+
+    // Surface quality risk based on overhangs and warping
+    candidate.surface_quality_risk = (candidate.overhang_area / features.surface_area) * 0.7 + candidate.warping_risk * 0.3;
+
     // Calculate weighted total score
     candidate.total_score = (candidate.speed_score * params.speed_priority +
                             candidate.quality_score * params.quality_priority +
                             candidate.material_score * params.material_priority) *
-                           candidate.printability_score;
-    
+                           candidate.printability_score * candidate.stability_score;
+
     candidate.estimated_print_time = estimate_print_time(features, candidate);
-    
+
     return candidate;
 }
 
@@ -266,16 +293,113 @@ double OrientationOptimizer::calculate_overhang_area(
     return overhang_area;
 }
 
+double OrientationOptimizer::calculate_base_contact_area(const geometry::Mesh& mesh) {
+    if (mesh.triangles.empty()) {
+        return 0.0;
+    }
+
+    double contact_area = 0.0;
+    const double base_threshold = 0.1; // mm threshold for base contact
+
+    for (const auto& triangle : mesh.triangles) {
+        // Check if triangle touches or is very close to the base (Z=0 plane)
+        double min_z = std::min({triangle.vertices[0].z, triangle.vertices[1].z, triangle.vertices[2].z});
+
+        if (min_z <= base_threshold) {
+            // Project triangle onto Z=0 plane and calculate area
+            geometry::Point3D v1_proj(triangle.vertices[0].x, triangle.vertices[0].y, 0);
+            geometry::Point3D v2_proj(triangle.vertices[1].x, triangle.vertices[1].y, 0);
+            geometry::Point3D v3_proj(triangle.vertices[2].x, triangle.vertices[2].y, 0);
+
+            geometry::Triangle projected_triangle(v1_proj, v2_proj, v3_proj);
+            contact_area += projected_triangle.area();
+        }
+    }
+
+    return contact_area;
+}
+
+double OrientationOptimizer::calculate_bridge_length(
+    const geometry::Mesh& mesh,
+    const OrientationParams& params
+) {
+    double max_bridge_length = 0.0;
+
+    // Simplified bridge detection - look for horizontal edges
+    for (const auto& triangle : mesh.triangles) {
+        // Check each edge of the triangle
+        std::array<std::pair<geometry::Point3D, geometry::Point3D>, 3> edges = {
+            {triangle.vertices[0], triangle.vertices[1]},
+            {triangle.vertices[1], triangle.vertices[2]},
+            {triangle.vertices[2], triangle.vertices[0]}
+        };
+
+        for (const auto& edge : edges) {
+            // Check if edge is roughly horizontal and above a certain height
+            double z_height = (edge.first.z + edge.second.z) * 0.5;
+            if (z_height > params.min_feature_size) {
+                double length = edge.first.distance_to(edge.second);
+                if (length > max_bridge_length) {
+                    max_bridge_length = length;
+                }
+            }
+        }
+    }
+
+    return max_bridge_length;
+}
+
+double OrientationOptimizer::calculate_warping_risk(
+    const GeometricFeatures& features,
+    const OrientationCandidate& candidate,
+    const OrientationParams& params
+) {
+    double warping_risk = 0.0;
+
+    // Base risk on several factors:
+    // 1. Large flat surfaces parallel to build plate
+    // 2. Small base contact area relative to total area
+    // 3. Height-to-width ratio
+    // 4. Material properties (simplified)
+
+    double base_contact_ratio = candidate.base_contact_area / features.surface_area;
+    double height_to_width_ratio = candidate.z_height /
+        std::max(features.bounding_box.size().x, features.bounding_box.size().y);
+
+    // Risk increases with poor base contact and tall/narrow geometry
+    warping_risk += (1.0 - base_contact_ratio) * 0.4; // 40% weight for base contact
+    warping_risk += std::min(height_to_width_ratio, 1.0) * 0.3; // 30% weight for aspect ratio
+
+    // Enclosure reduces warping risk
+    if (params.has_enclosure) {
+        warping_risk *= 0.7;
+    }
+
+    // Clamp to 0-1 range
+    return std::clamp(warping_risk, 0.0, 1.0);
+}
+
 double OrientationOptimizer::estimate_print_time(
     const GeometricFeatures& features,
     const OrientationCandidate& candidate
 ) {
-    // Simplified print time estimation
-    double layer_height = 0.2;
+    // More sophisticated print time estimation
+    double layer_height = 0.2; // Default layer height
+    double print_speed = 50.0; // Default print speed in mm/s
     double num_layers = candidate.z_height / layer_height;
-    double time_per_layer = (features.surface_area / 1000.0) * 0.5; // rough estimate
-    
-    return (num_layers * time_per_layer) / 60.0; // hours
+
+    // Base time calculation
+    double time_per_layer = (features.surface_area / 10000.0) * print_speed / 60.0; // Convert to minutes
+
+    // Add time for supports
+    double support_time = (candidate.support_volume / 5000.0) * print_speed * 1.2 / 60.0; // Supports are slower
+
+    // Add layer change time
+    double layer_change_time = num_layers * 2.0 / 60.0; // 2 seconds per layer change
+
+    double total_time_minutes = (num_layers * time_per_layer) + support_time + layer_change_time;
+
+    return total_time_minutes / 60.0; // Convert to hours
 }
 
 } // namespace ai

@@ -274,6 +274,9 @@ public:
     static TestExecutionResult test_deployment_integration();
 };
 
+// Include comprehensive performance benchmarks
+#include "comprehensive_performance_benchmarks.hpp"
+
 /**
  * @brief Performance benchmarks
  */
@@ -285,6 +288,12 @@ public:
     static BenchmarkResult benchmark_concurrent_operations();
     static BenchmarkResult benchmark_gpu_acceleration();
     static BenchmarkResult benchmark_load_balancing();
+
+    // Comprehensive validation benchmarks
+    static BenchmarkResult benchmark_theoretical_performance_validation();
+    static BenchmarkResult benchmark_industry_standard_comparison();
+    static BenchmarkResult benchmark_algorithmic_efficiency();
+    static BenchmarkResult benchmark_real_world_performance();
 };
 
 /**

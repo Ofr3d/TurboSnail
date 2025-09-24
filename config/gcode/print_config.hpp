@@ -88,7 +88,87 @@ struct PrintConfig {
     
     double volumetric_flow_limit = 15.0;    // mm³/s - hotend capability limit
     double max_volumetric_speed = 15.0;     // Alternative name for same concept
-    
+
+    // WEEK 1: ADVANCED MOTION CONTROL PARAMETERS
+
+    // 1.1 Advanced acceleration control (mm/s²)
+    double travel_acceleration = 3000.0;     // Travel moves acceleration
+    double retraction_acceleration = 1500.0; // Retraction acceleration
+    double extruder_acceleration = 1000.0;  // Extruder-specific acceleration
+    double outer_wall_acceleration = 800.0; // External wall acceleration
+    double inner_wall_acceleration = 1500.0; // Internal wall acceleration
+    double infill_acceleration = 2500.0;    // Infill printing acceleration
+    double top_surface_acceleration = 1000.0; // Top solid layer acceleration
+    double bridge_acceleration = 500.0;     // Bridging acceleration
+    double first_layer_acceleration = 500.0; // First layer acceleration
+    double support_acceleration = 2000.0;    // Support structure acceleration
+
+    // 1.2 Advanced jerk control (mm/s³)
+    double travel_jerk = 8.0;                // Travel moves jerk
+    double retraction_jerk = 15.0;           // Retraction jerk
+    double extruder_jerk = 5.0;              // Extruder-specific jerk
+    double pressure_advance_jerk = 10.0;     // Pressure advance jerk control
+    double outer_wall_jerk = 4.0;            // External wall jerk limits
+    double inner_wall_jerk = 6.0;            // Internal wall jerk limits
+
+    // 1.3 Pressure advance / linear advance
+    double pressure_advance_factor = 0.0;     // Pressure advance factor (K-factor)
+    bool enable_pressure_advance = false;     // Enable pressure advance compensation
+    double pressure_advance_smooth_time = 0.04; // Smoothing time (seconds)
+    double pressure_advance_extruder_factor = 1.0; // Extruder-specific factor
+    double pressure_advance_speed_threshold = 5.0; // Speed threshold (mm/s)
+    double pressure_advance_cross_section = 0.0; // Cross-sectional area (mm²)
+
+    // 1.4 Velocity limits (mm/s)
+    double outer_wall_velocity_limit = 50.0;   // External wall max velocity
+    double inner_wall_velocity_limit = 80.0;   // Internal wall max velocity
+    double bridge_velocity_limit = 25.0;       // Bridge max velocity
+    double small_feature_velocity_limit = 15.0; // Small feature max velocity
+    double acceleration_to_deceleration_ratio = 0.5; // Transition ratio
+
+    // 1.5 Vibration control
+    double resonance_frequency = 40.0;        // Printer resonance frequency (Hz)
+    bool enable_input_shaping = false;         // Enable input shaping
+    double vibration_damping = 0.1;            // Vibration damping factor
+    bool enable_dynamic_acceleration_adjustment = false; // Dynamic acceleration
+
+    // WEEK 2: MATERIAL SCIENCE PARAMETERS
+
+    // 2.1 Flow dynamics
+    double filament_diameter = 1.75;           // Actual filament diameter (mm)
+    double filament_density = 1.24;           // Material density (g/cm³)
+    double flow_rate = 1.0;                    // Flow rate multiplier
+    double flow_ratio = 1.0;                   // Flow ratio calculations
+    double extrusion_multiplier = 1.0;         // Extrusion multiplier factor
+    double filament_pressure = 0.0;            // Filament pressure (MPa)
+    double viscosity_factor = 1.0;             // Material viscosity factor
+    double flow_temperature_coefficient = 0.0; // Temperature effect on flow
+
+    // 2.2 Thermal properties
+    double thermal_conductivity = 0.15;       // Thermal conductivity (W/m·K)
+    double heat_capacity = 1.8;                // Specific heat capacity (J/g·K)
+    double glass_transition_temp = 60.0;       // Glass transition temperature (°C)
+    double melting_temperature = 200.0;        // Material melting point (°C)
+    double thermal_expansion_coefficient = 0.00006; // Thermal expansion coefficient (1/K)
+    double cooling_rate = 1.0;                 // Material cooling rate
+    double thermal_diffusivity = 0.1;          // Thermal diffusivity (mm²/s)
+
+    // 2.3 Mechanical properties
+    double tensile_strength = 50.0;           // Tensile strength (MPa)
+    double elastic_modulus = 3000.0;           // Young's modulus (MPa)
+    double shear_modulus = 1100.0;            // Material shear modulus (MPa)
+    double poisson_ratio = 0.35;               // Poisson's ratio
+    double yield_strength = 40.0;               // Material yield strength (MPa)
+    double flexural_strength = 80.0;           // Flexural strength (MPa)
+    double impact_strength = 5.0;               // Impact resistance (kJ/m²)
+
+    // 2.4 Moisture & degradation
+    double moisture_absorption_rate = 0.02;    // Moisture absorption (%/hr)
+    double hydrolysis_rate = 0.0;              // Hydrolysis degradation rate
+    double thermal_degradation_temperature = 300.0; // Thermal degradation point (°C)
+    double oxidation_rate = 0.0;               // Oxidation rate at temperature
+    double material_age_factor = 1.0;          // Material aging effects
+
     // Temperature settings (°C)
     double nozzle_temperature = 210.0;
     double bed_temperature = 60.0;
@@ -228,10 +308,80 @@ struct PrintConfig {
     bool enable_smart_width_distribution = true;
     bool enable_intelligent_toolpath = true;
     bool enable_critical_zone_enhancement = true;
-    
-    // Validation
+
+    // VASE MODE SETTINGS - Continuous spiral printing
+    bool enable_vase_mode = false;              // Enable continuous spiral printing
+    double vase_mode_base_height = 1.0;          // Number of solid base layers
+    double vase_mode_layer_height = 0.2;        // Layer height for spiral section
+    double vase_mode_thickness = 0.8;            // Wall thickness (multiple of line width)
+    bool vase_mode_smooth_spiral = true;        // Smooth spiral transitions
+    double vase_mode_acceleration_factor = 1.2;  // Acceleration multiplier for smooth motion
+
+    // IRONING SURFACE FINISHING - Ultra-smooth top surfaces
+    bool enable_ironing = false;                 // Enable ironing surface finishing
+    double ironing_spacing = 0.1;                // Spacing between ironing lines (mm)
+    double ironing_speed = 15.0;                 // Ironing print speed (mm/s)
+    double ironing_flow = 0.95;                  // Ironing flow rate (0.0-1.0)
+    int ironing_top_layers = 2;                  // Number of top layers to iron
+    double ironing_inset = 0.0;                  // Distance from edge to start ironing (mm)
+    bool ironing_overhangs_only = false;          // Only iron overhanging areas
+    bool ironing_all_top_surfaces = true;        // Apply ironing to all top surfaces
+
+    // WEEK 3: QUALITY OPTIMIZATION PARAMETERS
+
+    // 3.1 Surface finish
+    double surface_roughness_target = 0.1;    // Target surface roughness (μm)
+    double layer_smoothness_factor = 1.0;     // Layer-to-layer smoothness
+    double overhang_surface_quality = 1.0;    // Overhang surface quality target
+    double top_surface_smoothness = 1.0;       // Top surface smoothness factor
+    double wall_smoothness = 1.0;              // Wall surface smoothness control
+
+    // 3.2 Dimensional accuracy
+    double xy_dimensional_tolerance = 0.1;    // XY dimensional tolerance (mm)
+    double z_dimensional_tolerance = 0.05;     // Z dimensional tolerance (mm)
+    double hole_size_tolerance = 0.05;         // Hole size accuracy (mm)
+    double feature_size_tolerance = 0.1;       // Small feature tolerance (mm)
+    double dimensional_stability_factor = 1.0; // Overall dimensional stability
+
+    // 3.3 Strength optimization
+    double layer_adhesion_factor = 1.0;       // Layer-to-layer adhesion strength
+    double infill_shell_bonding = 1.0;         // Infill-to-shell bonding strength
+    double tensile_strength_target = 40.0;     // Target tensile strength (MPa)
+    double impact_resistance_target = 4.0;    // Target impact resistance (kJ/m²)
+    double fatigue_resistance = 1.0;           // Fatigue resistance factor
+
+    // 3.4 Precision control
+    double feature_recognition_threshold = 0.5; // Minimum feature size (mm)
+    double gap_filling_precision = 0.8;        // Gap filling accuracy
+    double thin_wall_handling = 1.0;           // Thin wall printing precision
+    double corner_sharpness = 1.0;             // Corner sharpness control
+    double detail_resolution = 0.1;             // Fine detail resolution (mm)
+
+    // Enhanced physics-based validation
     bool validate() const;
     std::vector<std::string> get_validation_errors() const;
+    std::vector<std::string> get_physics_warnings() const;
+    std::vector<std::string> get_optimization_suggestions() const;
+
+    // Physics validation categories
+    bool validate_motion_constraints() const;
+    bool validate_thermal_constraints() const;
+    bool validate_flow_constraints() const;
+    bool validate_material_constraints() const;
+    bool validate_quality_constraints() const;
+
+    // Quality scoring
+    double get_print_quality_score() const;
+    double get_print_speed_score() const;
+    double get_material_efficiency_score() const;
+    double get_overall_score() const;
+
+    // Physics constraint checking
+    bool check_acceleration_feasibility() const;
+    bool check_velocity_feasibility() const;
+    bool check_thermal_feasibility() const;
+    bool check_flow_feasibility() const;
+    bool check_dimensional_feasibility() const;
     
     // Serialization
     bool save_to_file(const std::string& filepath) const;

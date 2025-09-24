@@ -11,9 +11,9 @@
 #endif
 
 // Advanced modules integration
-#include "../algorithms/pathfinding/smart_width_distributor.hpp"
-#include "../algorithms/toolpath/critical_zone_optimizer.hpp"
-#include "../engine/ai/orientation_optimizer.hpp"
+#include "industrial_optimization_manager.hpp"
+#include "travel_path_optimizer.hpp"
+#include "retraction_manager.hpp"
 
 #include <chrono>
 #include <algorithm>

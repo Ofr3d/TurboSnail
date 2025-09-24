@@ -19,10 +19,14 @@ namespace geometry {
 
 MeshPlaneIntersector::MeshPlaneIntersector() {
     grid_width_ = 0;
-    grid_height_ = 0; 
+    grid_height_ = 0;
     grid_depth_ = 0;
     cell_size_ = 1.0;
     spatial_index_built_ = false;
+
+    // Initialize new spatial indexing structures
+    layer_index_ = std::make_unique<SpatialLayerIndex>(1.0); // 1mm buckets
+    early_rejection_filter_ = std::make_unique<EarlyRejectionFilter>();
 }
 
 MeshPlaneIntersector::~MeshPlaneIntersector() {
@@ -52,9 +56,21 @@ SliceIntersectionResult MeshPlaneIntersector::intersect_mesh_with_plane(const Me
     
     update_progress(0.0);
     
-    // Build spatial acceleration if requested
-    if (params.use_spatial_acceleration && !spatial_index_built_) {
-        build_spatial_index(mesh, params);
+    // Build enhanced spatial acceleration if requested
+    if (params.use_spatial_acceleration) {
+        // Try to build spatial layer index first (preferred method)
+        if (!layer_index_->is_valid()) {
+            if (layer_index_->build_index(mesh)) {
+                // Build early rejection filter for additional optimization
+                early_rejection_filter_->precompute_z_bounds(mesh);
+                utils::Logger::instance().info("🚀 Spatial layer indexing activated - O(1) queries enabled");
+            } else {
+                // Fallback to legacy spatial grid
+                if (!spatial_index_built_) {
+                    build_spatial_index(mesh, params);
+                }
+            }
+        }
     }
     
     update_progress(0.1);
@@ -78,25 +94,97 @@ SliceIntersectionResult MeshPlaneIntersector::intersect_mesh_with_plane(const Me
     // Adaptive parallel processing threshold based on hardware
     size_t parallel_threshold = std::max(static_cast<size_t>(100), static_cast<size_t>(std::thread::hardware_concurrency()) * 50UL);
     
-    // Check if we can use spatial acceleration for Z-plane intersection
-    bool use_spatial_culling = spatial_index_built_ && 
-                              std::abs(plane_normal.x) < 1e-6 && 
-                              std::abs(plane_normal.y) < 1e-6 && 
+    // Check if we can use enhanced spatial acceleration for Z-plane intersection
+    bool use_layer_index = layer_index_->is_valid() &&
+                          std::abs(plane_normal.x) < 1e-6 &&
+                          std::abs(plane_normal.y) < 1e-6 &&
+                          std::abs(plane_normal.z - 1.0) < 1e-6;
+
+    bool use_legacy_culling = !use_layer_index && spatial_index_built_ &&
+                              std::abs(plane_normal.x) < 1e-6 &&
+                              std::abs(plane_normal.y) < 1e-6 &&
                               std::abs(plane_normal.z - 1.0) < 1e-6;
-    
-    if (use_spatial_culling) {
-        // SPATIAL ACCELERATION: Only process triangles near the plane
-        std::vector<int> candidate_triangles = get_triangles_near_plane(plane_point.z, params.tolerance * 10);
-        
+
+    if (use_layer_index) {
+        // ENHANCED SPATIAL ACCELERATION: O(1) layer queries with early rejection
+        std::vector<IndexedTriangle> candidate_triangles = layer_index_->get_triangles_for_layer(
+            plane_point.z, params.tolerance * 10);
+
+        // Apply early rejection filter for additional optimization
+        std::vector<IndexedTriangle> filtered_triangles;
+        filtered_triangles.reserve(candidate_triangles.size());
+
+        for (const auto& tri : candidate_triangles) {
+            if (!early_rejection_filter_->can_reject_triangle(tri.triangle_id, plane_point.z, params.tolerance)) {
+                filtered_triangles.push_back(tri);
+            }
+        }
+
         // Initialize all results as no intersection
         std::fill(result.triangle_intersections.begin(), result.triangle_intersections.end(), TrianglePlaneIntersection{});
-        
+
+        size_t candidates_before_rejection = candidate_triangles.size();
+        size_t candidates_after_rejection = filtered_triangles.size();
+        double rejection_rate = candidates_before_rejection > 0 ?
+            100.0 * (candidates_before_rejection - candidates_after_rejection) / candidates_before_rejection : 0.0;
+
+        utils::Logger::instance().info("🎯 Early rejection: " +
+                                      std::to_string(candidates_before_rejection) + " → " +
+                                      std::to_string(candidates_after_rejection) + " (" +
+                                      std::to_string(rejection_rate) + "% rejected)");
+
+        if (params.parallel_processing && filtered_triangles.size() > parallel_threshold) {
+            // Parallel processing of filtered triangles only
+            std::atomic<size_t> current_candidate{0};
+            std::vector<std::thread> threads;
+            int num_threads = std::min(params.max_threads, static_cast<int>(std::thread::hardware_concurrency()));
+
+            auto worker = [&]() {
+                size_t candidate_index;
+                while ((candidate_index = current_candidate.fetch_add(1)) < filtered_triangles.size()) {
+                    const auto& tri = filtered_triangles[candidate_index];
+                    result.triangle_intersections[tri.triangle_id] = intersect_triangle_with_plane(
+                        tri.triangle, tri.triangle_id, plane_point, plane_normal, params);
+                }
+            };
+
+            for (int i = 0; i < num_threads; ++i) {
+                threads.emplace_back(worker);
+            }
+
+            for (auto& thread : threads) {
+                thread.join();
+            }
+        } else {
+            // Sequential processing of filtered triangles only
+            size_t progress_interval = std::max(static_cast<size_t>(1), filtered_triangles.size() / 100UL);
+
+            for (size_t i = 0; i < filtered_triangles.size(); ++i) {
+                const auto& tri = filtered_triangles[i];
+                result.triangle_intersections[tri.triangle_id] = intersect_triangle_with_plane(
+                    tri.triangle, tri.triangle_id, plane_point, plane_normal, params);
+
+                if (i % progress_interval == 0) {
+                    update_progress(0.1 + 0.5 * (i / double(filtered_triangles.size())));
+                }
+            }
+        }
+
+        // Update statistics to reflect enhanced spatial culling efficiency
+        result.triangles_processed = static_cast<int>(filtered_triangles.size());
+    } else if (use_legacy_culling) {
+        // LEGACY SPATIAL ACCELERATION: Fallback for non-Z planes or layer index failure
+        std::vector<int> candidate_triangles = get_triangles_near_plane(plane_point.z, params.tolerance * 10);
+
+        // Initialize all results as no intersection
+        std::fill(result.triangle_intersections.begin(), result.triangle_intersections.end(), TrianglePlaneIntersection{});
+
         if (params.parallel_processing && candidate_triangles.size() > parallel_threshold) {
             // Parallel processing of candidate triangles only
             std::atomic<size_t> current_candidate{0};
             std::vector<std::thread> threads;
             int num_threads = std::min(params.max_threads, static_cast<int>(std::thread::hardware_concurrency()));
-            
+
             auto worker = [&]() {
                 size_t candidate_index;
                 while ((candidate_index = current_candidate.fetch_add(1)) < candidate_triangles.size()) {
@@ -105,29 +193,29 @@ SliceIntersectionResult MeshPlaneIntersector::intersect_mesh_with_plane(const Me
                         mesh.triangles[triangle_id], triangle_id, plane_point, plane_normal, params);
                 }
             };
-            
+
             for (int i = 0; i < num_threads; ++i) {
                 threads.emplace_back(worker);
             }
-            
+
             for (auto& thread : threads) {
                 thread.join();
             }
         } else {
             // Sequential processing of candidate triangles only
             size_t progress_interval = std::max(static_cast<size_t>(1), candidate_triangles.size() / 100UL);
-            
+
             for (size_t i = 0; i < candidate_triangles.size(); ++i) {
                 int triangle_id = candidate_triangles[i];
                 result.triangle_intersections[triangle_id] = intersect_triangle_with_plane(
                     mesh.triangles[triangle_id], triangle_id, plane_point, plane_normal, params);
-                
+
                 if (i % progress_interval == 0) {
                     update_progress(0.1 + 0.5 * (i / double(candidate_triangles.size())));
                 }
             }
         }
-        
+
         // Update statistics to reflect spatial culling efficiency
         result.triangles_processed = static_cast<int>(candidate_triangles.size());
     } else {
@@ -663,6 +751,15 @@ void MeshPlaneIntersector::build_spatial_index(const Mesh& mesh, const Intersect
 }
 
 void MeshPlaneIntersector::clear_spatial_index() {
+    // Clear new spatial indexing structures
+    if (layer_index_) {
+        layer_index_->clear();
+    }
+    if (early_rejection_filter_) {
+        early_rejection_filter_->clear();
+    }
+
+    // Clear legacy spatial grid
     spatial_grid_.clear();
     spatial_index_built_ = false;
 }
